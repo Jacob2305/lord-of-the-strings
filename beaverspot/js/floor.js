@@ -279,6 +279,13 @@
       r.shapes.forEach((d) => el("path", { d }, g));
       r.g = g;
     });
+    // A big utility space can hold smaller ones (floor 7's 73MR3 holds two
+    // stairs): draw the bigger shapes first so the smaller ones stay on top.
+    const area = (g) => { const b = g.getBBox(); return b.width * b.height; };
+    [...layers.spaces.children]
+      .map((g) => [g, area(g)])
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([g]) => layers.spaces.appendChild(g));
   }
 
   function prepareLabels() {
