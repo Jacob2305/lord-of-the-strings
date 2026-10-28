@@ -36,6 +36,14 @@
           "page": "floor.html?building=nac&floor=6",
           "data": "data/floor-6.json",
           "amenities": "data/amenities-6.json"
+        },
+        {
+          "floor": "8",
+          "label": "8th floor",
+          "status": "live",
+          "page": "floor.html?building=nac&floor=8",
+          "data": "data/floor-8.json",
+          "amenities": "data/amenities-8.json"
         }
       ]
     },
