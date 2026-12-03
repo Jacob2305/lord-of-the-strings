@@ -498,11 +498,15 @@
 
   /* ---------------- public: turn-by-turn steps ---------------- */
   // pts: map points from the start bank to the room centre (y grows downward)
-  function steps(pts, bank, roomName, floor) {
+  // startFloor: the floor the visitor starts on. Left out (or the same floor),
+  // the walk starts right at the bank, so the first step just says where.
+  function steps(pts, bank, roomName, floor, startFloor) {
     const startAt = "the " + bank.name.toLowerCase() + (bank.near ? " near " + bank.near : "");
     const how = bank.kind === "elevator" ? "Take an elevator" : bank.kind === "escalator" ? "Take the escalator" : "Take the stairs";
+    const otherFloor = startFloor != null && String(startFloor) !== String(floor);
     const out = [bank.kind === "entrance" ? "Come in from outside through " + startAt + "."
-      : how + " to floor " + floor + " (" + startAt + ")."];
+      : otherFloor ? how + " to floor " + floor + " (" + startAt + ")."
+      : "Start at " + startAt + "."];
     // walking part: drop the first leg (inside the bank) and the last (into the room)
     const walk = pts.slice(1, -1);
     const seg = [];

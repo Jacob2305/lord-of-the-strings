@@ -1149,11 +1149,40 @@
   }
 
   // markers stay the same size on screen at every zoom (called from render())
+  // Start markers that would sit on top of each other at this zoom (two banks
+  // side by side, seen from far out) are nudged apart on screen; the offset is
+  // in screen pixels, so they settle back onto their spaces as you zoom in.
+  const MARK_GAP = 34;
   function sizeRouteMarkers() {
     if (!layers.starts || !layers.starts.firstChild) return;
     const k = 1 / view.s;
+    const marks = [];
     layers.starts.querySelectorAll("[data-at]").forEach((g) => {
-      g.setAttribute("transform", "translate(" + g.getAttribute("data-at") + ") scale(" + k.toFixed(5) + ")");
+      const [x, y] = g.getAttribute("data-at").split(" ").map(Number);
+      marks.push({ g, x, y, sx: x * view.s, sy: y * view.s, dx: 0, dy: 0, fixed: !g.classList.contains("fp-start") });
+    });
+    for (let it = 0; it < 8; it++) {
+      let moved = false;
+      for (let i = 0; i < marks.length; i++) {
+        for (let j = i + 1; j < marks.length; j++) {
+          const a = marks[i], b = marks[j];
+          if (a.fixed && b.fixed) continue;
+          let vx = (b.sx + b.dx) - (a.sx + a.dx), vy = (b.sy + b.dy) - (a.sy + a.dy);
+          let d = Math.hypot(vx, vy);
+          if (d >= MARK_GAP) continue;
+          if (d < 0.01) { vx = 1; vy = 0; d = 1; }
+          const push = (MARK_GAP - d) / (a.fixed || b.fixed ? 1 : 2);
+          const ux = vx / d, uy = vy / d;
+          if (!a.fixed) { a.dx -= ux * push; a.dy -= uy * push; }
+          if (!b.fixed) { b.dx += ux * push; b.dy += uy * push; }
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    marks.forEach((m) => {
+      const x = m.x + m.dx * k, y = m.y + m.dy * k;
+      m.g.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + k.toFixed(5) + ")");
     });
   }
 
@@ -1174,8 +1203,9 @@
       const g = el("g", { class: "fp-start k-" + b.kind + (on ? " is-on" : "") + (picking ? " is-picking" : ""),
         "data-bank": b.id, "data-at": at([b.x, b.y]), role: "button", tabindex: "0",
         "aria-label": "Start from " + b.label + (on ? " (current start)" : "") }, layers.starts);
-      if (picking && !reduceMotion.matches) el("circle", { r: 12, class: "fp-start-pulse" }, g);
-      el("circle", { r: on ? 13 : 11, class: "fp-start-dot" }, g);
+      el("circle", { r: 19, class: "fp-start-hit" }, g);        // 38px touch target
+      if (picking && !reduceMotion.matches) el("circle", { r: 14, class: "fp-start-pulse" }, g);
+      el("circle", { r: on ? 15 : 14, class: "fp-start-dot" }, g);
       el("text", { y: 0.5 }, g).textContent = START_MARK[b.kind] || "S";
     });
     const pts = nav.start ? nav.plan.pathFrom(nav.start) : null;
@@ -1281,11 +1311,8 @@
       routeBox.hidden = true;
       fillStarts();
       drawRoute();
-      // show the room and every start point
-      const b = selected.bbox;
-      const pts = [[b.x0, b.y0], [b.x1, b.y1]];
-      nav.plan.banks.forEach((k) => { if (k.reachable && k.kind !== "room") pts.push([k.x, k.y]); });
-      fitPoints(pts, 1.2);
+      // zoom out to the whole floor so every start point is in view
+      fitPoints([[bounds.x0, bounds.y0], [bounds.x1, bounds.y1]], 1.04);
     }
 
     function showRoute() {
@@ -1297,7 +1324,7 @@
       let steps;
       if (!pts) steps = ["No hallway route was found from " + nav.start.label + " to " + name + " on this floor plan."];
       else {
-        steps = BeaverRoute.steps(pts, nav.start, name, data.floor);
+        steps = BeaverRoute.steps(pts, nav.start, name, data.floor, data.floor);
         if (nav.start.kind === "room") steps[0] = "Leave " + nav.start.label + " into the hallway.";
       }
       $("fp-dir-from").textContent = "From " + (nav.start.kind === "room" ? nav.start.label

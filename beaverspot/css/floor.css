@@ -804,11 +804,12 @@ body[data-theme="dark"] .fp-floor-note {
 @keyframes fp-route-in { from { opacity: 0; } to { opacity: 1; } }
 
 .fp-start { cursor: pointer; outline: none; }
+.fp-start .fp-start-hit { fill: transparent; stroke: none; }
 .fp-start text {
-  font: 700 10px var(--font-body, system-ui, sans-serif);
+  font: 700 12px var(--font-body, system-ui, sans-serif);
   fill: var(--brand); text-anchor: middle; dominant-baseline: central; pointer-events: none;
 }
-.fp-start.is-on text { font-size: 11px; }
+.fp-start.is-on text { font-size: 13px; }
 .fp-start:focus-visible .fp-start-dot { stroke: var(--accent); stroke-width: 4; }
 
 .fp-route-end { pointer-events: none; }
@@ -989,7 +990,7 @@ body.is-directing .fp-side { display: none; }
 .fp-map.is-picking .fp-room { cursor: crosshair; }
 
 /* start markers take the color of their kind; they pulse while choosing */
-.fp-start .fp-start-dot { fill: #fff; stroke: var(--brand); stroke-width: 2.5; }
+.fp-start .fp-start-dot { fill: #fff; stroke: var(--brand); stroke-width: 2.5; filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.35)); }
 .fp-start.k-elevator .fp-start-dot { fill: var(--fp-elevator); }
 .fp-start.k-stairs .fp-start-dot { fill: var(--fp-stair); }
 .fp-start.k-escalator .fp-start-dot { fill: var(--fp-escalator); }
