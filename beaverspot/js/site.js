@@ -3,12 +3,14 @@
    - draws the site header and breadcrumb
    - loads data/buildings.json and the floor files it points to
    - photo(): an <img> that turns into a designed placeholder if the file is missing
+   - the light/dark switch, on pages that opt in with <body data-theme-toggle>
    Everything is exposed on window.BeaverSite.
    ========================================================== */
 (function () {
   "use strict";
 
   const SITE_DATA = "data/buildings.json";
+  const THEME_KEY = "beaverspot_theme";
 
   /* ---------------- tiny helpers ---------------- */
   function h(tag, attrs, children) {
@@ -22,18 +24,29 @@
     return el;
   }
   const params = () => new URLSearchParams(location.search);
+
+  // fetch() only rejects on network errors; this also rejects on 404 etc.
+  function fetchJson(url) {
+    return fetch(url).then((res) => {
+      if (!res.ok) throw new Error(url + ": " + res.status + " " + res.statusText);
+      return res.json();
+    });
+  }
+
+  // localStorage can throw (private mode, blocked storage): never let that break a page
+  const store = {
+    get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { return false; } },
+    remove(key) { try { localStorage.removeItem(key); } catch (_) { /* ignore */ } },
+    keys() { try { return Object.keys(localStorage); } catch (_) { return []; } },
+  };
   // simple line art for missing photos: a campus building with a tree
   const PH_ART = '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 72h100M22 72V30l28-14 28 14v42M50 16v-6M34 38h8v8h-8zM58 38h8v8h-8zM34 54h8v8h-8zM58 54h8v8h-8zM46 72V58h8v14"/><circle cx="96" cy="46" r="12"/><path d="M96 58v14"/></svg>';
 
   /* ---------------- data ---------------- */
   let sitePromise = null;
   function loadSite() {
-    if (!sitePromise) {
-      sitePromise = fetch(SITE_DATA).then((r) => {
-        if (!r.ok) throw new Error(SITE_DATA + ": " + r.status);
-        return r.json();
-      });
-    }
+    if (!sitePromise) sitePromise = fetchJson(SITE_DATA);
     return sitePromise;
   }
   function findBuilding(site, id) {
@@ -49,14 +62,14 @@
         const jobs = [];
         site.buildings.filter((b) => b.status === "live").forEach((b) => {
           (b.floors || []).filter((f) => f.status === "live" && f.data).forEach((f) => {
-            jobs.push(fetch(f.data).then((r) => r.json()).then((d) =>
-              d.rooms.filter((r) => r.type === "room").map((r) => ({
+            jobs.push(fetchJson(f.data).then((d) =>
+              (d.rooms || []).filter((r) => r.type === "room").map((r) => ({
                 id: r.id,
                 aliases: r.aliases || [],
                 building: b,
                 floor: f,
                 href: f.page + "&room=" + encodeURIComponent(r.id),
-              }))).catch(() => []));
+              }))).catch((err) => { console.warn(err.message); return []; }));
           });
         });
         return Promise.all(jobs).then((lists) => lists.flat());
@@ -86,6 +99,7 @@
           link("index.html", "Home", page === "home"),
           link("index.html#buildings", "Buildings", false),
         ])]),
+        themeButton(),
       ]));
     }
 
@@ -121,6 +135,36 @@
     nav.replaceChildren(ol);
   }
 
+  /* ---------------- light / dark theme ---------------- */
+  // Only pages with dark styles (floor.html) opt in with <body data-theme-toggle>.
+  // The choice is remembered in localStorage and applied as body[data-theme="dark"].
+  const themeable = () => document.body.hasAttribute("data-theme-toggle");
+
+  function setTheme(dark, button) {
+    if (dark) document.body.setAttribute("data-theme", "dark");
+    else document.body.removeAttribute("data-theme");
+    if (button) {
+      button.textContent = dark ? "☀️" : "🌙";
+      button.setAttribute("aria-pressed", String(dark));
+    }
+  }
+
+  function themeButton() {
+    if (!themeable()) return null;
+    const button = h("button", { type: "button", class: "site-theme", "aria-label": "Dark mode" });
+    setTheme(document.body.getAttribute("data-theme") === "dark", button);
+    button.addEventListener("click", () => {
+      const dark = document.body.getAttribute("data-theme") !== "dark";
+      setTheme(dark, button);
+      store.set(THEME_KEY, dark ? "dark" : "light");
+    });
+    return button;
+  }
+
+  // apply the saved theme right away (this script runs at the end of <body>),
+  // before the header is drawn, so the page does not flash light first
+  if (themeable() && store.get(THEME_KEY) === "dark") setTheme(true);
+
   /* ---------------- photo with placeholder ---------------- */
   // Returns <div class="photo"> holding an <img>. If the file is missing, the
   // img is swapped for a placeholder naming the expected path, so dropping the
@@ -143,7 +187,7 @@
     return box;
   }
 
-  window.BeaverSite = { loadSite, loadRooms, findBuilding, setCrumbs, photo, h, params };
+  window.BeaverSite = { loadSite, loadRooms, findBuilding, fetchJson, store, setCrumbs, photo, h, params };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderChrome);
   else renderChrome();

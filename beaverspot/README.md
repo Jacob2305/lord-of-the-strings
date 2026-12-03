@@ -18,7 +18,7 @@ Home → building → floor:
 | `building.html?building=nac` | One building: its floors and a "browse by type" placeholder |
 | `floor.html?building=nac&floor=6` | Zoomable floor plan. Add `&room=6313` to open with that room selected |
 
-Only NAC floor 6 is mapped. The other buildings show as "Coming soon".
+NAC floors 1 and 3–8 are mapped (see `data/buildings.json`). The other buildings show as "Coming soon".
 
 ## Folder layout
 
@@ -31,6 +31,8 @@ Only NAC floor 6 is mapped. The other buildings show as "Coming soon".
 | `css/home.css`, `js/home.js` | Home page |
 | `css/building.css`, `js/building.js` | Building page |
 | `css/floor.css`, `js/floor.js` | Floor plan page |
+| `js/route.js` | Walking directions: path finding and turn-by-turn steps (used by `floor.js`) |
+| `js/reviews.js` | Student reviews on the floor page, saved in the browser's localStorage. `reviews.ts` is its typed copy: keep them in step. It follows `floor.js` through the `beaverspot:floorready` / `beaverspot:roomchange` events. |
 | `images/source/` | The building photos and the floor-sign photos the plan was traced from |
 | `tools/` | Scripts that turn the sign photos into `data/floor-6.json`, plus page tests (see `tools/README.md`) |
 

@@ -135,6 +135,15 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 }
 .fp-labels text.is-minor { fill: var(--fp-label-muted); font-weight: 500; stroke: none; }
 .fp-labels text[hidden] { display: none; }
+/* plain map text outside the rooms (floor 3's "Open campus ground") */
+.fp-areas { pointer-events: none; }
+.fp-areas text {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--fp-label-muted);
+  font-style: italic;
+}
 
 /* ---------- zoom buttons ---------- */
 .fp-zoom {
@@ -326,6 +335,29 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   padding: 1rem;
 }
 .fp-title { margin: 0 0 0.75rem; font-size: 1.15rem; color: var(--brand-dark); }
+/* "Floor 1" box in the title: opens the list of mapped floors */
+.fp-floor-pick { position: relative; display: inline-block; }
+.fp-floor-btn {
+  font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--card);
+  padding: 0.05rem 0.45rem;
+}
+.fp-floor-btn:hover { border-color: var(--brand); }
+.fp-floor-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.fp-floor-menu {
+  position: absolute; left: 0; top: calc(100% + 4px); z-index: 20;
+  min-width: 100%; margin: 0; padding: 4px; list-style: none;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--card);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  font-size: 0.95rem;
+}
+.fp-floor-menu[hidden] { display: none; }
+.fp-floor-menu a {
+  display: block; padding: 0.35rem 0.6rem; border-radius: 4px; white-space: nowrap;
+  color: var(--text); text-decoration: none;
+}
+.fp-floor-menu a:hover, .fp-floor-menu a:focus-visible { background: color-mix(in srgb, var(--brand) 12%, transparent); outline: none; }
+.fp-floor-menu a[aria-current="page"] { font-weight: 700; color: var(--brand); }
 /* floor notice (e.g. floor 4: halves not connected) */
 .fp-floor-note {
   margin: -0.25rem 0 0.9rem; padding: 0.55rem 0.7rem;
@@ -517,30 +549,47 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 
 /* ============ 5-STAR RATING SYSTEM ============ */
 
-.star-rating {
+.star-rating { border: 0; margin: 0; padding: 0; min-width: 0; }
+.star-rating legend { padding: 0; font-weight: 600; }
+
+/* the stars are in the HTML as 5..1; row-reverse shows them 1..5, and
+   "~ label" lights the picked star plus every one to its left */
+.star-rating__stars {
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;
   gap: 0.2rem;
-  margin-bottom: 0.8rem;
+  position: relative;
 }
 
+/* hidden from view but still focusable, so the stars work with a keyboard */
 .star-rating input {
-  display: none; 
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
 }
 
 .star-rating label {
   font-size: 2rem;
-  color: #cbd5e1; 
+  line-height: 1.2;
+  color: #cbd5e1;
   cursor: pointer;
+  border-radius: 4px;
   transition: color 0.2s ease-in-out;
 }
 
 .star-rating label:hover,
 .star-rating label:hover ~ label,
 .star-rating input:checked ~ label {
-  color: #fbbf24; 
+  color: #fbbf24;
 }
+.star-rating input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.fp-reviews-empty,
+.fp-review-status { margin: 0 0 1rem; font-size: 0.9rem; color: var(--muted); }
+.fp-review-status:empty { display: none; }
+.fp-reviews-list[hidden], .fp-reviews-empty[hidden] { display: none; }
 
 /* ============ DARK MODE OVERRIDES ============ */
 
@@ -581,87 +630,25 @@ body[data-theme="dark"] #site-header {
   background-color: #1e293b;
   border-bottom: 1px solid #334155;
 }
+body[data-theme="dark"] .site-mark,
+body[data-theme="dark"] .site-nav a { color: #f8fafc; }
+body[data-theme="dark"] .site-theme:hover { background: rgba(255, 255, 255, 0.1); }
 
-/* ============ LIVE ACTIVITY PULSE ============ */
-.has-active-reviews {
-  fill: #fde047 !important; 
-  stroke: #f59e0b !important;
-  stroke-width: 2px !important;
-  animation: map-pulse 1.5s infinite alternate !important;
-  z-index: 10; 
+/* ============ ROOMS WITH REVIEWS (class set by js/reviews.js) ============ */
+/* a warm tint and a slow pulsing outline; selection and filter matches still win */
+.fp-room.has-reviews:not(.is-selected) path {
+  fill: #fef3c7;
+  stroke: #f59e0b;
+  stroke-width: 2;
+  animation: fp-review-pulse 1.5s infinite alternate;
 }
 
-@keyframes map-pulse {
-  from { opacity: 0.5; filter: drop-shadow(0 0 2px #f59e0b); }
-  to { opacity: 1; filter: drop-shadow(0 0 8px #f59e0b); }
+@keyframes fp-review-pulse {
+  from { stroke-opacity: 0.45; }
+  to { stroke-opacity: 1; }
 }
 
-.list-has-reviews {
-  border-left: 4px solid #f59e0b !important;
-  background-color: rgba(245, 158, 11, 0.1) !important;
-  padding-left: 0.5rem;
-}
-
-/* Room Navigation Feature */
-
-.fp-directions {
-  margin: 20px 0;
-  padding: 18px;
-  background: #f5f8f6;
-  border: 1px solid #dce6df;
-  border-radius: 12px;
-}
-
-.fp-directions h3 {
-  margin: 0 0 8px;
-  color: #244c3a;
-  font-size: 1.2rem;
-}
-
-.fp-directions p {
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-#fp-get-directions {
-  background: #244c3a;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-#fp-get-directions:hover {
-  background: #356b51;
-}
-
-#fp-directions-result {
-  margin-top: 16px;
-  padding: 14px;
-  background: white;
-  border-radius: 8px;
-}
-
-#fp-directions-result[hidden] {
-  display: none;
-}
-
-#fp-directions-steps {
-  padding-left: 22px;
-  line-height: 1.8;
-}
-
-#fp-directions-steps li {
-  margin-bottom: 8px;
-}
-
-#fp-directions-note {
-  color: #666;
-  font-size: 12px;
-}
+#fp-list li.has-reviews button { box-shadow: inset 0 -3px 0 #f59e0b; }
 
 /* Interactive Room Navigation */
 

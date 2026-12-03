@@ -11,28 +11,26 @@
   <link rel="stylesheet" href="css/site.css" />
   <link rel="stylesheet" href="css/floor.css" />
 </head>
-<body data-page="floor">
+<!-- data-theme-toggle: js/site.js adds the light/dark switch to the header (dark styles are in floor.css) -->
+<body data-page="floor" data-theme-toggle>
   <a class="fp-skip" href="#fp-rooms">Skip to room list</a>
 
   <!-- shared header + breadcrumb, drawn by js/site.js (Home > NAC > Floor 6 from the URL) -->
-  <header id="site-header" style="display: flex; justify-content: space-between; align-items: center;">
-    <a href="index.html">BeaverSpot</a>
-    <button id="theme-toggle" aria-label="Toggle Dark Mode" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">🌙</button>
-  </header>
+  <header id="site-header"><a href="index.html">BeaverSpot</a></header>
   <nav id="crumbs"></nav>
 
   <main class="fp-layout">
     <!-- ============ LEFT PANEL: room picker ============ -->
     <aside class="fp-side" aria-label="Rooms">
       <h1 id="fp-title" class="fp-title">Floor 6</h1>
-      <!-- amenity filters: built by js/floor.js (FILTERS) from data/amenities-6.json.
+      <!-- amenity filters: built by js/floor.js (FILTERS) from the floor's amenities file.
            While any is on, the map highlights matching rooms and the list shows only them. -->
       <div class="fp-filter-head">
         <h2 class="fp-pick-title" id="fp-filter-title">Filter by amenity</h2>
         <button type="button" class="fp-filter-clear" id="fp-filter-clear" hidden>Clear</button>
       </div>
       <div class="fp-filters" id="fp-filters" role="group" aria-labelledby="fp-filter-title"></div>
-      <!-- room picker: first the series (6100s / 6200s / 6300s), then the last digits.
+      <!-- room picker: first the series (e.g. 6100s / 6200s / 6300s), then the last digits.
            Both rows are built by js/floor.js from the rooms in the floor's JSON. -->
       <h2 class="fp-pick-title" id="fp-rooms" tabindex="-1">Find a room</h2>
       <div class="fp-series" id="fp-series" role="group" aria-labelledby="fp-rooms"></div>
@@ -42,7 +40,7 @@
 
     <!-- ============ RIGHT: map, with room details below it once a room is picked ============ -->
     <div class="fp-stage" id="fp-stage">
-      <!-- ============ MAP: everything inside is drawn by js/floor.js from data/floor-6.json ============ -->
+      <!-- ============ MAP: everything inside is drawn by js/floor.js from the floor's data file ============ -->
       <section class="fp-map" id="fp-map" aria-label="Floor plan" tabindex="-1">
         <div class="fp-zoom" role="group" aria-label="Zoom">
           <button type="button" id="fp-zoom-in" aria-label="Zoom in">+</button>
@@ -80,65 +78,48 @@
         <p class="fp-details-where" id="fp-details-where"></p>
         <h2 id="fp-details-title" tabindex="-1"></h2>
         <p class="fp-details-note" id="fp-details-note" hidden></p>
-        
 
-<!-- Room Navigation Feature --> 
+        <!-- ============ ROOM DIRECTIONS: wired up by js/floor.js (setupDirections), route from js/route.js ============ -->
+        <section class="fp-directions" aria-labelledby="fp-directions-title">
+          <div class="fp-directions-heading">
+            <div>
+              <h3 id="fp-directions-title"><span aria-hidden="true">🧭</span> Room Navigation</h3>
+              <p>Find your way around the floor.</p>
+            </div>
+            <span class="fp-nav-badge">Map Guide</span>
+          </div>
 
-<!-- Room Navigation Feature -->
-<section class="fp-directions" aria-labelledby="fp-directions-title">
-  <div class="fp-directions-heading">
-    <div>
-      <h3 id="fp-directions-title">🧭 Room Navigation</h3>
-      <p>Find your way around the floor.</p>
-    </div>
-    <span class="fp-nav-badge">Map Guide</span>
-  </div>
+          <div class="fp-nav-destination">
+            <span class="fp-nav-label">Your destination</span>
+            <strong id="fp-nav-room">Select a room</strong>
+            <span id="fp-nav-location"></span>
+          </div>
 
-  <div class="fp-nav-destination">
-    <span class="fp-nav-label">YOUR DESTINATION</span>
-    <strong id="fp-nav-room">Select a room</strong>
-    <span id="fp-nav-location">Floor location</span>
-  </div>
+          <p class="fp-nav-label" id="fp-nav-modes-label">How would you like to get there?</p>
+          <div class="fp-nav-modes" role="group" aria-labelledby="fp-nav-modes-label">
+            <button type="button" class="is-active" id="fp-nav-elevator" aria-pressed="true"><span aria-hidden="true">🛗</span> Elevator</button>
+            <button type="button" id="fp-nav-stairs" aria-pressed="false"><span aria-hidden="true">🪜</span> Stairs</button>
+          </div>
 
-  <p class="fp-nav-label">How would you like to get there?</p>
-  <div class="fp-nav-modes" role="group" aria-label="Travel method">
-    <button type="button" class="is-active"
-            id="fp-nav-elevator" aria-pressed="true">
-      🛗 Elevator
-    </button>
-    <button type="button" id="fp-nav-stairs"
-            aria-pressed="false">
-      🪜 Stairs
-    </button>
-  </div>
+          <label class="fp-nav-label" for="fp-nav-start">Start from</label>
+          <select id="fp-nav-start" class="fp-nav-start" disabled>
+            <option>Closest one (picked when you get directions)</option>
+          </select>
+          <p class="fp-nav-hint">You can also tap a start point on the map.</p>
 
-  <label class="fp-nav-label" for="fp-nav-start">Start from</label>
-  <select id="fp-nav-start" class="fp-nav-start" disabled>
-    <option>Closest one (picked when you get directions)</option>
-  </select>
-  <p class="fp-nav-hint">You can also tap a start point on the map.</p>
+          <button type="button" id="fp-get-directions">Get Directions <span aria-hidden="true">→</span></button>
 
-  <button type="button" id="fp-get-directions">
-    Get Directions →
-  </button>
+          <div id="fp-directions-result" hidden>
+            <h4><span aria-hidden="true">📍</span> Your directions</h4>
+            <ol id="fp-directions-steps"></ol>
+            <p id="fp-directions-progress" aria-live="polite"></p>
+            <button type="button" id="fp-nav-focus"><span aria-hidden="true">◎</span> Show Room on Map</button>
+            <p id="fp-directions-note"></p>
+          </div>
+        </section>
 
-  <div id="fp-directions-result" hidden>
-    <h4>📍 Your directions</h4>
-    <ol id="fp-directions-steps"></ol>
-    <p id="fp-directions-progress"></p>
-    <button type="button" id="fp-nav-focus">
-      ◎ Show Room on Map
-    </button>
-    <p id="fp-directions-note"></p>
-  </div>
-</section>
-
-
-
-
-
-<div class="fp-details-body">
-          <!-- amenities: filled by js/floor.js from data/amenities-6.json -->
+        <div class="fp-details-body">
+          <!-- amenities: filled by js/floor.js from the floor's amenities file -->
           <section class="fp-amenities" aria-labelledby="fp-amenities-title">
             <h3 id="fp-amenities-title">Amenities</h3>
             <dl class="fp-amenities-list" id="fp-amenities-list" hidden></dl>
@@ -159,39 +140,32 @@
             </details>
           </section>
 
-          <!-- ============ USER FEEDBACK & RATINGS ============ -->
+          <!-- ============ USER FEEDBACK & RATINGS: js/reviews.js (saved in this browser only) ============ -->
           <section class="fp-reviews" aria-labelledby="fp-reviews-title">
             <h3 id="fp-reviews-title">Student Reviews</h3>
+            <ul class="fp-reviews-list" id="fp-reviews-list"></ul>
+            <p class="fp-reviews-empty" id="fp-reviews-empty">No reviews yet. Be the first to leave one.</p>
 
-            <!-- The Feed (pre-filled with a mock review) -->
-            <ul class="fp-reviews-list" id="fp-reviews-list" aria-live="polite">
-              <li class="review-card">
-                <div class="review-header">
-                  <span class="review-author">Anonymous Student</span> 
-                  <span class="review-rating">Quiet & Focused</span>
-                </div>
-                <p class="review-text">Great spot to study. The outlets actually work and it is usually empty before 10 AM.</p>
-              </li>
-            </ul>
-
-            <!-- The Submission Form -->
-            <details class="fp-add-review">
+            <details class="fp-add-review" id="fp-add-review">
               <summary>Leave a Review</summary>
               <form class="fp-review-form" id="fp-review-form">
-                
-                <label>Rating:</label>
-                <div class="star-rating">
-                  <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="5 stars">★</label>
-                  <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">★</label>
-                  <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">★</label>
-                  <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">★</label>
-                  <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">★</label>
-                </div>
+                <!-- stars are listed 5..1 so CSS can light up a star and the ones before it -->
+                <fieldset class="star-rating">
+                  <legend>Rating</legend>
+                  <div class="star-rating__stars">
+                    <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="5 stars"><span class="visually-hidden">5 stars</span><span aria-hidden="true">★</span></label>
+                    <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"><span class="visually-hidden">4 stars</span><span aria-hidden="true">★</span></label>
+                    <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"><span class="visually-hidden">3 stars</span><span aria-hidden="true">★</span></label>
+                    <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><span class="visually-hidden">2 stars</span><span aria-hidden="true">★</span></label>
+                    <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><span class="visually-hidden">1 star</span><span aria-hidden="true">★</span></label>
+                  </div>
+                </fieldset>
 
-                <label for="review-text">Comments:</label>
-                <textarea id="review-text" rows="3" placeholder="How was your experience?" required></textarea>
+                <label for="review-text">Comments</label>
+                <textarea id="review-text" rows="3" maxlength="500" placeholder="How was your experience?" required></textarea>
 
                 <button type="submit">Submit Review</button>
+                <p class="fp-review-status" id="fp-review-status" aria-live="polite"></p>
               </form>
             </details>
           </section>

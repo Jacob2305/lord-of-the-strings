@@ -16,6 +16,20 @@
       "alt": "The North Academic Center, a long building with bands of windows, behind a busy brick plaza",
       "floors": [
         {
+          "floor": "1",
+          "label": "1st floor",
+          "status": "live",
+          "page": "floor.html?building=nac&floor=1",
+          "data": "data/floor-1.json"
+        },
+        {
+          "floor": "3",
+          "label": "3rd floor",
+          "status": "live",
+          "page": "floor.html?building=nac&floor=3",
+          "data": "data/floor-3.json"
+        },
+        {
           "floor": "4",
           "label": "4th floor",
           "status": "live",
