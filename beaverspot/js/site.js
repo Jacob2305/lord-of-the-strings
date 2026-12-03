@@ -4,6 +4,7 @@
    - loads data/buildings.json and the floor files it points to
    - photo(): an <img> that turns into a designed placeholder if the file is missing
    - the light/dark switch, on pages that opt in with <body data-theme-toggle>
+   - an empty account slot in the header (#site-account) that js/backend.js fills
    Everything is exposed on window.BeaverSite.
    ========================================================== */
 (function () {
@@ -99,6 +100,8 @@
           link("index.html", "Home", page === "home"),
           link("index.html#buildings", "Buildings", false),
         ])]),
+        // sign in / your account: filled in by js/backend.js
+        h("div", { class: "site-account", id: "site-account" }),
         themeButton(),
       ]));
     }

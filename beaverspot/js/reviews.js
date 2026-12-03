@@ -1,9 +1,13 @@
 /* ==========================================================
    Student reviews on the floor page (floor.html).
-   - Shows and saves reviews for the selected room. Front end only: reviews
-     live in this browser's localStorage, one key per room:
+   Two places to keep them, picked once when the page loads:
+   - Supabase (js/backend.js), when js/supabase-config.js is filled in:
+     everyone sees everyone's reviews; posting needs a signed-in account;
+     one review per person per room (posting again edits it).
+   - Otherwise this browser's localStorage, one key per room, as before:
        beaverspot_reviews:<building>:<room id>   e.g. beaverspot_reviews:nac:6313
-   - Rooms with reviews get a highlight on the map and in the room list.
+   Either way, rooms with reviews get a highlight on the map and in the room
+   list, and the details panel links to the room's own page (room.html).
    Follows js/floor.js through its "beaverspot:floorready" and
    "beaverspot:roomchange" events (see the top of floor.js).
    reviews.ts is the typed copy of this file: keep the two in step.
@@ -12,17 +16,31 @@
   "use strict";
 
   const store = window.BeaverSite.store;
+  const API = window.BeaverAPI;
+  const remote = !!(API && API.configured);
   const PREFIX = "beaverspot_reviews:";
   const $ = (id) => document.getElementById(id);
   const list = $("fp-reviews-list");
   const empty = $("fp-reviews-empty");
+  const avgEl = $("fp-reviews-avg");
+  const adder = $("fp-add-review");
   const form = $("fp-review-form");
   const text = $("review-text");
   const status = $("fp-review-status");
+  const submitBtn = $("fp-review-submit");
+  const deleteBtn = $("fp-review-delete");
+  const signIn = $("fp-review-signin");
+  const signInLink = $("fp-review-signin-link");
+  const roomLink = $("fp-room-link");
+  const EMPTY_TEXT = empty.textContent;
 
   let floor = null;   // { building, floor, roomIds }
   let room = null;    // { building, floor, roomId, name } of the open room
+  let auth = remote ? API.current() : null;
+  let own = null;     // the signed-in user's review of the open room (Supabase only)
+  let request = 0;    // ignore answers for a room that is no longer open
 
+  /* ---------------- localStorage store ---------------- */
   const keyFor = (building, roomId) => PREFIX + building + ":" + roomId;
 
   // A review is { rating: 1-5, comment, author, date }. Older saves stored the
@@ -52,47 +70,126 @@
     });
   }
 
-  /* ---------------- the open room's reviews ---------------- */
+  /* ---------------- drawing ---------------- */
   function stars(n) {
-    return "★".repeat(n) + "☆".repeat(5 - n);
+    const full = Math.round(n);
+    return "★".repeat(full) + "☆".repeat(5 - full);
   }
 
+  // r: { rating, comment, author, date, mine }
   function card(r) {
     const li = document.createElement("li");
-    li.className = "review-card";
+    li.className = "review-card" + (r.mine ? " is-mine" : "");
     const head = document.createElement("div");
     head.className = "review-header";
     const author = document.createElement("span");
     author.className = "review-author";
-    author.textContent = r.author + (r.date ? " · " + r.date : "");
+    author.textContent = r.author + (r.mine ? " (you)" : "") + (r.date ? " · " + r.date : "");
     const rating = document.createElement("span");
     rating.className = "review-rating";
     rating.textContent = r.rating ? stars(r.rating) : "No rating";
     if (r.rating) rating.setAttribute("aria-label", r.rating + " out of 5 stars");
-    const body = document.createElement("p");
-    body.className = "review-text";
-    body.textContent = r.comment;   // textContent, never innerHTML: comments are user input
     head.append(author, rating);
-    li.append(head, body);
+    li.append(head);
+    if (r.comment) {
+      const body = document.createElement("p");
+      body.className = "review-text";
+      body.textContent = r.comment;   // textContent, never innerHTML: comments are user input
+      li.append(body);
+    }
     return li;
   }
 
-  function showRoom() {
-    const reviews = room && room.roomId ? read(keyFor(room.building, room.roomId)) : [];
+  function showList(reviews) {
     list.replaceChildren(...reviews.map(card));
     list.hidden = !reviews.length;
     empty.hidden = !!reviews.length;
+    empty.textContent = EMPTY_TEXT;
+    const rated = reviews.filter((r) => r.rating);
+    if (rated.length) {
+      const avg = rated.reduce((s, r) => s + r.rating, 0) / rated.length;
+      avgEl.textContent = stars(avg) + " " + avg.toFixed(1) + " average from " + rated.length + (rated.length === 1 ? " review" : " reviews");
+    }
+    avgEl.hidden = !rated.length;
+  }
+
+  function showMessage(message) {
+    list.replaceChildren();
+    list.hidden = true;
+    avgEl.hidden = true;
+    empty.hidden = false;
+    empty.textContent = message;
+  }
+
+  /* ---------------- the open room ---------------- */
+  function showRoom() {
+    const id = room && room.roomId;
+    roomLink.hidden = !id;
+    if (id) roomLink.href = "room.html?building=" + encodeURIComponent(room.building) + "&room=" + encodeURIComponent(id);
+    if (!id) { showList([]); return; }
+    if (!remote) { showList(read(keyFor(room.building, id))); return; }
+
+    const mine = ++request;
+    if (auth && auth.status === "off") { showForm(); return; }   // service unreachable
+    own = null;
+    fillForm();
+    showMessage("Loading reviews…");
+    API.listReviews(room.building, id).then((rows) => {
+      if (mine !== request) return;
+      const uid = auth && auth.user ? auth.user.id : null;
+      own = rows.find((r) => r.user_id === uid) || null;
+      fillForm();
+      // your own review first
+      rows.sort((a, b) => (b === own ? 1 : 0) - (a === own ? 1 : 0));
+      showList(rows.map((r) => ({
+        rating: r.rating,
+        comment: r.comment,
+        author: (r.author && r.author.display_name) || "Student",
+        date: API.formatDate(r.updated_at || r.created_at),
+        mine: r === own,
+      })));
+    }).catch((err) => {
+      if (mine === request) showMessage("Could not load reviews: " + err.message);
+    });
+  }
+
+  /* ---------------- the form: who can post ---------------- */
+  function showForm() {
+    if (!remote) { adder.hidden = false; signIn.hidden = true; return; }
+    const st = auth ? auth.status : "loading";
+    adder.hidden = st !== "signed-in";
+    signIn.hidden = st !== "signed-out";
+    if (st === "off") showMessage("Reviews can’t load right now: the accounts service is unreachable.");
+    // come back to this floor and room after signing in
+    signInLink.href = API.signInHref();
+  }
+
+  // prefill with your own review, so posting again edits it
+  function fillForm() {
+    if (!remote) return;
+    form.reset();
+    if (own) {
+      const star = form.querySelector('input[name="rating"][value="' + own.rating + '"]');
+      if (star) star.checked = true;
+      text.value = own.comment;
+    }
+    submitBtn.textContent = own ? "Update My Review" : "Submit Review";
+    deleteBtn.hidden = !own;
   }
 
   /* ---------------- highlight rooms that have reviews ---------------- */
   function highlight() {
     if (!floor) return;
-    floor.roomIds.forEach((id) => {
-      const has = read(keyFor(floor.building, id)).length > 0;
+    const f = floor;
+    const apply = (has) => f.roomIds.forEach((id) => {
       const sel = '[data-room="' + CSS.escape(id) + '"]';
       document.querySelectorAll("#fp-svg .fp-room" + sel + ", #fp-list li" + sel)
-        .forEach((n) => n.classList.toggle("has-reviews", has));
+        .forEach((n) => n.classList.toggle("has-reviews", has(id)));
     });
+    if (!remote) { apply((id) => read(keyFor(f.building, id)).length > 0); return; }
+    API.ratingsFor(f.building)
+      .then((ratings) => apply((id) => (ratings.get(id) || { count: 0 }).count > 0))
+      .catch((err) => console.warn("Could not load ratings: " + err.message));
   }
 
   /* ---------------- leave a review ---------------- */
@@ -102,6 +199,16 @@
     const picked = form.querySelector('input[name="rating"]:checked');
     const comment = text.value.trim();
     if (!picked || !comment) { status.textContent = "Pick a rating and write a comment."; return; }
+
+    if (remote) {
+      submitBtn.disabled = true;
+      status.textContent = "Saving…";
+      API.saveReview(room.building, room.roomId, Number(picked.value), comment)
+        .then(() => { status.textContent = "Thanks! Your review is posted."; showRoom(); highlight(); })
+        .catch((err) => { status.textContent = err.message; })
+        .finally(() => { submitBtn.disabled = false; });
+      return;
+    }
 
     const key = keyFor(room.building, room.roomId);
     const review = { rating: Number(picked.value), comment, author: "Student",
@@ -116,10 +223,19 @@
     highlight();
   });
 
-  /* ---------------- follow floor.js ---------------- */
+  deleteBtn.addEventListener("click", () => {
+    if (!remote || !own || !window.confirm("Delete your review of " + room.name + "?")) return;
+    deleteBtn.disabled = true;
+    API.deleteReview(own.id)
+      .then(() => { status.textContent = "Your review was deleted."; showRoom(); highlight(); })
+      .catch((err) => { status.textContent = err.message; })
+      .finally(() => { deleteBtn.disabled = false; });
+  });
+
+  /* ---------------- follow floor.js and sign-in ---------------- */
   function onFloor(f) {
     floor = f;
-    migrateOldKeys(f);
+    if (!remote) migrateOldKeys(f);
     highlight();
   }
   function onRoom(r) {
@@ -128,6 +244,16 @@
     showRoom();
   }
 
+  showForm();
+  if (remote) {
+    API.onAuth((st) => {
+      const was = auth && auth.user ? auth.user.id : null;
+      auth = st;
+      showForm();
+      // signed in or out: reload so "(you)" and the prefilled form are right
+      if (room && room.roomId && was !== (st.user ? st.user.id : null) && st.status !== "loading") showRoom();
+    });
+  }
   document.addEventListener("beaverspot:floorready", (e) => onFloor(e.detail));
   document.addEventListener("beaverspot:roomchange", (e) => onRoom(e.detail));
   // in case floor.js got there before this script was listening

@@ -650,6 +650,33 @@ body[data-theme="dark"] .site-theme:hover { background: rgba(255, 255, 255, 0.1)
 
 #fp-list li.has-reviews button { box-shadow: inset 0 -3px 0 #f59e0b; }
 
+/* ============ ROOM PROFILE LINK + ACCOUNT BITS (js/reviews.js) ============ */
+.fp-room-link {
+  display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.6rem;
+  font-weight: 600; font-size: 0.92rem; text-decoration: none;
+}
+.fp-room-link:hover { text-decoration: underline; }
+.fp-room-link[hidden] { display: none; }
+.fp-reviews-avg { margin: -0.5rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
+.fp-reviews-avg[hidden] { display: none; }
+.fp-review-signin {
+  margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: 8px;
+  background: var(--bg); border: 1px dashed var(--border);
+}
+.fp-review-signin a { font-weight: 700; }
+.fp-review-signin[hidden], .fp-add-review[hidden] { display: none; }
+.review-card.is-mine { border-color: #a78bfa; box-shadow: inset 3px 0 0 #f59e0b; }
+.fp-review-form .fp-review-delete {
+  background: transparent; color: #b42318; border: 1.5px solid #e4b4ae; margin-top: 0;
+}
+.fp-review-form .fp-review-delete:hover { background: #b42318; color: #fff; }
+.fp-review-form .fp-review-delete[hidden] { display: none; }
+.fp-review-form button[disabled] { opacity: 0.6; cursor: progress; }
+body[data-theme="dark"] .fp-room-link { color: #c4a5ec; }
+body[data-theme="dark"] .fp-review-signin { background: #0f172a; border-color: #475569; }
+body[data-theme="dark"] .fp-review-signin a { color: #c4a5ec; }
+body[data-theme="dark"] .fp-reviews-avg { color: #a3adbf; }
+
 /* Interactive Room Navigation */
 
 .fp-directions {

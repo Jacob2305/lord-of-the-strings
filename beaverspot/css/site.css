@@ -1,7 +1,7 @@
 /* ==========================================================
    BeaverSpot shared styles: tokens, header, breadcrumb,
    buttons and photo placeholders.
-   Used by index.html, building.html and floor.html.
+   Used by every page.
    ========================================================== */
 :root {
   --brand: #5b2a86;
@@ -92,7 +92,40 @@ a { color: var(--brand); }
   font-size: 1.3rem; line-height: 1; cursor: pointer;
 }
 .site-theme:hover { background: var(--bg); }
-.site-header__inner:has(.site-theme) .site-nav { margin-left: auto; }
+.site-header__inner:has(.site-theme) .site-nav,
+.site-header__inner:has(.site-account) .site-nav { margin-left: auto; }
+
+/* ---------- account control in the header (filled by js/backend.js) ---------- */
+.site-account { display: flex; align-items: center; min-height: 34px; }
+.site-account:empty { display: none; }
+.site-account__in {
+  display: inline-flex; align-items: center; padding: 0.35rem 0.85rem; border-radius: 999px;
+  border: 1.5px solid var(--brand); color: var(--brand); font-size: 0.9rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+}
+.site-account__in:hover, .site-account__in[aria-current="page"] { background: var(--brand); color: #fff; }
+.site-account__me {
+  display: inline-flex; align-items: center; gap: 0.5rem; max-width: 14rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem; border-radius: 999px;
+  color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 600;
+}
+.site-account__me:hover, .site-account__me[aria-current="page"] { background: var(--bg); }
+.site-account__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body[data-theme="dark"] .site-account__me { color: #f8fafc; }
+body[data-theme="dark"] .site-account__me:hover { background: rgba(255, 255, 255, 0.1); }
+body[data-theme="dark"] .site-account__in { border-color: #c4a5ec; color: #e9dcfa; }
+body[data-theme="dark"] .site-account__in:hover,
+body[data-theme="dark"] .site-account__in[aria-current="page"] { background: #c4a5ec; color: #1e1530; }
+
+/* round avatar: a photo, or the first letter of the name */
+.avatar {
+  --avatar-size: 32px;
+  flex: none; display: inline-grid; place-items: center; overflow: hidden;
+  width: var(--avatar-size); height: var(--avatar-size); border-radius: 50%;
+  background: var(--brand); color: #fff;
+  font-weight: 700; font-size: calc(var(--avatar-size) * 0.45); line-height: 1;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- breadcrumb ---------- */
 .crumbs { background: var(--card); border-bottom: 1px solid var(--border); font-size: 0.88rem; }
@@ -145,8 +178,67 @@ a { color: var(--brand); }
 .photo__ph svg { width: min(38%, 120px); height: auto; stroke: #8b7f9c; fill: none; stroke-width: 1.5; }
 .photo__ph code { font-size: 0.78rem; background: rgba(255, 255, 255, 0.6); padding: 0.1rem 0.35rem; border-radius: 4px; word-break: break-all; }
 
+/* ---------- forms, notices and dark colors for the account and room pages ----------
+   Pages with <body class="themed" data-theme-toggle> get dark mode by swapping
+   the color tokens. (floor.css has its own dark rules.) */
+body.themed[data-theme="dark"] {
+  --brand: #c4a5ec;
+  --brand-dark: #e9dcfa;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --muted: #a3adbf;
+  --border: #334155;
+  --placeholder: #273449;
+  --focus: #e8a33d;
+  color-scheme: dark;
+}
+body.themed[data-theme="dark"] .btn { color: #1e1530; }
+body.themed[data-theme="dark"] .btn--ghost { color: var(--brand); }
+body.themed[data-theme="dark"] .btn--ghost:hover { color: #1e1530; }
+body.themed[data-theme="dark"] .site-theme:hover { background: rgba(255, 255, 255, 0.1); }
+
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin: 0 0 1rem; }
+.field label, .field .field__label { font-weight: 600; font-size: 0.92rem; }
+.field__hint { color: var(--muted); font-size: 0.82rem; }
+.input {
+  width: 100%; font: inherit; color: var(--text); background: var(--bg);
+  border: 1.5px solid var(--border); border-radius: 8px; padding: 0.6rem 0.75rem;
+}
+.input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px rgba(91, 42, 134, 0.18); }
+textarea.input { resize: vertical; min-height: 5.5rem; }
+.btn[disabled], .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+.btn--small { padding: 0.4rem 0.8rem; font-size: 0.88rem; }
+.btn--danger { background: transparent; color: #b42318; border-color: #e4b4ae; }
+.btn--danger:hover { background: #b42318; border-color: #b42318; color: #fff; }
+body.themed[data-theme="dark"] .btn--danger { color: #fda29b; border-color: #7a2e27; }
+body.themed[data-theme="dark"] .btn--danger:hover { background: #b42318; color: #fff; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); text-decoration: underline; cursor: pointer; }
+
+.notice {
+  border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  background: var(--card); border-radius: var(--radius); padding: 0.9rem 1.1rem; margin: 0 0 1rem;
+}
+.notice p { margin: 0.25rem 0 0; color: var(--muted); }
+.notice strong { color: var(--text); }
+.form-status { min-height: 1.4em; margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+.form-status:empty { min-height: 0; margin: 0; }
+.form-status.is-error { color: #b42318; }
+.form-status.is-ok { color: #1a7f4b; }
+body.themed[data-theme="dark"] .form-status.is-error { color: #fda29b; }
+body.themed[data-theme="dark"] .form-status.is-ok { color: #75e0a7; }
+
 @media (max-width: 520px) {
   .site-mark { font-size: 1.35rem; }
+  .site-header__inner { gap: 0.6rem; }
+  .site-nav ul { gap: 0.7rem; }
+  .site-account__name { display: none; }   /* avatar only on phones */
+  .site-account__me { padding: 0.2rem; }
+  .site-account__in { padding: 0.3rem 0.7rem; }
+}
+/* phones: the header is tight once "Sign in" is there; "Buildings" is also on the home page itself */
+@media (max-width: 420px) {
+  .site-nav li:nth-child(2) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

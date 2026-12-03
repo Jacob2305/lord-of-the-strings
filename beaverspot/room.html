@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room | BeaverSpot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,500..600&family=Public+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/site.css" />
+  <link rel="stylesheet" href="css/room.css" />
+</head>
+<!-- room.html?building=nac&room=6313: one room's profile. Everything in <main> is filled by js/room.js. -->
+<body data-page="room" class="themed" data-theme-toggle>
+  <header id="site-header"><a href="index.html">BeaverSpot</a></header>
+  <nav id="crumbs"></nav>
+
+  <main id="main" class="rm wrap" aria-busy="true">
+    <p class="rm-loading" id="rm-loading">Loading room&hellip;</p>
+    <div class="rm-missing" id="rm-missing" hidden></div>
+
+    <div id="rm-page" hidden>
+      <!-- ============ HEADING ============ -->
+      <section class="rm-head" aria-labelledby="rm-title">
+        <div>
+          <p class="rm-where" id="rm-where"></p>
+          <h1 id="rm-title"></h1>
+          <p class="rm-note" id="rm-note" hidden></p>
+          <p class="rm-score" id="rm-score" aria-live="polite"></p>
+        </div>
+        <div class="rm-actions">
+          <a class="btn" id="rm-map-link" href="#">Show on floor map</a>
+          <a class="btn btn--ghost" href="#rm-review-form-wrap" id="rm-write-link">Write a review</a>
+        </div>
+      </section>
+
+      <div class="rm-grid">
+        <div class="rm-col">
+          <!-- ============ PHOTOS ============ -->
+          <section class="rm-card" aria-labelledby="rm-photos-title">
+            <div class="rm-card__head">
+              <h2 id="rm-photos-title">Photos</h2>
+              <span class="rm-count" id="rm-photo-count"></span>
+            </div>
+            <p class="rm-empty" id="rm-photos-empty" hidden>No photos yet. Be the first to share one.</p>
+            <ul class="rm-gallery" id="rm-gallery"></ul>
+
+            <div id="rm-photo-upload"></div>
+          </section>
+
+          <!-- ============ REVIEWS ============ -->
+          <section class="rm-card" aria-labelledby="rm-reviews-title">
+            <div class="rm-card__head">
+              <h2 id="rm-reviews-title">Reviews</h2>
+              <span class="rm-count" id="rm-review-count"></span>
+            </div>
+            <div id="rm-review-form-wrap" tabindex="-1"></div>
+            <p class="rm-empty" id="rm-reviews-empty" hidden>No reviews yet.</p>
+            <ul class="rm-reviews" id="rm-reviews"></ul>
+          </section>
+        </div>
+
+        <aside class="rm-col rm-col--side">
+          <!-- ============ RATING BREAKDOWN ============ -->
+          <section class="rm-card" aria-labelledby="rm-rating-title">
+            <h2 id="rm-rating-title">Rating</h2>
+            <div class="rm-big" id="rm-big"></div>
+            <ul class="rm-bars" id="rm-bars" aria-label="Ratings by number of stars"></ul>
+          </section>
+
+          <!-- ============ AMENITIES (from data/amenities-<floor>.json) ============ -->
+          <section class="rm-card" aria-labelledby="rm-amen-title">
+            <h2 id="rm-amen-title">Amenities</h2>
+            <dl class="rm-amen" id="rm-amen" hidden></dl>
+            <p class="rm-small" id="rm-amen-extra" hidden></p>
+            <p class="rm-empty" id="rm-amen-empty">No amenity info for this room yet.</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- full-size photo -->
+    <dialog class="rm-viewer" id="rm-viewer" aria-labelledby="rm-viewer-caption">
+      <form method="dialog"><button class="rm-viewer__close" aria-label="Close photo">&times;</button></form>
+      <img id="rm-viewer-img" alt="" />
+      <div class="rm-viewer__meta">
+        <p id="rm-viewer-caption"></p>
+        <p class="rm-small" id="rm-viewer-by"></p>
+        <button type="button" class="btn btn--danger btn--small" id="rm-viewer-delete" hidden>Delete photo</button>
+        <p class="form-status" id="rm-viewer-status" role="status"></p>
+      </div>
+    </dialog>
+  </main>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/room.js"></script>
+</body>
+</html>
