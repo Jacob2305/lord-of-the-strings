@@ -1,0 +1,46 @@
+/* ==========================================================
+   Account page (account.html). Shared form bits are in site.css.
+   ========================================================== */
+.acct { max-width: 520px; padding-block: clamp(1.5rem, 5vw, 3rem); }
+.acct-loading { color: var(--muted); padding: 2rem 0; }
+.acct-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: clamp(1.25rem, 4vw, 2rem); margin-bottom: 1.25rem;
+  box-shadow: 0 1px 2px rgba(31, 27, 36, 0.06);
+}
+.acct-card[hidden], #acct-in[hidden] { display: none; }
+.acct-card h1 { margin: 0 0 0.4rem; font-size: clamp(1.7rem, 4.5vw, 2.2rem); color: var(--brand-dark); }
+.acct-h2 { margin: 0 0 0.75rem; font-size: 1.35rem; color: var(--brand-dark); }
+.acct-lede { margin: 0 0 1.25rem; color: var(--muted); overflow-wrap: anywhere; }
+.acct-small { font-size: 0.88rem; color: var(--muted); }
+.acct-submit { width: 100%; justify-content: center; }
+.acct-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* tabs */
+.acct-tabs { display: flex; gap: 0.25rem; padding: 0.25rem; margin-bottom: 1.25rem; background: var(--bg); border-radius: 999px; }
+.acct-tabs button {
+  flex: 1; font: inherit; font-weight: 600; padding: 0.5rem 0.75rem; border: 0; border-radius: 999px;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.acct-tabs button[aria-selected="true"] { background: var(--card); color: var(--brand-dark); box-shadow: 0 1px 3px rgba(31, 27, 36, 0.12); }
+
+.acct-alt { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.acct-alt[hidden] { display: none; }
+.acct-or { display: flex; align-items: center; gap: 0.75rem; width: 100%; color: var(--muted); font-size: 0.85rem; }
+.acct-or::before, .acct-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* avatar */
+.acct-avatar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.acct-avatar label.btn { cursor: pointer; }
+.acct-avatar input:focus-visible + .linkish, .acct-avatar label:has(+ input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.acct-avatar .linkish { display: block; margin-top: 0.4rem; }
+.acct-avatar .linkish[hidden] { display: none; }
+
+/* your reviews */
+.acct-reviews { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.acct-review { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; }
+.acct-review a { text-decoration: none; }
+.acct-review a:hover strong { text-decoration: underline; }
+.acct-review p { margin: 0.35rem 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.acct-stars { display: block; color: #d97706; letter-spacing: 0.05em; }
+body.themed[data-theme="dark"] .acct-stars { color: #fbbf24; }
