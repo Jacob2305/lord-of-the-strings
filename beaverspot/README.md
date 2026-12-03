@@ -18,7 +18,7 @@ Home → building → floor:
 | `building.html?building=nac` | One building: its floors and a "browse by type" placeholder |
 | `floor.html?building=nac&floor=6` | Zoomable floor plan. Add `&room=6313` to open with that room selected |
 
-NAC floors 1 and 3–8 are mapped (see `data/buildings.json`). The other buildings show as "Coming soon".
+NAC floors 1–8 are mapped (see `data/buildings.json`). The other buildings show as "Coming soon".
 
 ## Folder layout
 

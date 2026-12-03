@@ -23,6 +23,14 @@
           "data": "data/floor-1.json"
         },
         {
+          "floor": "2",
+          "label": "2nd floor",
+          "status": "live",
+          "page": "floor.html?building=nac&floor=2",
+          "data": "data/floor-2.json",
+          "amenities": "data/amenities-2.json"
+        },
+        {
           "floor": "3",
           "label": "3rd floor",
           "status": "live",
