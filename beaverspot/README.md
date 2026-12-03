@@ -15,8 +15,9 @@ Home → building → floor:
 | Page | What it is |
 |---|---|
 | `index.html` | Home: campus photo and building tiles |
-| `building.html?building=nac` | One building: its floors and a "browse by type" placeholder |
-| `floor.html?building=nac&floor=6` | Zoomable floor plan. Add `&room=6313` to open with that room selected |
+| `building.html?building=nac` | One building: its floors and "browse by type" links (study spaces, food, printers, restrooms…) |
+| `floor.html?building=nac&floor=6` | Zoomable floor plan. Add `&room=6313` to open with that room selected, or `&place=<id>` to show a note for a place from `data/places.json` that has no exact spot on the map |
+| `search.html?q=library` | Search results: every place and room that matches. `&type=dining` (or study, service, lab, office, theater, lounge, restroom, other) and `&building=nac` narrow it. With no query it lists every place by category |
 | `room.html?building=nac&room=6313` | One room's profile: rating, photos, reviews and amenities. Linked from the floor page's room details |
 | `account.html` | Sign in, create an account, reset a password, edit your profile (name and photo) |
 
@@ -28,8 +29,11 @@ NAC floors 1–8 are mapped (see `data/buildings.json`). The other buildings sho
 |---|---|
 | `data/buildings.json` | Buildings, their photos (path, focal point, alt text) and which floors are live. The home and building pages are drawn from this. |
 | `data/floor-6.json` | Every room on NAC floor 6 (shapes and labels). Made by the scripts in `tools/`. |
+| `data/places.json` | Named places: offices, services, libraries, food, theaters, labs, lounges, also some in other buildings. Searchable; copied onto the floor maps by `../scripts/apply-places.py`. See "Places and search" below. |
 | `data/amenities-6.json` | The amenity database for NAC floor 6: seats, outlets, microwave, Wi-Fi, noise, natural light and hours for each room, entered by hand. Kept separate from `floor-6.json` so regenerating the plan doesn't wipe it. See "Adding amenities" below. |
 | `css/site.css`, `js/site.js` | Shared colors, fonts, header, breadcrumb, footer and the photo placeholder |
+| `js/places.js` | Loads `data/places.json`; the search box in the header (and on the home page) and its ranking; the "about this place" block on the floor and room pages |
+| `css/search.css`, `js/search.js` | Search results page |
 | `css/home.css`, `js/home.js` | Home page |
 | `css/building.css`, `js/building.js` | Building page |
 | `css/floor.css`, `js/floor.js` | Floor plan page |
@@ -56,7 +60,38 @@ A room (`"type": "room"`) can also have:
 | `"name"` | Shown under the room number when zoomed in, as the details title ("Aronow Theater", with "Room 1101" in the line above) and in screen-reader labels. |
 | `"category"` | Tints the room and adds a key entry on that floor. One of `library`, `study`, `lab`, `theater`, `dining`, `service`, `office`, `lounge`, `other` (anything else counts as `other`). |
 
+Both are written by `scripts/apply-places.py` from `data/places.json` (see "Places and search"); edit that file, not the floor files, or the next run overwrites your change.
+
 The map key only lists what the floor actually has.
+
+## Places and search
+
+`data/places.json` lists named places, gathered from ccny.cuny.edu (December 2026): department and dean's offices,
+student services, the library, food, theaters, computer labs, lounges and student media. Each place has a
+`building`, `floor` and `room` as CCNY writes them (`1/205B` → floor `"1"`, room `"1205B"`; `room: null` when only the
+floor is known), a `category` (the map's color key), `keywords` for search, and a `description`, `hours`, `url`
+(official page), `sources`, `confidence` and `notes`. The `_readme` at the top of the file explains every field.
+
+- **confidence**: `high` = current official page; `medium` = one source or older; `low` = old or unconfirmed.
+  Low places are searchable and show as "Possibly…" in a room's details, but never label the map.
+- **alsoRooms**: more map rooms a place covers (Cohen Library's 5/300s).
+- **primary**: wins when several places share one map room (for example 1/340 and 1/340A).
+- Places in other buildings (Registrar in Wille, Counseling in Marshak…) are searchable and say "Not mapped yet".
+
+After editing `places.json`, copy the names and categories onto the floor maps:
+
+```sh
+python3 scripts/apply-places.py      # from the repo root; safe to run again
+node supabase/seed-rooms.mjs         # optional: refresh room names in the Supabase seed
+```
+
+The script finds each room by number or alias. A sub-room that isn't drawn (`1205B`) goes to its parent
+(`1205`) and is added to the parent's aliases, so `?room=1205B` still works. It prints the places whose room
+isn't on the map; those link to their floor with a note instead.
+
+**Search** (`js/places.js`) matches room numbers (`6313`, `6/313`, `1/205B`) and words in a place's name,
+keywords, category, building and description, so "registrar" finds One Stop and the Registrar in Wille,
+and "bathroom" finds each floor's restrooms. Results on a mapped floor rank first.
 
 ## Changing a photo
 
