@@ -43,6 +43,21 @@ NAC floors 1–8 are mapped (see `data/buildings.json`). The other buildings sho
 | `images/source/` | The building photos and the floor-sign photos the plan was traced from |
 | `tools/` | Scripts that turn the sign photos into `data/floor-6.json`, plus page tests (see `tools/README.md`) |
 
+## Map colors, room names and categories
+
+`js/floor.js` colors each space by kind (`css/floor.css`, the `--fp-*` tokens, with a dark set under `body[data-theme="dark"]`):
+ordinary rooms are white, restrooms teal, stairs amber, escalators apricot, elevators slate, entrances green.
+Stairs, elevators, escalators and entrances are all `"type": "core"` in the floor files; the kind comes from the label ("Stair", "Elev", "Esc", "Entrance").
+
+A room (`"type": "room"`) can also have:
+
+| Field | What it does |
+|---|---|
+| `"name"` | Shown under the room number when zoomed in, as the details title ("Aronow Theater", with "Room 1101" in the line above) and in screen-reader labels. |
+| `"category"` | Tints the room and adds a key entry on that floor. One of `library`, `study`, `lab`, `theater`, `dining`, `service`, `office`, `lounge`, `other` (anything else counts as `other`). |
+
+The map key only lists what the floor actually has.
+
 ## Changing a photo
 
 Replace the file in `images/source/`, or point `image` in `data/buildings.json`

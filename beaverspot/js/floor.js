@@ -28,6 +28,7 @@
     animMs: 450,
     wheelSpeed: 0.0015,
   };
+  const NAME_EM = 0.85;   // a room's name line, relative to its number
 
   const NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
@@ -138,6 +139,41 @@
   }
   // "Room 6313", or "Rooms 6225–6265" for a strip of small rooms
   const roomName = (r) => (r.id.includes("-") ? "Rooms " : "Room ") + displayName(r);
+  // "Aronow Theater (Room 1101)" when the room has a name, else "Room 1101"
+  const fullName = (r) => (r.name ? r.name + " (" + roomName(r) + ")" : roomName(r));
+
+  /* ---------------- kinds and categories (drive the map colors) ----------------
+     Non-room spaces: data "type" is room / core / restroom / closet / void. A
+     "core" space is split by its label into stair / elevator / escalator /
+     entrance, so each gets its own color (css/floor.css, .k-*).
+     Rooms may carry an optional "category" (one of CATEGORIES) and "name";
+     a category tints the room (.c-*) and adds a legend entry on floors that
+     have one. Unknown categories fall back to "other". */
+  const CATEGORIES = {
+    library: "Library",
+    study: "Study space",
+    lab: "Computer lab",
+    theater: "Theater, auditorium",
+    dining: "Food, café",
+    service: "Student services",
+    office: "Office, department",
+    lounge: "Lounge, club space",
+    other: "Other place",
+  };
+  function kindOf(r) {
+    if (r.type !== "core") return r.type;
+    const t = ((r.label || "") + " " + r.id).toLowerCase();
+    if (/\besc|escalator/.test(t)) return "escalator";
+    if (/\belev/.test(t)) return "elevator";
+    if (/\bstair/.test(t)) return "stair";
+    if (/entrance|\bentry/.test(t)) return "entrance";
+    return "core";
+  }
+  function categoryOf(r) {
+    if (r.type !== "room" || !r.category) return null;
+    const c = String(r.category).toLowerCase();
+    return Object.prototype.hasOwnProperty.call(CATEGORIES, c) ? c : "other";
+  }
 
   /* ---------------- load ---------------- */
   // URL: floor.html?building=nac&floor=6[&room=6313]. Without params it shows
@@ -293,6 +329,8 @@
     rooms = data.rooms.map((r) => {
       const polys = r.shapes.map(parsePath);
       const room = Object.assign({}, r, { polys, bbox: bboxOf(polys), clickable: r.type === "room" });
+      room.kind = kindOf(r);
+      room.cat = categoryOf(r);
       byId.set(r.id, room);
       return room;
     });
@@ -300,6 +338,7 @@
     bounds = { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh, w: vw, h: vh };
 
     buildSvg();
+    buildLegend();
     prepareLabels();
     buildList();
     buildFilters();
@@ -323,8 +362,8 @@
     const defs = el("defs", {}, svg);
     const hatch = el("pattern", { id: "fp-hatch", patternUnits: "userSpaceOnUse", width: 14, height: 14,
       patternTransform: "rotate(45)" }, defs);
-    el("rect", { width: 14, height: 14, fill: "#f3f2f6" }, hatch);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 14, stroke: "#cbc6d3", "stroke-width": 4 }, hatch);
+    el("rect", { width: 14, height: 14, class: "fp-hatch-bg" }, hatch);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 14, class: "fp-hatch-line", "stroke-width": 4 }, hatch);
 
     layers.floor = el("g", { class: "fp-floor", "aria-hidden": "true" }, svg);
     (data.outline || []).forEach((d) => el("path", { d }, layers.floor));
@@ -349,13 +388,13 @@
     ordered.forEach((r) => {
       const g = el("g", { "data-room": r.id }, r.clickable ? layers.rooms : layers.spaces);
       if (r.clickable) {
-        g.setAttribute("class", "fp-room");
+        g.setAttribute("class", "fp-room" + (r.cat ? " c-" + r.cat : ""));
         g.setAttribute("tabindex", "0");
         g.setAttribute("role", "button");
         g.setAttribute("aria-pressed", "false");
-        g.setAttribute("aria-label", roomName(r));
+        g.setAttribute("aria-label", fullName(r));
       } else {
-        g.setAttribute("class", "fp-space t-" + r.type);
+        g.setAttribute("class", "fp-space t-" + r.type + " k-" + r.kind);
       }
       r.shapes.forEach((d) => el("path", { d }, g));
       r.g = g;
@@ -397,6 +436,22 @@
       t.textContent = r.label;
       r.text = t;
       r.labelMode = null;
+      // named rooms: the name goes under the number once both fit flat
+      r.minName = Infinity;
+      if (r.name && !minor) {
+        const nameText = r.name.length > 34 ? r.name.slice(0, 32).trimEnd() + "…" : r.name;
+        const nw = Math.max(w, textWidth(nameText, CONFIG.labelPx * NAME_EM, 500) + 2 * CONFIG.labelPad);
+        const nh = px * 0.9 * (1 + NAME_EM * 1.15) + 2 * CONFIG.labelPad;
+        const kN = maxFit(poly, cx, cy, nw, nh);
+        if (kN > 0) {
+          r.minName = 1 / kN;
+          t.textContent = "";
+          r.numSpan = el("tspan", { x: cx, dy: "0" }, t);
+          r.numSpan.textContent = r.label;
+          r.nameSpan = el("tspan", { x: cx, class: "fp-label-name" }, t);
+          r.nameSpan.textContent = nameText;
+        }
+      }
     });
     labelNeedScale = need;
   }
@@ -408,15 +463,79 @@
     layers.areas.setAttribute("font-size", (CONFIG.minorPx / s).toFixed(4));
     rooms.forEach((r) => {
       if (!r.text) return;
-      // flat if it fits; on its side only if that fits and flat does not
-      const mode = s >= r.minH ? "h" : s >= r.minV ? "v" : null;
+      // flat if it fits; on its side only if that fits and flat does not;
+      // "n" = flat with the room's name on a second line
+      const mode = s >= r.minName ? "n" : s >= r.minH ? "h" : s >= r.minV ? "v" : null;
       if (mode === r.labelMode) return;
       r.labelMode = mode;
       if (!mode) { r.text.setAttribute("hidden", ""); return; }
       r.text.removeAttribute("hidden");
       if (mode === "v") r.text.setAttribute("transform", "rotate(-90 " + r.labelAt[0] + " " + r.labelAt[1] + ")");
       else r.text.removeAttribute("transform");
+      if (r.nameSpan) {
+        const two = mode === "n";
+        r.nameSpan.style.display = two ? "" : "none";
+        // two lines: lift the number half a line so the pair stays centred
+        r.numSpan.setAttribute("dy", two ? "-0.55em" : "0");
+        r.nameSpan.setAttribute("dy", two ? "1.15em" : "0");
+      }
     });
+  }
+
+  /* ---------------- legend: only what this floor has ---------------- */
+  const LEGEND = [
+    ["k-room", "Room", (r) => r.type === "room" && !r.cat],
+    ["k-restroom", "Restroom", (r) => r.kind === "restroom"],
+    ["k-stair", "Stairs", (r) => r.kind === "stair"],
+    ["k-escalator", "Escalator", (r) => r.kind === "escalator"],
+    ["k-elevator", "Elevator", (r) => r.kind === "elevator"],
+    ["k-entrance", "Entrance", (r) => r.kind === "entrance"],
+    ...Object.keys(CATEGORIES).map((c) => ["c-" + c, CATEGORIES[c], (r) => r.cat === c]),
+    ["k-closet", "Utility", (r) => r.kind === "closet"],
+    ["k-void", "Open shaft", (r) => r.kind === "void"],
+  ];
+  // The key starts open on a wide map and folds to a "Map key" button while a
+  // room's details take half the stage (or on phones); the button overrides that.
+  let legendPref = null;       // null = automatic, else true (open) / false (closed)
+  const narrow = window.matchMedia("(max-width: 760px)");
+  function syncLegend() {
+    const ul = $("fp-legend");
+    if (!ul) return;
+    const open = legendPref !== null ? legendPref
+      : !($("fp-stage").classList.contains("has-room") || narrow.matches);
+    ul.classList.toggle("is-closed", !open);
+    const b = ul.querySelector(".fp-legend-toggle");
+    if (b) b.setAttribute("aria-expanded", String(open));
+  }
+  function buildLegend() {
+    const ul = $("fp-legend");
+    if (!ul) return;
+    ul.querySelectorAll("li[data-auto]").forEach((li) => li.remove());
+    const match = $("fp-legend-match");
+    const head = document.createElement("li");
+    head.dataset.auto = "";
+    head.className = "fp-legend-head";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "fp-legend-toggle";
+    toggle.textContent = "Map key";
+    toggle.addEventListener("click", () => {
+      legendPref = ul.classList.contains("is-closed");
+      syncLegend();
+    });
+    head.appendChild(toggle);
+    ul.prepend(head);
+    LEGEND.forEach(([cls, text, has]) => {
+      if (!rooms.some(has)) return;
+      const li = document.createElement("li");
+      li.dataset.auto = "";
+      const sw = document.createElement("i");
+      sw.className = "sw " + cls;
+      li.append(sw, text);
+      ul.insertBefore(li, match);
+    });
+    narrow.addEventListener("change", syncLegend);
+    syncLegend();
   }
 
   /* ---------------- view / zoom / pan ---------------- */
@@ -527,8 +646,9 @@
     layers.top.querySelectorAll(".fp-sel").forEach((n) => n.remove());
     drawCopy(r, "fp-sel");
 
-    $("fp-details-title").textContent = roomName(r);
-    $("fp-details-where").textContent = data.building + " · Floor " + data.floor;
+    $("fp-details-title").textContent = r.name || roomName(r);
+    $("fp-details-where").textContent = [r.cat && r.cat !== "other" ? CATEGORIES[r.cat] : null,
+      data.building + " · Floor " + data.floor, r.name ? roomName(r) : null].filter(Boolean).join(" · ");
     const notes = [];
     if (r.aliases && r.aliases.length) {
       notes.push(r.id.includes("-") ? r.aliases.length + " small rooms in a row"
@@ -541,7 +661,7 @@
     showAmenities(r);
     loadEditor(r);
     clearRoute();
-    $("fp-nav-room").textContent = roomName(r);
+    $("fp-nav-room").textContent = r.name || roomName(r);
     const x = (r.bbox.cx - bounds.x0) / bounds.w;
     $("fp-nav-location").textContent = (x < 0.33 ? "Left" : x > 0.67 ? "Right" : "Center") + " side of floor map";
     showDetails(true);
@@ -575,6 +695,7 @@
     if (stage.classList.contains("has-room") === open) return;
     $("fp-details").hidden = !open;
     stage.classList.toggle("has-room", open);
+    syncLegend();
     onResize();
   }
 
@@ -897,7 +1018,9 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = shortName(r);
-      b.setAttribute("aria-label", roomName(r));
+      b.setAttribute("aria-label", fullName(r));
+      if (r.name) b.title = r.name;
+      if (r.cat) b.dataset.cat = r.cat;
       b.setAttribute("aria-current", "false");
       li.dataset.room = r.id;
       if (r.id.includes("-")) { b.className = "fp-range"; li.className = "is-wide"; }
@@ -1125,7 +1248,7 @@
       }
       fillStartList();
       const pts = drawRoute();
-      const name = roomName(selected);
+      const name = fullName(selected);
       const steps = pts ? BeaverRoute.steps(pts, nav.start, name, data.floor)
         : ["No hallway route was found to " + name + " on this floor plan."];
 

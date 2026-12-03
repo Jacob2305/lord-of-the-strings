@@ -1,20 +1,91 @@
 /* ==========================================================
    Floor plan page (floor.html). Colors come from css/site.css
    (--brand, --accent, --bg ...); the plan-specific ones are below.
-   Flat SVG look: one neutral fill for rooms, gray for building core.
+   Plain white rooms; each kind of space (restroom, stairs, escalator,
+   elevator ...) and each room category (library, office ...) has its
+   own fill. Dark mode swaps every token at the end of the block.
    ========================================================== */
 :root {
-  --fp-hall: #ececf1;          /* floor / corridors */
+  --fp-hall: #e9e7ef;          /* floor / corridors */
   --fp-wall: #4a4256;          /* room outlines */
-  --fp-room: #ffffff;          /* every room, same fill (no types yet) */
+  --fp-room: #ffffff;          /* ordinary rooms and classrooms */
   --fp-room-hover: #f1eaf9;
   --fp-room-sel: #fdf0dc;
   --fp-room-match: #ddd0ef;    /* rooms matching the amenity filters */
-  --fp-core: #d9d9de;          /* stairs, elevators, escalators, restrooms */
-  --fp-closet: #e5e4ea;
+  --fp-match-hover: #cdb8e8;
+
+  /* spaces: restrooms cool teal; vertical circulation in the warm accent family */
+  --fp-restroom: #cbe6ee;
+  --fp-stair: #f5d595;         /* amber */
+  --fp-escalator: #f6bf9b;     /* apricot: a warmer sibling of the stairs */
+  --fp-elevator: #d6d8e6;      /* cool slate: quieter than the stairs */
+  --fp-entrance: #c9e7cd;
+  --fp-core: #d9d9de;          /* anything else in the core */
+  --fp-closet: #e3e1e9;
+  --fp-closet-line: #a7a1b2;
   --fp-void: #b9b4c2;
+  --fp-hatch-bg: #f1f0f5;
+  --fp-hatch-line: #cbc6d3;
+
+  /* special rooms (room.category in the floor data): light tints */
+  --fp-c-library: #d6e6fb;
+  --fp-c-study: #dff1e2;
+  --fp-c-lab: #e3dbfb;
+  --fp-c-theater: #fbd9da;
+  --fp-c-dining: #f1efc4;
+  --fp-c-service: #f6d9ef;
+  --fp-c-office: #ece5d8;
+  --fp-c-lounge: #fde3cf;
+  --fp-c-other: #f6f1fc;
+
   --fp-label: #1f1b24;
-  --fp-label-muted: #5c556a;
+  --fp-label-muted: #4f4860;
+  --fp-label-name: #4a3f5c;
+  --fp-halo: rgba(255, 255, 255, 0.85);
+  --fp-legend-bg: rgba(255, 255, 255, 0.9);
+  --fp-stage: #ebe7f1;         /* around the map and details once a room is picked */
+  --fp-tint: #f1eaf9;          /* hover backgrounds of controls */
+  --fp-on-brand: #fff;         /* text on --brand buttons */
+}
+body[data-theme="dark"] {
+  --fp-hall: #172034;
+  --fp-wall: #8b98ae;
+  --fp-room: #334159;
+  --fp-room-hover: #3e3462;
+  --fp-room-sel: #5b4520;
+  --fp-room-match: #4a3a72;
+  --fp-match-hover: #5a4888;
+
+  --fp-restroom: #1f5160;
+  --fp-stair: #6e5320;
+  --fp-escalator: #7a4329;
+  --fp-elevator: #434a61;
+  --fp-entrance: #285039;
+  --fp-core: #3a4255;
+  --fp-closet: #252e41;
+  --fp-closet-line: #4b5670;
+  --fp-void: #5d667b;
+  --fp-hatch-bg: #1a2234;
+  --fp-hatch-line: #2f3a51;
+
+  --fp-c-library: #25436d;
+  --fp-c-study: #254a31;
+  --fp-c-lab: #40367a;
+  --fp-c-theater: #643036;
+  --fp-c-dining: #4c4920;
+  --fp-c-service: #592d57;
+  --fp-c-office: #474032;
+  --fp-c-lounge: #5f3c28;
+  --fp-c-other: #3b3a52;
+
+  --fp-label: #f1f5f9;
+  --fp-label-muted: #c3cbd8;
+  --fp-label-name: #d9ccef;
+  --fp-halo: rgba(15, 23, 42, 0.8);
+  --fp-legend-bg: rgba(15, 23, 42, 0.88);
+  --fp-stage: #0b1222;
+  --fp-tint: #2d2846;
+  --fp-on-brand: #1e1530;
 }
 
 /* full-height app: header, breadcrumb, then the map + sidebar fill the rest */
@@ -48,7 +119,7 @@ body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     0.75rem
     minmax(0, var(--fp-details-fr, 45fr));
   padding: 0.75rem;
-  background: #ebe7f1;
+  background: var(--fp-stage);
 }
 
 /* the handle fills the strip between map and details; a short bar marks it */
@@ -88,11 +159,16 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 
 .fp-floor path { fill: var(--fp-hall); stroke: var(--fp-wall); stroke-width: 1.6; stroke-linejoin: round; }
 
-.fp-space path { stroke: var(--fp-wall); stroke-width: 0.8; stroke-linejoin: round; }
-.fp-space.t-core path,
-.fp-space.t-restroom path { fill: var(--fp-core); }
-.fp-space.t-closet path { fill: var(--fp-closet); stroke: #a7a1b2; stroke-width: 0.6; }
-.fp-space.t-void path { fill: url(#fp-hatch); stroke: var(--fp-void); stroke-width: 1; stroke-dasharray: 4 3; }
+.fp-space path { stroke: var(--fp-wall); stroke-width: 0.8; stroke-linejoin: round; fill: var(--fp-core); }
+.fp-space.k-restroom path { fill: var(--fp-restroom); }
+.fp-space.k-stair path { fill: var(--fp-stair); }
+.fp-space.k-escalator path { fill: var(--fp-escalator); }
+.fp-space.k-elevator path { fill: var(--fp-elevator); }
+.fp-space.k-entrance path { fill: var(--fp-entrance); }
+.fp-space.k-closet path { fill: var(--fp-closet); stroke: var(--fp-closet-line); stroke-width: 0.6; }
+.fp-space.k-void path { fill: url(#fp-hatch); stroke: var(--fp-void); stroke-width: 1; stroke-dasharray: 4 3; }
+.fp-hatch-bg { fill: var(--fp-hatch-bg); }
+.fp-hatch-line { stroke: var(--fp-hatch-line); }
 
 .fp-room { cursor: pointer; outline: none; }
 .fp-room path {
@@ -102,6 +178,16 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   stroke-linejoin: round;
   transition: fill 0.12s;
 }
+/* special rooms (room.category) */
+.fp-room.c-library path { fill: var(--fp-c-library); }
+.fp-room.c-study path { fill: var(--fp-c-study); }
+.fp-room.c-lab path { fill: var(--fp-c-lab); }
+.fp-room.c-theater path { fill: var(--fp-c-theater); }
+.fp-room.c-dining path { fill: var(--fp-c-dining); }
+.fp-room.c-service path { fill: var(--fp-c-service); }
+.fp-room.c-office path { fill: var(--fp-c-office); }
+.fp-room.c-lounge path { fill: var(--fp-c-lounge); }
+.fp-room.c-other path { fill: var(--fp-c-other); }
 .fp-room:hover path { fill: var(--fp-room-hover); }
 .fp-room.is-selected path { fill: var(--fp-room-sel); }
 
@@ -110,7 +196,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-map.is-filtering .fp-room.is-match,
 .fp-map.is-filtering .fp-room.is-selected { opacity: 1; }
 .fp-map.is-filtering .fp-room.is-match path { fill: var(--fp-room-match); stroke: var(--brand); stroke-width: 1.6; }
-.fp-map.is-filtering .fp-room.is-match:hover path { fill: #cdb8e8; }
+.fp-map.is-filtering .fp-room.is-match:hover path { fill: var(--fp-match-hover); }
 .fp-map.is-filtering .fp-room.is-match.is-selected path { fill: var(--fp-room-sel); }
 .fp-labels text.is-faded { opacity: 0.35; }
 
@@ -129,11 +215,12 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   fill: var(--fp-label);
   font-weight: 600;
   paint-order: stroke;
-  stroke: rgba(255, 255, 255, 0.85);
+  stroke: var(--fp-halo);
   stroke-width: 0.12em;
   stroke-linejoin: round;
 }
 .fp-labels text.is-minor { fill: var(--fp-label-muted); font-weight: 500; stroke: none; }
+.fp-labels .fp-label-name { font-size: 0.85em; font-weight: 500; fill: var(--fp-label-name); }
 .fp-labels text[hidden] { display: none; }
 /* plain map text outside the rooms (floor 3's "Open campus ground") */
 .fp-areas { pointer-events: none; }
@@ -162,7 +249,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   display: grid; place-items: center;
 }
 .fp-zoom button + button { border-top: 1px solid var(--border); }
-.fp-zoom button:hover { background: #f1eaf9; color: var(--brand); }
+.fp-zoom button:hover { background: var(--fp-tint); color: var(--brand); }
 .fp-zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* ---------- room details (under the map) ---------- */
@@ -271,7 +358,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   font: inherit; font-size: 0.9rem; font-weight: 600; background: transparent; color: var(--text); cursor: pointer;
 }
 .fp-edit-pair button:hover { color: var(--brand); }
-.fp-edit-pair button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.fp-edit-pair button[aria-pressed="true"] { background: var(--brand); color: var(--fp-on-brand); }
 
 .fp-edit-number input,
 .fp-edit-text input {
@@ -300,26 +387,53 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 
 /* ---------- legend + status ---------- */
 .fp-legend {
-  position: absolute; left: 0.75rem; bottom: 0.6rem;
-  display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem;
-  margin: 0; padding: 0.3rem 0.6rem; list-style: none;
-  font-size: 0.75rem; color: var(--muted);
-  background: rgba(255, 255, 255, 0.85); border-radius: 6px;
+  position: absolute; left: 0.75rem; bottom: 0.6rem; right: 4rem;
+  display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; width: fit-content;
+  margin: 0; padding: 0.35rem 0.65rem; list-style: none;
+  font-size: 0.75rem; color: var(--text);
+  background: var(--fp-legend-bg); border: 1px solid var(--border); border-radius: 8px;
   pointer-events: none;
 }
-.fp-legend li { display: inline-flex; align-items: center; gap: 0.3rem; }
-.fp-legend i { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--fp-wall); display: inline-block; }
-.fp-legend .sw-room { background: var(--fp-room); }
-.fp-legend .sw-core,
-.fp-legend .sw-restroom { background: var(--fp-core); }
-.fp-legend .sw-restroom { border-style: dotted; }
-.fp-legend .sw-closet { background: var(--fp-closet); border-color: #a7a1b2; }
-.fp-legend li[hidden] { display: none; }
-.fp-legend .sw-match { background: var(--fp-room-match); border-color: var(--brand); }
-.fp-legend .sw-void {
-  border: 1px dashed var(--fp-void);
-  background: repeating-linear-gradient(45deg, transparent 0 3px, var(--fp-void) 3px 4px);
+.fp-legend li { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+/* "Map key" button: folds the key away (js/floor.js syncLegend) */
+.fp-legend-toggle {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 0.35rem;
+  margin: 0; padding: 0.1rem 0.15rem; border: 0; border-radius: 4px; background: none;
+  font: inherit; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.68rem;
+  color: var(--muted); cursor: pointer;
 }
+.fp-legend-toggle::after {
+  content: ""; width: 5px; height: 5px; margin-left: 0.1rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(45deg); transition: transform 0.15s;
+}
+.fp-legend-toggle:hover { color: var(--brand); }
+.fp-legend.is-closed { padding: 0.25rem 0.5rem; }
+.fp-legend.is-closed .fp-legend-toggle::after { transform: translateY(1px) rotate(-135deg); }
+.fp-legend.is-closed li:not(.fp-legend-head):not(#fp-legend-match) { display: none; }
+.fp-legend .sw { width: 12px; height: 12px; flex: none; border-radius: 3px; border: 1px solid var(--fp-wall); display: inline-block; }
+.fp-legend li[hidden] { display: none; }
+.fp-legend .k-room { background: var(--fp-room); }
+.fp-legend .k-restroom { background: var(--fp-restroom); }
+.fp-legend .k-stair { background: var(--fp-stair); }
+.fp-legend .k-escalator { background: var(--fp-escalator); }
+.fp-legend .k-elevator { background: var(--fp-elevator); }
+.fp-legend .k-entrance { background: var(--fp-entrance); }
+.fp-legend .k-closet { background: var(--fp-closet); border-color: var(--fp-closet-line); }
+.fp-legend .k-void {
+  border: 1px dashed var(--fp-void);
+  background: repeating-linear-gradient(45deg, var(--fp-hatch-bg) 0 3px, var(--fp-void) 3px 4px);
+}
+.fp-legend .c-library { background: var(--fp-c-library); }
+.fp-legend .c-study { background: var(--fp-c-study); }
+.fp-legend .c-lab { background: var(--fp-c-lab); }
+.fp-legend .c-theater { background: var(--fp-c-theater); }
+.fp-legend .c-dining { background: var(--fp-c-dining); }
+.fp-legend .c-service { background: var(--fp-c-service); }
+.fp-legend .c-office { background: var(--fp-c-office); }
+.fp-legend .c-lounge { background: var(--fp-c-lounge); }
+.fp-legend .c-other { background: var(--fp-c-other); }
+.fp-legend .sw-match { background: var(--fp-room-match); border-color: var(--brand); }
 .fp-status {
   position: absolute; top: 0.75rem; left: 0.75rem; margin: 0;
   font-size: 0.85rem; color: var(--muted);
@@ -383,7 +497,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   background: var(--card); color: var(--text); cursor: pointer;
 }
 .fp-filters button:hover { border-color: var(--brand); color: var(--brand); }
-.fp-filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fp-filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--fp-on-brand); }
 .fp-filters button[aria-pressed="true"]::before { content: "✓ "; }
 .fp-series[hidden] { display: none; }
 
@@ -397,8 +511,8 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   font: inherit; font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums;
   border: 0; border-radius: 7px; background: transparent; color: var(--text); cursor: pointer;
 }
-.fp-series button:hover { background: #ece4f6; color: var(--brand); }
-.fp-series button[aria-pressed="true"] { background: var(--brand); color: #fff; box-shadow: 0 1px 3px rgba(31, 27, 36, 0.25); }
+.fp-series button:hover { background: var(--fp-tint); color: var(--brand); }
+.fp-series button[aria-pressed="true"] { background: var(--brand); color: var(--fp-on-brand); box-shadow: 0 1px 3px rgba(31, 27, 36, 0.25); }
 
 /* step 2: the last digits of every room in that hundred */
 .fp-list {
@@ -414,7 +528,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   background: var(--card); color: var(--text); cursor: pointer;
 }
 .fp-list button:hover { border-color: var(--brand); color: var(--brand); }
-.fp-list button[aria-current="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fp-list button[aria-current="true"] { background: var(--brand); border-color: var(--brand); color: var(--fp-on-brand); }
 .fp-list li.is-wide { grid-column: span 2; }
 .fp-list .fp-range { font-size: 0.85rem; }
 
@@ -450,7 +564,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   .fp-soon--photo { aspect-ratio: 16 / 7; }
   .fp-side { border-right: 0; border-top: 1px solid var(--border); }
   .fp-list { max-height: 45vh; }
-  .fp-legend { display: none; }
+  .fp-legend { right: 3.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -891,3 +1005,6 @@ body[data-theme="dark"] .fp-floor-note {
 body[data-theme="dark"] .fp-nav-start { background-color: #0f172a; color: #f8fafc; border-color: #475569; }
 body[data-theme="dark"] .fp-route .fp-route-line { stroke: #b48ce0; }
 body[data-theme="dark"] .fp-route .fp-route-casing { stroke: #0f172a; }
+
+/* dark: rooms with reviews keep their amber outline but a dark fill, so white labels stay readable */
+body[data-theme="dark"] .fp-room.has-reviews:not(.is-selected) path { fill: #4a3a14; }

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/floor.css" />
 </head>
 <!-- data-theme-toggle: js/site.js adds the light/dark switch to the header (dark styles are in floor.css) -->
-<body data-page="floor" data-theme-toggle>
+<body class="themed" data-page="floor" data-theme-toggle>
   <a class="fp-skip" href="#fp-rooms">Skip to room list</a>
 
   <!-- shared header + breadcrumb, drawn by js/site.js (Home > NAC > Floor 6 from the URL) -->
@@ -54,13 +54,9 @@
         <svg id="fp-svg" class="fp-svg" xmlns="http://www.w3.org/2000/svg" role="group"
              aria-labelledby="fp-title" focusable="false"></svg>
 
-        <ul class="fp-legend" aria-label="Legend">
-          <li><i class="sw-room"></i>Room</li>
-          <li><i class="sw-core"></i>Stairs, elevator</li>
-          <li><i class="sw-restroom"></i>Restroom</li>
-          <li><i class="sw-closet"></i>Utility</li>
-          <li><i class="sw-void"></i>Open shaft</li>
-          <li id="fp-legend-match" hidden><i class="sw-match"></i>Matches filters</li>
+        <!-- js/floor.js adds one entry per kind of space on this floor (buildLegend) -->
+        <ul class="fp-legend" id="fp-legend" aria-label="Legend">
+          <li id="fp-legend-match" hidden><i class="sw sw-match"></i>Matches filters</li>
         </ul>
 
         <p class="fp-status" id="fp-status" role="status"></p>
