@@ -1,0 +1,3265 @@
+{
+ "_readme": [
+  "Named places on campus: offices, services, libraries, food, theaters and so on.",
+  "Searched by the site search (js/search.js) and shown on the floor and room pages.",
+  "building: an id from data/buildings.json or BUILDINGS below. floor/room: as CCNY publishes them ('1/205B' -> floor '1', room '1205B'); room null = only the floor is known.",
+  "category: library, study, lab, theater, dining, service, office, lounge or other (the floor map's color key).",
+  "alsoRooms: more map rooms this place covers (tinted with its color). primary: wins when several places share one map room.",
+  "confidence: high = official ccny.cuny.edu page, current; medium = one source or older; low = old or unconfirmed (searchable, but never labels the map).",
+  "After editing, run: python3 scripts/apply-places.py (from the repo root) to copy names and categories into data/floor-*.json."
+ ],
+ "checked": "2026-12-03",
+ "buildings": {
+  "wille": "Wille Administration Building",
+  "marshak": "Marshak Science Building",
+  "shepard": "Shepard Hall",
+  "wingate": "Wingate Hall",
+  "compton-goethals": "Compton-Goethals Hall",
+  "aaron-davis": "Aaron Davis Hall",
+  "spitzer": "Spitzer School of Architecture"
+ },
+ "places": [
+  {
+   "id": "aronow-theater",
+   "name": "Aronow Theater",
+   "category": "theater",
+   "building": "nac",
+   "floor": "1",
+   "room": "1214",
+   "keywords": [
+    "theatre",
+    "auditorium",
+    "performances",
+    "events",
+    "lectures"
+   ],
+   "description": "Theater with about 380 seats for lectures, performances and showcases, plus a lobby for receptions. Booked through Student Life / Events.",
+   "url": "https://www.ccny.cuny.edu/gca/aronow",
+   "sources": [
+    "https://www.ccny.cuny.edu/gca/aronow",
+    "CCNY GCA Aronow page (floor 1, 380 seats); Club Spaces page (396 seats); The Campus magazine 2011 ('NAC 1/214'); DASNY renovation bid"
+   ],
+   "confidence": "medium",
+   "notes": "Official pages only say 'first floor of NAC' (re-checked Dec 2026). Room 1/214 is from a 2011 student-newspaper article and matches the large 1214 space on our map. The theater had a renovation contracted in 2024 (term to about mid-2026) and is not on the current rental list, so it may still be closed."
+  },
+  {
+   "id": "one-stop",
+   "name": "One Stop Student Services",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1205B",
+   "keywords": [
+    "registrar",
+    "bursar",
+    "financial aid",
+    "admissions",
+    "enrollment",
+    "tuition",
+    "transcript",
+    "help desk"
+   ],
+   "description": "In-person help with registrar, bursar and financial-aid matters.",
+   "hours": "Mon, Tue, Thu, Fri 9:00am-5:00pm; Wed 9:00am-6:30pm",
+   "url": "https://ccny.cuny.edu/about/student-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/testing/contact-information",
+    "https://ccny.cuny.edu/onestop",
+    "One Stop page; Offices & Services"
+   ],
+   "confidence": "high",
+   "notes": "Re-checked Dec 2026: the One Stop page and the Student Services directory both give NAC 1/205B. The Registrar, Bursar, Financial Aid and Admissions offices themselves are in the Wille Administration Building."
+  },
+  {
+   "id": "id-office",
+   "name": "ID Office",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1206",
+   "keywords": [
+    "id card",
+    "student id",
+    "photo id",
+    "public safety"
+   ],
+   "description": "Issues/replaces CCNY photo ID cards; division of Public Safety; in NAC lobby.",
+   "hours": "Mon-Thu 10am-4pm, Fri closed",
+   "url": "https://www.ccny.cuny.edu/safety/id-office",
+   "sources": [
+    "https://www.ccny.cuny.edu/safety/id-office",
+    "Public Safety ID Office page (updated 09/23/2026)",
+    "https://ccny.cuny.edu/safety/id-office"
+   ],
+   "confidence": "high",
+   "notes": "Official Public Safety page and ID form say 1/206; the HR page says 1/205B and a Colin Powell School page 1/205 (older)."
+  },
+  {
+   "id": "student-life",
+   "name": "Student Life & Leadership",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1210B",
+   "keywords": [
+    "clubs",
+    "student activities",
+    "events",
+    "room reservations",
+    "soar",
+    "club relations"
+   ],
+   "description": "Clubs, student activities; manages Hoffman Lounge, NAC Ballroom, Aronow Theater bookings.",
+   "url": "https://www.ccny.cuny.edu/studentlife",
+   "sources": [
+    "https://www.ccny.cuny.edu/studentlife",
+    "https://www.ccny.cuny.edu/about/student-services",
+    "Student Life page; Offices & Services ('1/210B'); Auxiliary Enterprise Corp 'Suite 1/210'"
+   ],
+   "confidence": "high",
+   "notes": "Also given as 1/210 / 1-210 elsewhere. Suite 1/210 with sub-room 1/210B. Auxiliary Enterprise Corporation also in Suite 1/210. Phone 212.650.5002."
+  },
+  {
+   "id": "aux-enterprise",
+   "name": "Auxiliary Enterprise Corporation",
+   "category": "office",
+   "building": "nac",
+   "floor": "1",
+   "room": "1210",
+   "keywords": [
+    "dining contracts",
+    "campus store"
+   ],
+   "description": "Manages campus auxiliary services (store, dining contracts).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium",
+   "notes": "Listed as 'Suite 1/210'."
+  },
+  {
+   "id": "interfaith-space",
+   "name": "Interfaith & Meditation Space",
+   "category": "other",
+   "building": "nac",
+   "floor": "1",
+   "room": "1211",
+   "keywords": [
+    "prayer room",
+    "meditation",
+    "quiet room",
+    "religious",
+    "faith"
+   ],
+   "description": "Prayer/meditation room adjacent to Student Life.",
+   "hours": "Follows college hours of operation",
+   "url": "https://www.ccny.cuny.edu/activities/interfaith-and-meditation-space-city-college-new-york",
+   "sources": [
+    "https://www.ccny.cuny.edu/activities/interfaith-and-meditation-space-city-college-new-york",
+    "Student Life interfaith page"
+   ],
+   "confidence": "high",
+   "notes": "Follows college hours. 2011 article listed 1/211 & 1/212 as club conference rooms (outdated)."
+  },
+  {
+   "id": "student-conference-1209",
+   "name": "Student Conference Room",
+   "category": "other",
+   "building": "nac",
+   "floor": "1",
+   "room": "1209",
+   "keywords": [
+    "meeting room",
+    "clubs"
+   ],
+   "description": "Reservable club meeting room (cap. 25) for meetings/lectures via Student Life.",
+   "url": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+   "sources": [
+    "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+    "Club Spaces & Diagrams page"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "accessability",
+   "name": "AccessAbility Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1218",
+   "keywords": [
+    "disability services",
+    "accommodations",
+    "sds",
+    "student disability services",
+    "accessibility"
+   ],
+   "description": "Disability accommodations registration and services.",
+   "hours": "Mon-Thu 9am-5pm, Fri 9am-3pm",
+   "url": "https://ccny.cuny.edu/accessability",
+   "sources": [
+    "https://ccny.cuny.edu/accessability",
+    "Offices & Services; AAC pages",
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "high",
+   "notes": "OIT page lists AAC tech at NA 1/217B; AAC Exam Center is 1/217A (see separate entry). 212-650-5913."
+  },
+  {
+   "id": "accessability-exams",
+   "name": "AccessAbility Exam Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1217A",
+   "keywords": [
+    "testing accommodations",
+    "exams",
+    "disability"
+   ],
+   "description": "Accommodated-testing room for students registered with AAC/SDS.",
+   "hours": "Exams Mon-Thu 9am-8pm, Fri 9am-3pm",
+   "url": "https://www.ccny.cuny.edu/accessability/exam-accommodations",
+   "sources": [
+    "https://www.ccny.cuny.edu/accessability/exam-accommodations",
+    "AAC exam accommodations page (via search)"
+   ],
+   "confidence": "medium",
+   "notes": "Our floor-1 map's 1217 is a large low-confidence shape; 1217A/B may be subdivisions."
+  },
+  {
+   "id": "the-hub",
+   "name": "The Hub (Student Academic Success)",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1219",
+   "keywords": [
+    "advising",
+    "academic advising",
+    "undeclared",
+    "1847 academy",
+    "walk-in"
+   ],
+   "description": "Advising for undecided students & professional-school eligibility; 1847 Academy.",
+   "url": "https://ccny.cuny.edu/about/student-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/registrar/academic-advising-units",
+    "https://www.ccny.cuny.edu/thehub",
+    "Offices & Services; Hub page"
+   ],
+   "confidence": "high",
+   "notes": "Walk-ins Wed 11am-5:45pm."
+  },
+  {
+   "id": "gateway-advising",
+   "name": "Gateway Advising Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1220",
+   "keywords": [
+    "advising",
+    "undeclared"
+   ],
+   "description": "Advising for students without a declared major.",
+   "url": "https://ccny.cuny.edu/about/student-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/student-services",
+    "Student Services page (search)"
+   ],
+   "confidence": "medium",
+   "notes": "May have merged into The Hub (1/219)."
+  },
+  {
+   "id": "testing",
+   "name": "Evaluation & Testing",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1111",
+   "keywords": [
+    "placement test",
+    "exams",
+    "testing office",
+    "cuny assessment"
+   ],
+   "description": "CUNY testing, placement, course & teacher surveys.",
+   "url": "https://www.ccny.cuny.edu/testing",
+   "sources": [
+    "https://www.ccny.cuny.edu/testing",
+    "https://www.ccny.cuny.edu/testing/contact-information",
+    "Offices & Services; testing pages"
+   ],
+   "confidence": "high",
+   "notes": "Older sources (2011) list 1/111 as the student government office; the current offices list says Evaluation & Testing."
+  },
+  {
+   "id": "gender-resources",
+   "name": "Gender Resources",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1106",
+   "keywords": [
+    "health and wellness",
+    "sexual violence",
+    "title ix support"
+   ],
+   "description": "Confidential crisis support, counseling for gender-based-violence survivors, name/gender updates; LGBTQ+ peer support group.",
+   "url": "https://ccny.cuny.edu/health-wellness/gender-resources",
+   "sources": [
+    "https://ccny.cuny.edu/health-wellness/gender-resources",
+    "Fall 2026 Sexual Violence Response Options PDF; calendar (events.ics)"
+   ],
+   "confidence": "high",
+   "notes": "212-650-8222. Only Health & Wellness unit in NAC; main Health/Counseling is Marshak J-15."
+  },
+  {
+   "id": "umaan",
+   "name": "UMAAN",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1110",
+   "keywords": [
+    "male student success",
+    "mentoring"
+   ],
+   "description": "Mentoring/support program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services",
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "lgbtq-center",
+   "name": "LGBTQ+ Student Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1101B",
+   "keywords": [
+    "safe space",
+    "lgbt",
+    "queer",
+    "lounge"
+   ],
+   "description": "Student lounge and resource center for LGBTQ+ students; next to the NAC Ballroom.",
+   "hours": "Mon-Thu 9:00AM-4:30PM (contact page); lounge page says 9AM-5PM Mon-Fri",
+   "url": "https://ccny.cuny.edu/lgbtq-student-center",
+   "sources": [
+    "https://ccny.cuny.edu/lgbtq-student-center",
+    "https://ccny.cuny.edu/lgbtq-student-center/contact-us",
+    "LGBTQ+ Center contact page; calendar events"
+   ],
+   "confidence": "high",
+   "notes": "Also listed on graduate-studies offices page. Next to the NAC Ballroom."
+  },
+  {
+   "id": "isss",
+   "name": "International Student & Scholar Services",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1107",
+   "keywords": [
+    "isss",
+    "international students",
+    "visa",
+    "f-1",
+    "i-20"
+   ],
+   "description": "Immigration/visa advising for international students and scholars.",
+   "url": "https://ccny.cuny.edu/about/student-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/about/student-services",
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services; Student Services"
+   ],
+   "confidence": "high",
+   "notes": "Confirmed on offices-services and graduate-studies pages."
+  },
+  {
+   "id": "cpdi",
+   "name": "Career & Professional Development (CPDI)",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1116",
+   "keywords": [
+    "career",
+    "career center",
+    "jobs",
+    "internships",
+    "resume",
+    "careers"
+   ],
+   "description": "Career advising, resumes, internships, employer events.",
+   "hours": "Mon-Thu 9:30am-4pm, Fri 9:30am-3pm (academic year)",
+   "url": "https://www.ccny.cuny.edu/careercenter",
+   "sources": [
+    "https://www.ccny.cuny.edu/careercenter",
+    "Offices & Services; CPDI pages",
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "high",
+   "notes": "212.650.5327. Also '1-116' on graduate-studies page."
+  },
+  {
+   "id": "zahn-center",
+   "name": "Zahn Innovation Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1102",
+   "keywords": [
+    "startups",
+    "entrepreneurship",
+    "innovation"
+   ],
+   "description": "Student entrepreneurship/startup incubator (main NAC office; other spaces in Steinman B20 & Marshak 052).",
+   "url": "https://www.ccny.cuny.edu/zahn",
+   "sources": [
+    "https://www.ccny.cuny.edu/zahn",
+    "https://www.ccny.cuny.edu/zahn/locations",
+    "Offices & Services ('Room 1-102'); calendar events at NAC 1/102"
+   ],
+   "confidence": "high",
+   "notes": "Listed as 'Room 1-102' on offices-services and Zahn pages. Older Zahn pages list Marshak 052 / Steinman B20/B22. NAC 1/103 is a 'Flex Space' used by Zahn for events."
+  },
+  {
+   "id": "flex-1103",
+   "name": "Flex Space (1/103)",
+   "category": "other",
+   "building": "nac",
+   "floor": "1",
+   "room": "1103",
+   "keywords": [],
+   "description": "Flexible event space; used as rain location for Zahn Demo Day 2026.",
+   "url": "https://www.ccny.cuny.edu/calendar/zahn-innovation-center-demo-day-expo",
+   "sources": [
+    "https://www.ccny.cuny.edu/calendar/zahn-innovation-center-demo-day-expo",
+    "https://www.ccny.cuny.edu/zahn",
+    "Zahn calendar event listing"
+   ],
+   "confidence": "low",
+   "notes": "Only seen in one event listing."
+  },
+  {
+   "id": "campus-store",
+   "name": "Benny's Campus Store",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1103A",
+   "keywords": [
+    "bookstore",
+    "books",
+    "textbooks",
+    "merch",
+    "supplies",
+    "store"
+   ],
+   "description": "CCNY spirit wear, gifts, school supplies, health & beauty; textbooks are online.",
+   "hours": "Fall/Spring Mon-Thu 9am-5pm, Fri 9am-3pm; Winter/Summer Mon-Thu 9am-3pm",
+   "url": "https://www.ccny.cuny.edu/bennys",
+   "sources": [
+    "https://www.ccny.cuny.edu/bennys",
+    "Benny's Campus Store page; Offices & Services",
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high",
+   "notes": "Page says 'Lower level of NAC Room 1/103A'. Also on graduate-studies offices page."
+  },
+  {
+   "id": "tech-center",
+   "name": "cITy Tech Center & IT Service Desk",
+   "category": "lab",
+   "building": "nac",
+   "floor": "1",
+   "room": "1301",
+   "alsoRooms": [
+    "1303"
+   ],
+   "keywords": [
+    "computers",
+    "computer lab",
+    "printing",
+    "printers",
+    "it help",
+    "service desk",
+    "tech support",
+    "wifi",
+    "media study rooms",
+    "library"
+   ],
+   "description": "Library-floor-1 computing commons run by CCNY IT: 300+ PC/Mac workstations, printing, 10 Media Study Rooms (3-6 people), two-person Study Rooms; also the main OIT Service Desk.",
+   "hours": "Mon-Thu 8am-8pm, Fri 8am-5pm, Sat 9am-5pm, Sun closed",
+   "url": "https://ccny.cuny.edu/it/facilities_tech_center",
+   "sources": [
+    "https://ccny.cuny.edu/it/facilities_tech_center",
+    "OIT Tech Center page; Cohen Library Floor-1 plan PDF; offices-services list; libanswers FAQ 344664",
+    "https://www.ccny.cuny.edu/it/facilities_tech_center"
+   ],
+   "confidence": "high",
+   "notes": "Re-checked Dec 2026: IT pages give NAC 1/301. Room 1/301 itself is not a separate shape on our floor-1 map; 1303 sits inside the Tech Center area (the 1/300s on floor 1 are Cohen Library's ground floor)."
+  },
+  {
+   "id": "stc-1",
+   "name": "Student Technology Classroom 1",
+   "category": "lab",
+   "building": "nac",
+   "floor": "1",
+   "room": "1302",
+   "keywords": [
+    "stc",
+    "computer classroom",
+    "computers"
+   ],
+   "description": "Library/IT computer classroom inside the Tech Center; 50 student seats + instructor.",
+   "url": "https://ccny.cuny.edu/it/facilities_tech_center",
+   "sources": [
+    "https://ccny.cuny.edu/it/facilities_tech_center",
+    "OIT Tech Center page; libanswers FAQ 344656",
+    "https://www.ccny.cuny.edu/it/facilities_tech_center"
+   ],
+   "confidence": "high",
+   "notes": "Doubles as overflow open lab when no class is scheduled. Written 'NAC 1302'."
+  },
+  {
+   "id": "stc-2",
+   "name": "Student Technology Classroom 2",
+   "category": "lab",
+   "building": "nac",
+   "floor": "1",
+   "room": "1340",
+   "primary": true,
+   "keywords": [
+    "stc",
+    "computer classroom",
+    "computers"
+   ],
+   "description": "Computer classroom inside the Tech Center; 32 student seats + instructor.",
+   "url": "https://ccny.cuny.edu/it/facilities_tech_center",
+   "sources": [
+    "https://ccny.cuny.edu/it/facilities_tech_center",
+    "OIT Tech Center page; libanswers FAQ 344656",
+    "https://www.ccny.cuny.edu/it/facilities_tech_center"
+   ],
+   "confidence": "high",
+   "notes": "Written 'NAC 1340'."
+  },
+  {
+   "id": "stc-3",
+   "name": "Student Technology Classroom 3",
+   "category": "lab",
+   "building": "nac",
+   "floor": "1",
+   "room": "1340A",
+   "keywords": [
+    "stc",
+    "computer classroom",
+    "computers"
+   ],
+   "description": "Computer classroom inside the Tech Center; 34 student seats + instructor.",
+   "url": "https://ccny.cuny.edu/it/facilities_tech_center",
+   "sources": [
+    "https://ccny.cuny.edu/it/facilities_tech_center",
+    "OIT Tech Center page; libanswers FAQ 344656",
+    "https://www.ccny.cuny.edu/it/facilities_tech_center"
+   ],
+   "confidence": "high",
+   "notes": "Map data has 1340A as alias of 1340. Written 'NAC 1340A'."
+  },
+  {
+   "id": "open-lab",
+   "name": "NAC Open-Access Computer Lab",
+   "category": "lab",
+   "building": "nac",
+   "floor": "1",
+   "room": "1501D",
+   "keywords": [
+    "computers",
+    "computer lab",
+    "printing",
+    "printers",
+    "mac",
+    "pc"
+   ],
+   "description": "Open-access student computer lab under the 1st-floor escalator.",
+   "url": "https://www.ccny.cuny.edu/it/hours",
+   "sources": [
+    "https://www.ccny.cuny.edu/it/hours",
+    "OIT Computer Lab Listing (updated 06/18/2026); old OpenAccessLabs page"
+   ],
+   "confidence": "high",
+   "notes": "Hours on OIT lab calendar; 212-650-6483. Phone x6483."
+  },
+  {
+   "id": "artino-math",
+   "name": "Artino Math Tutoring Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": "1511",
+   "keywords": [
+    "math tutoring",
+    "tutor",
+    "tutoring",
+    "mathematics"
+   ],
+   "description": "Walk-in & scheduled math tutoring (in-person and Zoom).",
+   "url": "https://www.ccny.cuny.edu/mathematics/math-tutoring",
+   "sources": [
+    "https://www.ccny.cuny.edu/mathematics/math-tutoring",
+    "Tutoring Services page; Math dept pages",
+    "https://www.ccny.cuny.edu/academics/tutoring"
+   ],
+   "confidence": "high",
+   "notes": "Hours change every term (e.g., Fall 2025 Mon-Fri daytime + weekend remote)."
+  },
+  {
+   "id": "whcr",
+   "name": "WHCR 90.3 FM",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": "1513",
+   "keywords": [
+    "radio station",
+    "radio",
+    "student media"
+   ],
+   "description": "CCNY community radio station.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services"
+   ],
+   "confidence": "medium",
+   "notes": "Student-media page writes '1/513' without NAC prefix."
+  },
+  {
+   "id": "wccr",
+   "name": "WCCR Student Radio",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": "1108",
+   "keywords": [
+    "radio",
+    "student media",
+    "club"
+   ],
+   "description": "Student-run radio station.",
+   "url": "https://www.ccny.cuny.edu/activities/student-media",
+   "sources": [
+    "https://www.ccny.cuny.edu/activities/student-media"
+   ],
+   "confidence": "medium",
+   "notes": "Student media office."
+  },
+  {
+   "id": "same-tv",
+   "name": "SAME-TV",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": "1117",
+   "keywords": [
+    "student media",
+    "tv",
+    "club"
+   ],
+   "description": "Student TV station.",
+   "url": "https://www.ccny.cuny.edu/activities/student-media",
+   "sources": [
+    "https://www.ccny.cuny.edu/activities/student-media"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "the-paper",
+   "name": "The Paper (student newspaper)",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": "1118",
+   "keywords": [
+    "student media",
+    "newspaper",
+    "club"
+   ],
+   "description": "Student publication office.",
+   "url": "https://www.ccny.cuny.edu/activities/student-media",
+   "sources": [
+    "https://www.ccny.cuny.edu/activities/student-media"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "the-campus",
+   "name": "The Campus (student newspaper)",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": "1119",
+   "keywords": [
+    "student media",
+    "newspaper",
+    "club"
+   ],
+   "description": "Oldest CUNY student newspaper; office/meetings.",
+   "url": "https://www.ccny.cuny.edu/activities/student-media",
+   "sources": [
+    "https://www.ccny.cuny.edu/activities/student-media"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "it-frontline",
+   "name": "IT Front Line Services",
+   "category": "office",
+   "building": "nac",
+   "floor": "1",
+   "room": "1150C",
+   "keywords": [
+    "it",
+    "tech support"
+   ],
+   "description": "IT front-line client support.",
+   "url": "https://ccny.cuny.edu/it/fls",
+   "sources": [
+    "https://ccny.cuny.edu/it/fls",
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium",
+   "notes": "FLS page itself lists director Vernon Ballard at NA 4/225."
+  },
+  {
+   "id": "it-telecom",
+   "name": "IT Telecommunications & Field Support",
+   "category": "office",
+   "building": "nac",
+   "floor": "1",
+   "room": "1504",
+   "keywords": [
+    "it",
+    "phones"
+   ],
+   "description": "IT telecom office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "all-gender-restroom-1",
+   "name": "All-gender restroom",
+   "category": "other",
+   "building": "nac",
+   "floor": "1",
+   "room": "1503",
+   "keywords": [
+    "gender-neutral restroom",
+    "bathroom",
+    "restroom",
+    "toilet",
+    "all gender"
+   ],
+   "description": "Gender-neutral restroom outside the library.",
+   "url": "https://library.ccny.cuny.edu/cohenlibrary/services",
+   "sources": [
+    "https://library.ccny.cuny.edu/cohenlibrary/services",
+    "Cohen Library services page"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "nac-ballroom",
+   "name": "NAC Ballroom",
+   "category": "theater",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "events",
+    "parties",
+    "event hall"
+   ],
+   "description": "Event hall for shows, lectures, parties, dinners (cap. ~150). Managed by Student Life.",
+   "url": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+   "sources": [
+    "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+    "Club Spaces & Diagrams page; LGBTQ+ Center contact page ('right next to the NAC Ballroom')",
+    "https://www.ccny.cuny.edu/studentlife",
+    "https://ccny.cuny.edu/lgbtq-student-center"
+   ],
+   "confidence": "medium",
+   "notes": "Room number not published. Located on floor 1 next to the LGBTQ+ Student Center (1/101B), down the hallway left of the Hoffman Atrium from the Convent Ave entrance - so somewhere in the 1/100s. Floor 1 inferred from adjacency to 1/101B; no room number."
+  },
+  {
+   "id": "multipurpose-room",
+   "name": "NAC Multipurpose Room",
+   "category": "theater",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "events",
+    "receptions",
+    "lectures",
+    "screenings"
+   ],
+   "description": "Event room (175-200 capacity) for receptions, lectures, screenings; floor 1.",
+   "url": "https://www.ccny.cuny.edu/gca/multipurpose-room",
+   "sources": [
+    "https://www.ccny.cuny.edu/gca/multipurpose-room",
+    "https://www.ccny.cuny.edu/sites/default/files/2025-10/CCNY%20Venue%20Brochure%202025.pdf",
+    "https://www.ccny.cuny.edu/gca/north-academic-center-multipurpose-room",
+    "CCNY Venue Brochure 2025 (175 cap.); older brochure (200); GCA event-facilities table (150 theater style)"
+   ],
+   "confidence": "high",
+   "notes": "May be the same room students call the NAC Ballroom (unverified)."
+  },
+  {
+   "id": "hoffman-lounge",
+   "name": "Hoffman Lounge",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "student lounge",
+    "hang out",
+    "movies",
+    "events"
+   ],
+   "description": "Student lounge (cap. ~100) for movie showings and small social events; houses Benny's Food Pantry.",
+   "hours": "Food pantry Mon-Fri 10am-4pm",
+   "url": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+   "sources": [
+    "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+    "Club Spaces page; Food Pantry pages; Offices & Services",
+    "https://ccny.cuny.edu/about/offices-services",
+    "https://ccny.cuny.edu/admissions/graduate-studies-offices-and-services"
+   ],
+   "confidence": "medium",
+   "notes": "Room number not published; managed by Student Life. Floor 1 inferred (near security checkpoint/ LGBTQ center); no room number."
+  },
+  {
+   "id": "food-pantry",
+   "name": "Benny's Food Pantry",
+   "category": "service",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "free food",
+    "pantry",
+    "food",
+    "groceries",
+    "food insecurity"
+   ],
+   "description": "Free food pantry for CCNY students (ID required); appointments since 2024.",
+   "hours": "Mon-Fri 10am-4pm (by appointment)",
+   "url": "https://ccny.cuny.edu/bennysfoodpantry",
+   "sources": [
+    "https://ccny.cuny.edu/bennysfoodpantry",
+    "Benny's Food Pantry pages; Offices & Services ('Hoffman Lounge, North Academic Center')"
+   ],
+   "confidence": "medium",
+   "notes": "No room number; Hoffman Lounge is on ground/first floor."
+  },
+  {
+   "id": "hoffman-atrium",
+   "name": "Hoffman Atrium",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "atrium",
+    "events"
+   ],
+   "description": "Atrium near the Convent Ave entrance (cap. ~50) used for small events.",
+   "url": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+   "sources": [
+    "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+    "Club Spaces page; LGBTQ+ Center directions"
+   ],
+   "confidence": "medium",
+   "notes": "No room number."
+  },
+  {
+   "id": "nac-rotunda",
+   "name": "NAC Rotunda",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "lobby",
+    "club tabling",
+    "club hours",
+    "entrance"
+   ],
+   "description": "Main lobby rotunda; club tabling (Tue/Thu 12-2pm club hours), Benny's Cafe I, One Stop.",
+   "url": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+   "sources": [
+    "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/",
+    "Club Spaces page; Dining page; One Stop page"
+   ],
+   "confidence": "high",
+   "notes": "Open area, no room number. Our floor-1 map's 1201-1203 wedge rooms and 1205 sit around a curved area that may be the rotunda - unverified."
+  },
+  {
+   "id": "bennys-cafe-1",
+   "name": "Benny's Café I",
+   "category": "dining",
+   "building": "nac",
+   "floor": "1",
+   "room": null,
+   "keywords": [
+    "food",
+    "coffee",
+    "cafe",
+    "breakfast",
+    "lunch",
+    "eat",
+    "snacks"
+   ],
+   "description": "Cafe/coffee: breakfast sandwiches, coffee, made-to-order lunch, salads, grab-and-go.",
+   "hours": "Mon-Thu 8am-5pm, Fri 8am-3pm",
+   "url": "https://ccny.cuny.edu/dining",
+   "sources": [
+    "https://ccny.cuny.edu/dining",
+    "CCNY Dining page"
+   ],
+   "confidence": "high",
+   "notes": "In the NAC Rotunda by the One Stop (1/205B), which puts it on floor 1. No room number published."
+  },
+  {
+   "id": "cohen-library",
+   "name": "Cohen Library (main entrance)",
+   "category": "library",
+   "building": "nac",
+   "floor": "2",
+   "room": null,
+   "keywords": [
+    "library",
+    "books",
+    "circulation",
+    "reference",
+    "borrow",
+    "study",
+    "morris raphael cohen",
+    "printing"
+   ],
+   "description": "Main entrance of Morris Raphael Cohen Library; Circulation Desk, Reference Desk, ILL, Technical Services, US/UN government documents, public computers, scanners, copiers. Group study floor.",
+   "url": "https://library.ccny.cuny.edu/cohenlibrary",
+   "sources": [
+    "https://library.ccny.cuny.edu/cohenlibrary",
+    "Cohen Library page; Floor-2 plan PDF; offices-services list; libanswers FAQ 352448"
+   ],
+   "confidence": "high",
+   "notes": "Re-checked Dec 2026: library FAQ and conduct policy confirm floors 2-3 for group study and 4-5 for quiet study. The main desks are in the floor-2 part of the NAC that our floor-2 map does not show yet."
+  },
+  {
+   "id": "bennys-lodge",
+   "name": "Benny's Lodge (main cafeteria)",
+   "category": "dining",
+   "building": "nac",
+   "floor": "2",
+   "room": null,
+   "keywords": [
+    "cafeteria",
+    "food",
+    "cafeteria",
+    "lunch",
+    "breakfast",
+    "eat",
+    "dining hall"
+   ],
+   "description": "Main cafeteria: hot breakfast, lunch specials, salads, sandwiches, drinks, seating.",
+   "hours": "Mon-Thu 8am-5pm, Fri 8am-3pm",
+   "url": "https://ccny.cuny.edu/dining",
+   "sources": [
+    "https://ccny.cuny.edu/dining",
+    "CCNY Dining page; catalog ('Food Court on second floor of NAC')"
+   ],
+   "confidence": "high",
+   "notes": "Room number not published. Dining Services office is NAC 2/104 (likely adjacent). A Farmer's Fridge kiosk was outside the cafeteria (reported temporarily closed)."
+  },
+  {
+   "id": "dining-services",
+   "name": "Dining Services office",
+   "category": "office",
+   "building": "nac",
+   "floor": "2",
+   "room": "2104",
+   "keywords": [
+    "meal plan",
+    "food",
+    "dining"
+   ],
+   "description": "Dining Services administrative office (meal plans, food service questions). The cafeteria itself is Benny's Lodge, also on floor 2.",
+   "hours": "Mon-Thu 8:00AM-5:00PM; Fri 8:00AM-3:00PM",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services; Student Services list",
+    "https://ccny.cuny.edu/dining",
+    "https://www.ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "high",
+   "notes": "Office, not the serving area. Dining Services office at 2/104; cafeteria described as 'on the 2nd Floor of NAC' (exact room of cafeteria unverified)."
+  },
+  {
+   "id": "dominican-library",
+   "name": "Dominican Studies Institute Library & Archives",
+   "category": "library",
+   "building": "nac",
+   "floor": "2",
+   "room": "2202",
+   "keywords": [
+    "dominican studies",
+    "archives",
+    "library",
+    "dsi"
+   ],
+   "description": "First US university research library/archive on people of Dominican descent; open to students and public.",
+   "url": "https://library.ccny.cuny.edu/hours/locations",
+   "sources": [
+    "https://library.ccny.cuny.edu/hours/locations",
+    "Library Hours & Locations page; calendar event location 'North Academic Center, 2nd Floor, Room 202'",
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "high",
+   "notes": "Floor 2 west/2200 area - not in our current floor-2 map (only 2100 wing mapped). DSI administrative office is NAC 4/107. Staff room listing (chief librarian etc.). Staff room listing. The 2200s on floor 2 are not drawn on our map yet."
+  },
+  {
+   "id": "library-office-2204",
+   "name": "Cohen Library office (Reference / Government Documents)",
+   "category": "library",
+   "building": "nac",
+   "floor": "2",
+   "room": "2204",
+   "keywords": [],
+   "description": "Room number printed on the Cohen Library 2nd-floor plan next to 'Reference / Government Documents / Cohen Library Office'.",
+   "url": "https://cohenlibrary.ccny.cuny.edu/floorplan/Floor-2-web.pdf",
+   "sources": [
+    "https://cohenlibrary.ccny.cuny.edu/floorplan/Floor-2-web.pdf",
+    "Cohen Library Floor-2 plan PDF (updated 02/2017)"
+   ],
+   "confidence": "low",
+   "notes": "Label association in the PDF text layer is ambiguous; treat as library staff office."
+  },
+  {
+   "id": "library-floor-3",
+   "name": "Cohen Library, 3rd floor (group study)",
+   "category": "study",
+   "building": "nac",
+   "floor": "3",
+   "room": null,
+   "keywords": [
+    "library",
+    "group study",
+    "study",
+    "stacks",
+    "online classes"
+   ],
+   "description": "Book stacks (B-BX, C, GN-HX, L-LC, juvenile) and group-study / online-class area.",
+   "url": "https://ccny.libanswers.com/faq/352448",
+   "sources": [
+    "https://ccny.libanswers.com/faq/352448",
+    "libanswers FAQ 352448; Floor-3 plan"
+   ],
+   "confidence": "high",
+   "notes": "Floor-level area, no room number. Writing Center is also on library 3rd floor (see below)."
+  },
+  {
+   "id": "writing-center",
+   "name": "Samuel Rudin Writing Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "3",
+   "room": null,
+   "keywords": [
+    "writing center",
+    "tutoring",
+    "essay",
+    "writing help",
+    "papers"
+   ],
+   "description": "Writing tutoring (book online, walk-in waitlist); CCNY ID required.",
+   "hours": "Fall 2026: Mon-Thu 10am-6pm, Fri 11am-4pm (Zoom only)",
+   "url": "https://ccny.cuny.edu/writing",
+   "sources": [
+    "https://ccny.cuny.edu/writing",
+    "Writing Center Hours & Contact page; Tutoring Services",
+    "https://www.ccny.cuny.edu/academics/tutoring"
+   ],
+   "confidence": "high",
+   "notes": "'3rd Floor of the Cohen Library in the NAC', entrance off Amsterdam Ave Plaza (138th & Amsterdam). No room number published. No room number published (floor 3)."
+  },
+  {
+   "id": "faculty-dining",
+   "name": "Faculty & Staff Dining Room / Amsterdam Room",
+   "category": "dining",
+   "building": "nac",
+   "floor": "3",
+   "room": null,
+   "keywords": [
+    "faculty dining",
+    "catering",
+    "events",
+    "amsterdam room"
+   ],
+   "description": "Faculty/staff dining room and catered event space (7,100 sq ft, up to 280); smaller Amsterdam Room (up to 75) and private dining rooms.",
+   "url": "https://www.ccny.cuny.edu/sites/default/files/2025-10/CCNY%20Venue%20Brochure%202025.pdf",
+   "sources": [
+    "https://www.ccny.cuny.edu/sites/default/files/2025-10/CCNY%20Venue%20Brochure%202025.pdf",
+    "Venue Brochure 2025; older brochure; GCA event-facilities",
+    "https://www.ccny.cuny.edu/gca/amsterdam-room"
+   ],
+   "confidence": "high",
+   "notes": "Floor 3 confirmed; room number not published. Faculty/staff, not general student dining. Floor 3; no room number."
+  },
+  {
+   "id": "nac-plaza",
+   "name": "NAC Plaza (Amsterdam Ave)",
+   "category": "other",
+   "building": "nac",
+   "floor": "3",
+   "room": null,
+   "keywords": [
+    "plaza",
+    "outdoors",
+    "tabling",
+    "entrance"
+   ],
+   "description": "Outdoor plaza over the NAC; main campus gathering space, tabling, events; plaza-level entrances to NAC 3rd floor.",
+   "url": "https://www.ccny.cuny.edu/sites/default/files/2026-08/CCNY_Campus_Facilities_Consumer_Info.pdf",
+   "sources": [
+    "https://www.ccny.cuny.edu/sites/default/files/2026-08/CCNY_Campus_Facilities_Consumer_Info.pdf",
+    "Campus Facilities Consumer Info (Aug 2026); Club Spaces page; Writing Center page"
+   ],
+   "confidence": "medium",
+   "notes": "Exterior space; floor 3 is the plaza level per Writing Center directions."
+  },
+  {
+   "id": "education-dean",
+   "name": "School of Education – Dean's Office",
+   "category": "office",
+   "building": "nac",
+   "floor": "3",
+   "room": "3203",
+   "keywords": [
+    "education",
+    "dean"
+   ],
+   "description": "Office of the Dean, School of Education.",
+   "url": "https://www.ccny.cuny.edu/education",
+   "sources": [
+    "https://www.ccny.cuny.edu/education"
+   ],
+   "confidence": "high",
+   "notes": "Also listed as School of Education main location on areas-of-study."
+  },
+  {
+   "id": "education-mailboxes",
+   "name": "School of Education faculty mailboxes",
+   "category": "office",
+   "building": "nac",
+   "floor": "3",
+   "room": "3207",
+   "keywords": [
+    "education"
+   ],
+   "description": "Faculty mailroom/suite.",
+   "url": "https://ccny.cuny.edu/childhooded/contact_infomation",
+   "sources": [
+    "https://ccny.cuny.edu/childhooded/contact_infomation"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "math-ed",
+   "name": "Mathematics Education program",
+   "category": "office",
+   "building": "nac",
+   "floor": "3",
+   "room": "3209",
+   "keywords": [
+    "education",
+    "math"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "education-assoc-dean",
+   "name": "School of Education – Associate Dean",
+   "category": "office",
+   "building": "nac",
+   "floor": "3",
+   "room": "3213",
+   "keywords": [
+    "education",
+    "dean"
+   ],
+   "description": "Associate Dean's office.",
+   "url": "https://ccny-graduate.catalog.cuny.edu/the-school-of-education/officers-of-the-administration",
+   "sources": [
+    "https://ccny-graduate.catalog.cuny.edu/the-school-of-education/officers-of-the-administration"
+   ],
+   "confidence": "low",
+   "notes": "Catalog listing; may be outdated."
+  },
+  {
+   "id": "education-student-services",
+   "name": "School of Education Student Services",
+   "category": "service",
+   "building": "nac",
+   "floor": "3",
+   "room": "3223A",
+   "keywords": [
+    "education",
+    "advising",
+    "student services"
+   ],
+   "description": "Undergraduate advising for School of Education.",
+   "url": "https://ccny.cuny.edu/childhooded/contact_infomation",
+   "sources": [
+    "https://ccny.cuny.edu/childhooded/contact_infomation",
+    "https://www.ccny.cuny.edu/registrar/academic-advising-units"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "all-gender-restroom-3",
+   "name": "All-gender restroom",
+   "category": "other",
+   "building": "nac",
+   "floor": "3",
+   "room": "3223",
+   "keywords": [
+    "gender-neutral restroom",
+    "bathroom",
+    "restroom",
+    "toilet",
+    "all gender"
+   ],
+   "description": "Gender-neutral restroom outside the library.",
+   "url": "https://library.ccny.cuny.edu/cohenlibrary/services",
+   "sources": [
+    "https://library.ccny.cuny.edu/cohenlibrary/services",
+    "Cohen Library services page"
+   ],
+   "confidence": "low",
+   "notes": "Listed at 3/223, which on our map is the School of Education suite; exact spot unverified."
+  },
+  {
+   "id": "ltrc",
+   "name": "Learning & Technology Resource Center",
+   "category": "lab",
+   "building": "nac",
+   "floor": "3",
+   "room": "3226",
+   "keywords": [
+    "education",
+    "computers",
+    "printing"
+   ],
+   "description": "Tutoring/computer resource center for Education students.",
+   "url": "https://www.ccny.cuny.edu/academics/tutoring",
+   "sources": [
+    "https://www.ccny.cuny.edu/academics/tutoring",
+    "Tutoring Services; Offices & Services",
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "library-floor-4",
+   "name": "Cohen Library, 4th floor (quiet study)",
+   "category": "study",
+   "building": "nac",
+   "floor": "4",
+   "room": null,
+   "keywords": [
+    "library",
+    "quiet study",
+    "study",
+    "stacks",
+    "silent"
+   ],
+   "description": "Quiet-study floor; stacks D-DX, M, P-PZ, U-Z, Bliss collection.",
+   "url": "https://ccny.libanswers.com/faq/352448",
+   "sources": [
+    "https://ccny.libanswers.com/faq/352448",
+    "libanswers FAQ 352448; Floor-4 plan"
+   ],
+   "confidence": "high",
+   "notes": "Floor-level area, no room number."
+  },
+  {
+   "id": "public-safety",
+   "name": "Public Safety",
+   "category": "service",
+   "building": "nac",
+   "floor": "4",
+   "room": "4201",
+   "keywords": [
+    "security",
+    "lost and found",
+    "parking",
+    "police",
+    "emergency",
+    "crime report"
+   ],
+   "description": "Campus security/public safety office; also SAFE contact.",
+   "hours": "24 hours (lost & found drop-off/pickup)",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services; Fall 2026 Sexual Violence Response PDF",
+    "https://www.ccny.cuny.edu/safety",
+    "https://www.ccny.cuny.edu/safety/lost-property"
+   ],
+   "confidence": "high",
+   "notes": "Re-checked Dec 2026: Public Safety page and Clery reports give NAC 4/201."
+  },
+  {
+   "id": "honors-center",
+   "name": "Honors Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "4",
+   "room": "4150",
+   "keywords": [
+    "honors",
+    "scholarships",
+    "fellowships",
+    "macaulay"
+   ],
+   "description": "Honors programs and fellowship advising.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services; Student Services",
+    "https://ccny.cuny.edu/honors",
+    "https://www.ccny.cuny.edu/registrar/academic-advising-units"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "seek-palc",
+   "name": "SEEK Peer Academic Learning Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "4",
+   "room": "4224",
+   "keywords": [
+    "seek",
+    "tutoring",
+    "tutor"
+   ],
+   "description": "Tutoring for SEEK students.",
+   "url": "https://www.ccny.cuny.edu/academics/tutoring",
+   "sources": [
+    "https://www.ccny.cuny.edu/academics/tutoring",
+    "Tutoring Services page",
+    "https://ccny.cuny.edu/seek"
+   ],
+   "confidence": "high",
+   "notes": "SEEK program office is NAC 5/226."
+  },
+  {
+   "id": "multimedia-center",
+   "name": "Multimedia Center",
+   "category": "lab",
+   "building": "nac",
+   "floor": "4",
+   "room": "4221",
+   "keywords": [
+    "media lab",
+    "language lab",
+    "computers"
+   ],
+   "description": "Media lab for language/learning (also 4/216).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "https://www.ccny.cuny.edu/academics/tutoring",
+    "Tutoring Services (4/217); Offices & Services (4/221 and 4/216)"
+   ],
+   "confidence": "medium",
+   "notes": "The offices directory gives 4/221 (and 4/216); the tutoring page gives 4/217."
+  },
+  {
+   "id": "tlc",
+   "name": "Teaching and Learning Center",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4220A",
+   "keywords": [
+    "cetl",
+    "faculty development"
+   ],
+   "description": "Faculty instructional/technology support center; workshops also in 4/220B.",
+   "url": "https://www.ccny.cuny.edu/tlc",
+   "sources": [
+    "https://www.ccny.cuny.edu/tlc",
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services; calendar (events.ics)"
+   ],
+   "confidence": "medium",
+   "notes": "Faculty-facing."
+  },
+  {
+   "id": "dsi",
+   "name": "CUNY Dominican Studies Institute",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4107",
+   "keywords": [
+    "dominican studies",
+    "research"
+   ],
+   "description": "Nation's first university research institute on Dominicans (director's office).",
+   "url": "https://www.ccny.cuny.edu/dsi",
+   "sources": [
+    "https://www.ccny.cuny.edu/dsi",
+    "https://www.ccny.cuny.edu/colinpowellschool/directory",
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services list"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "dsi-research",
+   "name": "Dominican Studies Institute – Research",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4103",
+   "keywords": [],
+   "description": "Senior research associate office.",
+   "url": "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/",
+   "sources": [
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "economics",
+   "name": "Economics & Business Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4121",
+   "keywords": [
+    "economics",
+    "business",
+    "department"
+   ],
+   "description": "Department office (chair + admin).",
+   "hours": "Mon-Fri 9:30am-5:00pm (dept page per search; unverified)",
+   "url": "https://www.ccny.cuny.edu/economicsandbusiness",
+   "sources": [
+    "https://www.ccny.cuny.edu/economicsandbusiness",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high",
+   "notes": "Phone 212.650.5230."
+  },
+  {
+   "id": "skadden",
+   "name": "Skadden, Arps Honors Program in Legal Studies",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4134",
+   "keywords": [
+    "law",
+    "pre-law",
+    "legal studies"
+   ],
+   "description": "Colin Powell School legal studies honors program.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high",
+   "notes": "Moynihan Center staff also in 4/134A-D."
+  },
+  {
+   "id": "moynihan",
+   "name": "Moynihan Center",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4134C",
+   "keywords": [
+    "public policy"
+   ],
+   "description": "Policy/public-affairs center of the Colin Powell School.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium",
+   "notes": "Moynihan Center rooms 4/134A, 4/134C, 4/134D, 4/138B."
+  },
+  {
+   "id": "political-science",
+   "name": "Political Science Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4136",
+   "keywords": [
+    "political science",
+    "poli sci",
+    "department"
+   ],
+   "description": "Department office.",
+   "url": "https://www.ccny.cuny.edu/polisci",
+   "sources": [
+    "https://www.ccny.cuny.edu/polisci",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high",
+   "notes": "Chair in 4/138B."
+  },
+  {
+   "id": "polisci-chair",
+   "name": "Political Science Chair",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4138B",
+   "keywords": [],
+   "description": "Chair's office.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "threatened-scholars",
+   "name": "Threatened Scholars Fellowship",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4102",
+   "keywords": [],
+   "description": "Fellowship staff office.",
+   "url": "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/",
+   "sources": [
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "low",
+   "notes": "Single staff listing."
+  },
+  {
+   "id": "cps-ops",
+   "name": "Colin Powell School – Operations & Finance",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4110",
+   "keywords": [],
+   "description": "Accounts & grants coordinator.",
+   "url": "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/",
+   "sources": [
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "international-relations",
+   "name": "International Relations program",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4145",
+   "keywords": [],
+   "description": "Program director.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "cps-comms-4147",
+   "name": "Colin Powell School Communications",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4147",
+   "keywords": [],
+   "description": "Communications coordinator.",
+   "url": "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/",
+   "sources": [
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "hillel",
+   "name": "Hillel",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "4",
+   "room": "4153",
+   "keywords": [
+    "jewish",
+    "club"
+   ],
+   "description": "Jewish student organization office.",
+   "url": "https://ccny.cuny.edu/admissions/graduate-studies-offices-and-services",
+   "sources": [
+    "https://ccny.cuny.edu/admissions/graduate-studies-offices-and-services"
+   ],
+   "confidence": "low",
+   "notes": "Only one listing ('4-153')."
+  },
+  {
+   "id": "bilingual-ed",
+   "name": "Bilingual Education & TESOL",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4204B",
+   "keywords": [
+    "education",
+    "tesol"
+   ],
+   "description": "Program office (School of Education).",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "childhood-ed-ug",
+   "name": "Childhood Education (undergraduate)",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4212C",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office (School of Education).",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ed-leadership",
+   "name": "Educational Leadership program",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4214",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "special-ed",
+   "name": "Special Education program",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4215",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "childhood-ed-grad",
+   "name": "Childhood Education (graduate)",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4218A",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "it-office",
+   "name": "Office of Information Technology",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4225",
+   "keywords": [
+    "it",
+    "oit",
+    "tech"
+   ],
+   "description": "IT administrative suite.",
+   "url": "https://ccny.cuny.edu/it/fls",
+   "sources": [
+    "https://ccny.cuny.edu/it/fls"
+   ],
+   "confidence": "high",
+   "notes": "Subrooms: 4/225A IT Business Services, 4/225E Information Security Office."
+  },
+  {
+   "id": "it-business",
+   "name": "IT Business Services",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4225A",
+   "keywords": [
+    "it"
+   ],
+   "description": "IT business office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "it-security",
+   "name": "Information Security Office",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4225E",
+   "keywords": [
+    "it",
+    "cybersecurity"
+   ],
+   "description": "IT security.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "it-web",
+   "name": "Web Development Services",
+   "category": "office",
+   "building": "nac",
+   "floor": "4",
+   "room": "4226",
+   "keywords": [
+    "it",
+    "website"
+   ],
+   "description": "College web team.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "library-floor-5",
+   "name": "Cohen Library, 5th floor (quiet study & Reading Room)",
+   "category": "study",
+   "building": "nac",
+   "floor": "5",
+   "room": null,
+   "keywords": [
+    "library",
+    "quiet study",
+    "reading room",
+    "study",
+    "silent"
+   ],
+   "description": "Quiet-study floor with Reading Room; stacks E-F, N, TR, Russell Sage Collection.",
+   "url": "https://library.ccny.cuny.edu/cohenlibrary",
+   "sources": [
+    "https://library.ccny.cuny.edu/cohenlibrary",
+    "Cohen Library page; Floor-5 plan; libanswers FAQ 352448"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "cohen-library-5",
+   "name": "Cohen Library",
+   "category": "library",
+   "building": "nac",
+   "floor": "5",
+   "room": null,
+   "alsoRooms": [
+    "5302",
+    "5303",
+    "5304-5331",
+    "5332",
+    "5334",
+    "5335",
+    "5337",
+    "5339",
+    "5340"
+   ],
+   "keywords": [
+    "library",
+    "quiet study",
+    "reading room",
+    "stacks"
+   ],
+   "description": "The 5/300s are Cohen Library's 5th floor: quiet study, stacks and the Reading Room.",
+   "url": "https://library.ccny.cuny.edu/cohenlibrary",
+   "sources": [],
+   "confidence": "medium",
+   "notes": "Rooms tinted as library because the 300s on floors 1-5 are Cohen Library (5/301 Archives, 5/333 Libraries Administration); individual room uses not checked."
+  },
+  {
+   "id": "archives",
+   "name": "Archives & Special Collections / Archives Gallery",
+   "category": "library",
+   "building": "nac",
+   "floor": "5",
+   "room": "5301",
+   "keywords": [
+    "archives",
+    "gallery",
+    "exhibits",
+    "special collections",
+    "library"
+   ],
+   "description": "Exhibit gallery for art & archival exhibitions; Archives & Special Collections (appointments via archives@ccny.cuny.edu, 212-650-7609).",
+   "hours": "Mon-Fri 12-4:30pm during exhibitions",
+   "url": "https://library.ccny.cuny.edu/archives/contact",
+   "sources": [
+    "https://library.ccny.cuny.edu/archives/contact",
+    "CCNY news (Jana Leo exhibit, 'Room 5/301'); calendar listings (Women Make Art 2022, alumni exhibit) at 5/301; archives contact page lists NAC 5/301",
+    "https://library.ccny.cuny.edu/archives"
+   ],
+   "confidence": "high",
+   "notes": "Official archive pages say 5th floor; 5/301 comes from the offices list. A library floor-plan PDF shows 5/337 near the gallery label."
+  },
+  {
+   "id": "library-admin",
+   "name": "Libraries Administration",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5333",
+   "keywords": [
+    "library"
+   ],
+   "description": "Library administration (Chief Librarian's office).",
+   "url": "https://library.ccny.cuny.edu/cohenlibrary",
+   "sources": [
+    "https://library.ccny.cuny.edu/cohenlibrary",
+    "Cohen Library page address; Floor-5 plan '5/333 Library Office'"
+   ],
+   "confidence": "high",
+   "notes": "Not a student service point."
+  },
+  {
+   "id": "college-now",
+   "name": "College Now",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5112",
+   "keywords": [
+    "high school"
+   ],
+   "description": "High-school dual enrollment program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services"
+   ],
+   "confidence": "medium",
+   "notes": "Not for matriculated students. Only on offices-services listing."
+  },
+  {
+   "id": "history",
+   "name": "History Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5144A",
+   "keywords": [
+    "history",
+    "department"
+   ],
+   "description": "Department office.",
+   "url": "https://ccny.cuny.edu/history",
+   "sources": [
+    "https://ccny.cuny.edu/history",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high",
+   "notes": "Catalog says NA 5/144. Phone 212.650.7137."
+  },
+  {
+   "id": "philosophy",
+   "name": "Philosophy Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5144C",
+   "keywords": [
+    "philosophy",
+    "department"
+   ],
+   "description": "Department office / chair.",
+   "url": "https://www.ccny.cuny.edu/philosophy",
+   "sources": [
+    "https://www.ccny.cuny.edu/philosophy",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high",
+   "notes": "Phone 212.650.7291."
+  },
+  {
+   "id": "jewish-studies",
+   "name": "Jewish Studies Program",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5202",
+   "keywords": [],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "science-ed",
+   "name": "Science Education",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5205C",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ed-theatre",
+   "name": "Educational Theatre program",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5207C",
+   "keywords": [
+    "education",
+    "theater"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "social-studies-ed",
+   "name": "Social Studies Education",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5208B",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "english-ed",
+   "name": "English & Spanish Education",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5208C",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "early-childhood-ed",
+   "name": "Early Childhood Education (graduate)",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5211",
+   "keywords": [
+    "education"
+   ],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "study-abroad",
+   "name": "Study Abroad",
+   "category": "service",
+   "building": "nac",
+   "floor": "5",
+   "room": "5216",
+   "keywords": [
+    "exchange",
+    "abroad",
+    "international"
+   ],
+   "description": "Study-abroad office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "https://ccny.cuny.edu/admissions/graduate-studies-offices-and-services",
+    "Offices & Services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "cmll",
+   "name": "Classical & Modern Languages Dept.",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5223",
+   "keywords": [
+    "languages",
+    "spanish",
+    "french",
+    "asian studies",
+    "language tutoring",
+    "media center",
+    "department"
+   ],
+   "description": "Department office; also Asian Studies Program and FLL Media Center (tutoring).",
+   "hours": "Fall 2026: Mon, Tue, Thu, Fri 8:00am-4:00pm; Wed until 5:00pm",
+   "url": "https://www.ccny.cuny.edu/cmll",
+   "sources": [
+    "https://www.ccny.cuny.edu/cmll",
+    "https://ccny.cuny.edu/academics/areas-of-study",
+    "https://www.ccny.cuny.edu/academics/tutoring",
+    "Tutoring Services; Offices & Services"
+   ],
+   "confidence": "high",
+   "notes": "Phone 212.650.6731. Check office door for tutoring schedule."
+  },
+  {
+   "id": "humanities-dean",
+   "name": "Humanities & the Arts – Dean's Office",
+   "category": "office",
+   "building": "nac",
+   "floor": "5",
+   "room": "5225",
+   "keywords": [
+    "dean",
+    "advising",
+    "humanities"
+   ],
+   "description": "Dean's office, budget, advising, scholarships; Rifkind Center admin.",
+   "hours": "Advising (Fall 2026): Mon & Wed/Thu 9am-5pm, Tue 9am-3:30pm, Fri 11am-4pm",
+   "url": "https://ccny.cuny.edu/humanities",
+   "sources": [
+    "https://ccny.cuny.edu/humanities",
+    "https://ccny.cuny.edu/humanities/staff"
+   ],
+   "confidence": "high",
+   "notes": "Phone 212.650.8166."
+  },
+  {
+   "id": "seek",
+   "name": "SEEK Program office",
+   "category": "service",
+   "building": "nac",
+   "floor": "5",
+   "room": "5226",
+   "keywords": [
+    "seek",
+    "percy ellis sutton"
+   ],
+   "description": "SEEK counseling/support program office.",
+   "url": "https://ccny.cuny.edu/seek",
+   "sources": [
+    "https://ccny.cuny.edu/seek",
+    "https://www.ccny.cuny.edu/registrar/academic-advising-units",
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services"
+   ],
+   "confidence": "high",
+   "notes": "Phones 212-650-6655 / 5774."
+  },
+  {
+   "id": "cps-dean",
+   "name": "Colin Powell School – Dean's Office",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6141",
+   "keywords": [
+    "colin powell",
+    "dean",
+    "cps"
+   ],
+   "description": "Office of the Dean (Division of Social Science).",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool",
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "high",
+   "notes": "Dean, Associate Dean, admin manager."
+  },
+  {
+   "id": "cps-advising",
+   "name": "Colin Powell School Advising",
+   "category": "service",
+   "building": "nac",
+   "floor": "6",
+   "room": "6293",
+   "keywords": [
+    "colin powell",
+    "advising",
+    "cps"
+   ],
+   "description": "Advising for social-science majors.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory",
+    "https://www.ccny.cuny.edu/registrar/academic-advising-units"
+   ],
+   "confidence": "high",
+   "notes": "Phone 212-650-8551."
+  },
+  {
+   "id": "cps-student-success",
+   "name": "CPS Student Success & Career Hub",
+   "category": "service",
+   "building": "nac",
+   "floor": "6",
+   "room": "6274",
+   "keywords": [
+    "colin powell",
+    "career",
+    "internships",
+    "cps"
+   ],
+   "description": "Career hub, internships, fellowships (6/274-6/288 suite).",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium",
+   "notes": "Related rooms 6/278, 6/280, 6/281, 6/288."
+  },
+  {
+   "id": "cps-comms",
+   "name": "Colin Powell School Communications & Events",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6109",
+   "keywords": [],
+   "description": "Communications/branding/events staff.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "cps-finance",
+   "name": "Colin Powell School Finance & HR",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6145",
+   "keywords": [],
+   "description": "Finance/HR.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "cps-dev",
+   "name": "Colin Powell School Development",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6143",
+   "keywords": [],
+   "description": "Director of Development.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "low",
+   "notes": "CPS2 lists 6/142 - conflict."
+  },
+  {
+   "id": "cps-dev-6119",
+   "name": "Leadership for Democracy & Social Justice (development)",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6119",
+   "keywords": [],
+   "description": "Development director.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "cps-cao",
+   "name": "Colin Powell School Chief Administrative Officer",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6287B",
+   "keywords": [],
+   "description": "Administration.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldsj",
+   "name": "Leadership for Democracy & Social Justice",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6202",
+   "keywords": [],
+   "description": "Fellowships/social justice careers program office.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "holi",
+   "name": "Health & Opportunity Leadership Institute",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6107B",
+   "keywords": [],
+   "description": "Colin Powell School institute (director).",
+   "url": "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/",
+   "sources": [
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "lals",
+   "name": "Latin American & Latino Studies",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6108",
+   "keywords": [],
+   "description": "Program office (also 6/108C).",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "mia",
+   "name": "Master's in International Affairs",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6146D",
+   "keywords": [],
+   "description": "Graduate program director.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "sociology",
+   "name": "Sociology Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6125",
+   "keywords": [
+    "sociology",
+    "department"
+   ],
+   "description": "Department office.",
+   "url": "https://www.ccny.cuny.edu/sociology",
+   "sources": [
+    "https://www.ccny.cuny.edu/sociology",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "english",
+   "name": "English Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6219",
+   "keywords": [
+    "english",
+    "department",
+    "creative writing"
+   ],
+   "description": "Department office.",
+   "url": "https://english.ccny.cuny.edu",
+   "sources": [
+    "https://english.ccny.cuny.edu",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high",
+   "notes": "Phone conflicts: 212-650-5407 (homepage) vs 6302/6327 (catalogs)."
+  },
+  {
+   "id": "immigrant-center",
+   "name": "Immigrant Student Center",
+   "category": "service",
+   "building": "nac",
+   "floor": "6",
+   "room": "6204",
+   "keywords": [
+    "immigrant",
+    "undocumented",
+    "daca",
+    "dreamers"
+   ],
+   "description": "Support/resources for immigrant & undocumented students.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "Offices & Services; Student Services",
+    "https://ccny.cuny.edu/about/student-services",
+    "https://www.ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "mach-spass",
+   "name": "Mach Spaß Room (student flex space)",
+   "category": "lounge",
+   "building": "nac",
+   "floor": "6",
+   "room": "6301",
+   "keywords": [
+    "lounge",
+    "study",
+    "flex space"
+   ],
+   "description": "Student hub/flex space for humanities & arts students.",
+   "url": "https://www.ccny.cuny.edu/humanities/blog/ha-teams-architecture-students-transform-vacant-room-flexible-student-centered-hub",
+   "sources": [
+    "https://www.ccny.cuny.edu/humanities/blog/ha-teams-architecture-students-transform-vacant-room-flexible-student-centered-hub"
+   ],
+   "confidence": "medium",
+   "notes": "Blog post; current status unverified."
+  },
+  {
+   "id": "rifkind",
+   "name": "Rifkind Center for the Humanities",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6316",
+   "keywords": [
+    "fellowships",
+    "mellon mays",
+    "english honors",
+    "humanities",
+    "events"
+   ],
+   "description": "Event/seminar room for Rifkind Center; also City College Fellowships & Mellon Mays office, English Honors, Kaye & Isaacs scholarships.",
+   "url": "https://www.ccny.cuny.edu/fellowships",
+   "sources": [
+    "https://www.ccny.cuny.edu/fellowships",
+    "https://www.ccny.cuny.edu/calendar/rifkind-center-presents-revolutionary-lives-frantz-fanon"
+   ],
+   "confidence": "high",
+   "notes": "Many event listings 2019-2025 use 'Rifkind Center, NAC 6/316'."
+  },
+  {
+   "id": "humanities-internships",
+   "name": "Humanities Internships",
+   "category": "service",
+   "building": "nac",
+   "floor": "6",
+   "room": "6323",
+   "keywords": [
+    "internships",
+    "humanities"
+   ],
+   "description": "H&A internships coordinator.",
+   "url": "https://ccny.cuny.edu/humanities/staff",
+   "sources": [
+    "https://ccny.cuny.edu/humanities/staff"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "esl",
+   "name": "English as a Second Language",
+   "category": "office",
+   "building": "nac",
+   "floor": "6",
+   "room": "6334C",
+   "keywords": [
+    "esl",
+    "english"
+   ],
+   "description": "ESL program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium",
+   "notes": "Written '6/334-c'."
+  },
+  {
+   "id": "anthropology",
+   "name": "Anthropology, Gender & International Studies",
+   "category": "office",
+   "building": "nac",
+   "floor": "7",
+   "room": "7112",
+   "keywords": [
+    "anthropology",
+    "department"
+   ],
+   "description": "Department office/chair (7/112B).",
+   "url": "https://www.ccny.cuny.edu/anthropology",
+   "sources": [
+    "https://www.ccny.cuny.edu/anthropology",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "wgs",
+   "name": "Women's and Gender Studies",
+   "category": "office",
+   "building": "nac",
+   "floor": "7",
+   "room": "7113D",
+   "keywords": [],
+   "description": "Program director office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium",
+   "notes": "CPS2 says 7/113B."
+  },
+  {
+   "id": "intl-studies",
+   "name": "International Studies program",
+   "category": "office",
+   "building": "nac",
+   "floor": "7",
+   "room": "7114B",
+   "keywords": [],
+   "description": "Program office.",
+   "url": "https://ccny.cuny.edu/academics/areas-of-study",
+   "sources": [
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "psychology",
+   "name": "Psychology Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "7",
+   "room": "7120",
+   "keywords": [
+    "psychology",
+    "psych",
+    "department"
+   ],
+   "description": "Department office.",
+   "url": "https://ccny.cuny.edu/psychology",
+   "sources": [
+    "https://ccny.cuny.edu/psychology",
+    "https://ccny.cuny.edu/academics/areas-of-study"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "psych-chair",
+   "name": "Psychology Chair & Advising",
+   "category": "office",
+   "building": "nac",
+   "floor": "7",
+   "room": "7201",
+   "keywords": [
+    "psychology",
+    "advising"
+   ],
+   "description": "Chair's office and advising.",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "psych-ma",
+   "name": "Master's in General Psychology",
+   "category": "office",
+   "building": "nac",
+   "floor": "7",
+   "room": "7209",
+   "keywords": [
+    "psychology"
+   ],
+   "description": "Program director (also 7/216).",
+   "url": "https://www.ccny.cuny.edu/colinpowellschool/directory",
+   "sources": [
+    "https://www.ccny.cuny.edu/colinpowellschool/directory"
+   ],
+   "confidence": "low",
+   "notes": "Offices-services also lists 'Academic Standards' at NAC 7-209 (same person)."
+  },
+  {
+   "id": "attend-lab",
+   "name": "ATTEND Lab (Psychology)",
+   "category": "other",
+   "building": "nac",
+   "floor": "7",
+   "room": "7233",
+   "keywords": [
+    "psychology",
+    "research lab"
+   ],
+   "description": "Psychology research lab.",
+   "url": "https://www.ccny.cuny.edu/psychology",
+   "sources": [
+    "https://www.ccny.cuny.edu/psychology"
+   ],
+   "confidence": "low",
+   "notes": "From search snippet of a profile."
+  },
+  {
+   "id": "tap-lab",
+   "name": "Trauma and Addiction Project Lab",
+   "category": "other",
+   "building": "nac",
+   "floor": "7",
+   "room": "7235",
+   "keywords": [
+    "psychology",
+    "research lab"
+   ],
+   "description": "Psychology research lab.",
+   "url": "https://www.ccny.cuny.edu/psychology/research-facilities",
+   "sources": [
+    "https://www.ccny.cuny.edu/psychology/research-facilities"
+   ],
+   "confidence": "high",
+   "notes": "EEG lab also on floor 7 (no room)."
+  },
+  {
+   "id": "psych-advising-8",
+   "name": "Psychology advising room",
+   "category": "office",
+   "building": "nac",
+   "floor": "8",
+   "room": "8133",
+   "keywords": [
+    "psychology",
+    "advising"
+   ],
+   "description": "Psychology advising.",
+   "url": "https://www.ccny.cuny.edu/psychology",
+   "sources": [
+    "https://www.ccny.cuny.edu/psychology",
+    "https://colinpowellschool.ccny.cuny.edu/staff-and-faculty-directory/"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "i2lab",
+   "name": "i2lab",
+   "category": "other",
+   "building": "nac",
+   "floor": "8",
+   "room": "8202D",
+   "keywords": [
+    "computer science",
+    "research lab"
+   ],
+   "description": "Research lab.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "computer-science",
+   "name": "Computer Science Department",
+   "category": "office",
+   "building": "nac",
+   "floor": "8",
+   "room": "8206",
+   "keywords": [
+    "computer science",
+    "cs",
+    "data science",
+    "grove school",
+    "department"
+   ],
+   "description": "CS department office; advisors in 8/206A, 8/206B.",
+   "url": "https://ccny.cuny.edu/compsci/contact",
+   "sources": [
+    "https://ccny.cuny.edu/compsci/contact"
+   ],
+   "confidence": "high",
+   "notes": "Phone 212.650.6632."
+  },
+  {
+   "id": "registrar",
+   "name": "Office of the Registrar",
+   "category": "service",
+   "building": "wille",
+   "floor": null,
+   "room": "102",
+   "keywords": [
+    "transcripts",
+    "registration",
+    "enrollment verification",
+    "grades"
+   ],
+   "description": "Registration records, transcripts and enrollment verification. General questions can also go to One Stop (NAC 1/205B).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "bursar",
+   "name": "Bursar",
+   "category": "service",
+   "building": "wille",
+   "floor": null,
+   "room": "103",
+   "keywords": [
+    "tuition",
+    "payments",
+    "bills",
+    "fees"
+   ],
+   "description": "Tuition bills and payments. General questions can also go to One Stop (NAC 1/205B).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "financial-aid",
+   "name": "Financial Aid",
+   "category": "service",
+   "building": "wille",
+   "floor": null,
+   "room": "104",
+   "keywords": [
+    "fafsa",
+    "tap",
+    "pell",
+    "scholarships",
+    "aid"
+   ],
+   "description": "FAFSA, TAP and other aid. General questions can also go to One Stop (NAC 1/205B).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "admissions",
+   "name": "Admissions",
+   "category": "service",
+   "building": "wille",
+   "floor": null,
+   "room": "101",
+   "keywords": [
+    "apply",
+    "undergraduate admissions",
+    "transfer"
+   ],
+   "description": "Undergraduate admissions.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "student-affairs",
+   "name": "Division of Student Affairs",
+   "category": "office",
+   "building": "wille",
+   "floor": null,
+   "room": "A-204",
+   "keywords": [
+    "dean of students",
+    "vp student affairs"
+   ],
+   "description": "Vice President for Student Affairs and Dean of Students.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "counseling",
+   "name": "Counseling Center & Health Services",
+   "category": "service",
+   "building": "marshak",
+   "floor": null,
+   "room": "J-15",
+   "keywords": [
+    "counseling",
+    "mental health",
+    "therapy",
+    "health center",
+    "nurse",
+    "medical",
+    "wellness"
+   ],
+   "description": "Free counseling and health services for students.",
+   "url": "https://ccny.cuny.edu/counseling",
+   "sources": [
+    "https://ccny.cuny.edu/counseling"
+   ],
+   "confidence": "high",
+   "notes": "Marshak J-15 confirmed in a Fall 2026 college PDF."
+  },
+  {
+   "id": "lactation-room",
+   "name": "Lactation room",
+   "category": "other",
+   "building": "marshak",
+   "floor": null,
+   "room": "J-15",
+   "keywords": [
+    "lactation",
+    "nursing",
+    "breastfeeding",
+    "pumping"
+   ],
+   "description": "Private lactation room. No lactation room was found in the NAC.",
+   "url": "https://ccny.cuny.edu/hr/lactation-policy",
+   "sources": [
+    "https://ccny.cuny.edu/hr/lactation-policy"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "veterans",
+   "name": "Veterans Affairs",
+   "category": "service",
+   "building": "wingate",
+   "floor": null,
+   "room": "107",
+   "keywords": [
+    "veterans",
+    "military",
+    "gi bill"
+   ],
+   "description": "Services for student veterans.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "gsc",
+   "name": "Graduate Student Council, lounge & lab",
+   "category": "lounge",
+   "building": "wingate",
+   "floor": null,
+   "room": "109",
+   "keywords": [
+    "graduate students",
+    "gsc",
+    "grad lounge"
+   ],
+   "description": "Graduate Student Council office, lounge and computer lab.",
+   "url": "https://www.ccny.cuny.edu/studentlife",
+   "sources": [
+    "https://www.ccny.cuny.edu/studentlife"
+   ],
+   "confidence": "medium",
+   "notes": "Older sources put these in NAC 1/113 and 1/207; the current Student Life page says Wingate 109."
+  },
+  {
+   "id": "usg",
+   "name": "Undergraduate Student Government",
+   "category": "lounge",
+   "building": "wingate",
+   "floor": null,
+   "room": "112",
+   "keywords": [
+    "usg",
+    "student government"
+   ],
+   "description": "Undergraduate Student Government office.",
+   "url": "https://groups.ccny.cuny.edu",
+   "sources": [
+    "https://groups.ccny.cuny.edu"
+   ],
+   "confidence": "medium",
+   "notes": "From a 2023-24 USG document; older sources say NAC 1/111."
+  },
+  {
+   "id": "fitness-center",
+   "name": "Fitness Center",
+   "category": "other",
+   "building": "wingate",
+   "floor": null,
+   "room": "3rd floor",
+   "keywords": [
+    "gym",
+    "fitness",
+    "workout",
+    "weights"
+   ],
+   "description": "Campus fitness center.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "athletics",
+   "name": "Athletics",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "MR-20",
+   "keywords": [
+    "sports",
+    "beavers",
+    "athletics"
+   ],
+   "description": "Athletics department.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "aaron-davis-hall",
+   "name": "Aaron Davis Hall",
+   "category": "theater",
+   "building": "aaron-davis",
+   "floor": null,
+   "room": null,
+   "keywords": [
+    "theatre",
+    "theater",
+    "performing arts",
+    "shows",
+    "plays"
+   ],
+   "description": "Performing arts center with 630- and 267-seat theaters, where CCNY theater productions run.",
+   "url": "https://www.ccny.cuny.edu/adh",
+   "sources": [
+    "https://www.ccny.cuny.edu/adh"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "great-hall",
+   "name": "Great Hall",
+   "category": "theater",
+   "building": "shepard",
+   "floor": null,
+   "room": null,
+   "keywords": [
+    "commencement",
+    "events",
+    "auditorium"
+   ],
+   "description": "Shepard Hall's landmark event hall.",
+   "url": "https://www.ccny.cuny.edu/gca/event-facilities",
+   "sources": [
+    "https://www.ccny.cuny.edu/gca/event-facilities"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "science-library",
+   "name": "Science & Engineering Library",
+   "category": "library",
+   "building": "marshak",
+   "floor": null,
+   "room": "J-29",
+   "keywords": [
+    "library",
+    "science library",
+    "engineering"
+   ],
+   "description": "Science and engineering branch library.",
+   "url": "https://library.ccny.cuny.edu",
+   "sources": [
+    "https://library.ccny.cuny.edu"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "music-library",
+   "name": "Music Library",
+   "category": "library",
+   "building": "shepard",
+   "floor": null,
+   "room": "160",
+   "keywords": [
+    "library",
+    "music"
+   ],
+   "description": "Music branch library.",
+   "url": "https://library.ccny.cuny.edu",
+   "sources": [
+    "https://library.ccny.cuny.edu"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "architecture-library",
+   "name": "Architecture Library",
+   "category": "library",
+   "building": "spitzer",
+   "floor": null,
+   "room": "101",
+   "keywords": [
+    "library",
+    "architecture"
+   ],
+   "description": "Architecture branch library.",
+   "url": "https://library.ccny.cuny.edu/architecturelibrary",
+   "sources": [
+    "https://library.ccny.cuny.edu/architecturelibrary"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "human-resources",
+   "name": "Human Resources",
+   "category": "office",
+   "building": "shepard",
+   "floor": null,
+   "room": "50",
+   "keywords": [
+    "hr",
+    "jobs",
+    "employment"
+   ],
+   "description": "Human Resources.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "science-dean",
+   "name": "Division of Science – Dean's Office",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "1320",
+   "keywords": [
+    "science",
+    "dean"
+   ],
+   "description": "Dean of Science.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "biology",
+   "name": "Biology Department",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "526",
+   "keywords": [
+    "biology",
+    "bio",
+    "department"
+   ],
+   "description": "Biology Department main office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "chemistry",
+   "name": "Chemistry Department",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "1024",
+   "keywords": [
+    "chemistry",
+    "chem",
+    "department"
+   ],
+   "description": "Chemistry Department main office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "mathematics",
+   "name": "Mathematics Department",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "529",
+   "keywords": [
+    "math",
+    "mathematics",
+    "department"
+   ],
+   "description": "Mathematics Department main office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "physics",
+   "name": "Physics Department",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "419",
+   "keywords": [
+    "physics",
+    "department"
+   ],
+   "description": "Physics Department main office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "eas",
+   "name": "Earth & Atmospheric Sciences",
+   "category": "office",
+   "building": "marshak",
+   "floor": null,
+   "room": "926",
+   "keywords": [
+    "earth science",
+    "geology",
+    "eas",
+    "department"
+   ],
+   "description": "Earth & Atmospheric Sciences main office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "black-studies",
+   "name": "Black Studies Program",
+   "category": "office",
+   "building": "shepard",
+   "floor": null,
+   "room": "279",
+   "keywords": [
+    "black studies",
+    "africana"
+   ],
+   "description": "Black Studies Program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "music-dept",
+   "name": "Music Department",
+   "category": "office",
+   "building": "shepard",
+   "floor": null,
+   "room": "72",
+   "keywords": [
+    "music",
+    "department"
+   ],
+   "description": "Music Department office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "mca",
+   "name": "Media & Communication Arts",
+   "category": "office",
+   "building": "shepard",
+   "floor": null,
+   "room": "472",
+   "keywords": [
+    "media",
+    "communications",
+    "film",
+    "journalism"
+   ],
+   "description": "Media & Communication Arts office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "art-dept",
+   "name": "Art Department",
+   "category": "office",
+   "building": "compton-goethals",
+   "floor": null,
+   "room": "109",
+   "keywords": [
+    "art",
+    "studio art",
+    "department"
+   ],
+   "description": "Art Department office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "theatre-speech",
+   "name": "Theatre & Speech Department",
+   "category": "office",
+   "building": "compton-goethals",
+   "floor": null,
+   "room": "311",
+   "keywords": [
+    "theatre",
+    "theater",
+    "speech",
+    "department"
+   ],
+   "description": "Theatre & Speech Department office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}
