@@ -78,6 +78,8 @@
         <p class="fp-details-where" id="fp-details-where"></p>
         <h2 id="fp-details-title" tabindex="-1"></h2>
         <p class="fp-details-note" id="fp-details-note" hidden></p>
+        <!-- link to the room's own page (photos, all reviews): set by js/reviews.js -->
+        <a class="fp-room-link" id="fp-room-link" href="room.html" hidden>Room profile, photos &amp; reviews <span aria-hidden="true">→</span></a>
 
         <!-- ============ ROOM DIRECTIONS: wired up by js/floor.js (setupDirections), route from js/route.js ============ -->
         <section class="fp-directions" aria-labelledby="fp-directions-title">
@@ -140,11 +142,19 @@
             </details>
           </section>
 
-          <!-- ============ USER FEEDBACK & RATINGS: js/reviews.js (saved in this browser only) ============ -->
+          <!-- ============ USER FEEDBACK & RATINGS: js/reviews.js ============
+               Saved in Supabase when js/supabase-config.js is filled in (sign-in needed to post),
+               otherwise in this browser's localStorage. -->
           <section class="fp-reviews" aria-labelledby="fp-reviews-title">
             <h3 id="fp-reviews-title">Student Reviews</h3>
+            <p class="fp-reviews-avg" id="fp-reviews-avg" hidden></p>
             <ul class="fp-reviews-list" id="fp-reviews-list"></ul>
             <p class="fp-reviews-empty" id="fp-reviews-empty">No reviews yet. Be the first to leave one.</p>
+
+            <!-- shown instead of the form when accounts are on but nobody is signed in -->
+            <p class="fp-review-signin" id="fp-review-signin" hidden>
+              <a id="fp-review-signin-link" href="account.html">Sign in</a> to leave a review.
+            </p>
 
             <details class="fp-add-review" id="fp-add-review">
               <summary>Leave a Review</summary>
@@ -164,7 +174,8 @@
                 <label for="review-text">Comments</label>
                 <textarea id="review-text" rows="3" maxlength="500" placeholder="How was your experience?" required></textarea>
 
-                <button type="submit">Submit Review</button>
+                <button type="submit" id="fp-review-submit">Submit Review</button>
+                <button type="button" class="fp-review-delete" id="fp-review-delete" hidden>Delete my review</button>
                 <p class="fp-review-status" id="fp-review-status" aria-live="polite"></p>
               </form>
             </details>
@@ -175,7 +186,9 @@
     </div>
   </main>
 
+  <script src="js/supabase-config.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/backend.js"></script>
   <script src="js/route.js"></script>
   <script src="js/floor.js"></script>
   <script src="js/reviews.js"></script>
