@@ -10,6 +10,7 @@
   display: flex; align-items: flex-end;
   color: #fff;
   --focus: var(--accent);
+  z-index: 2;            /* the search dropdown opens over the building tiles */
 }
 .hero__photo { position: absolute; inset: 0; z-index: -2; }
 .hero__photo .photo { width: 100%; height: 100%; }
@@ -104,3 +105,9 @@
 
 /* "How it works" is the last band on the page */
 .how { border-bottom: 0; }
+
+/* ---------- hero search (js/places.js) ---------- */
+.hero__search { max-width: 38rem; position: relative; z-index: 5; }
+.hero__or { margin: 0.85rem 0 0; font-size: 0.95rem; color: #f1eaf9; }
+.hero__or a { color: #fff; font-weight: 600; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.hero__or a:hover { color: var(--accent); }

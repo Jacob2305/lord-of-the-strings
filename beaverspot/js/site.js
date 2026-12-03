@@ -67,6 +67,8 @@
               (d.rooms || []).filter((r) => r.type === "room").map((r) => ({
                 id: r.id,
                 aliases: r.aliases || [],
+                name: r.name || "",
+                category: r.category || "",
                 building: b,
                 floor: f,
                 href: f.page + "&room=" + encodeURIComponent(r.id),
@@ -96,6 +98,8 @@
         h("li", {}, [h("a", { href, "aria-current": current ? "page" : null, text })]);
       header.replaceChildren(h("div", { class: "site-header__inner wrap" }, [
         h("a", { class: "site-mark", href: "index.html", html: "Beaver<span>Spot</span>", "aria-label": "BeaverSpot home" }),
+        // place / room search: filled in by js/places.js
+        h("div", { class: "site-search", id: "site-search" }),
         h("nav", { class: "site-nav", "aria-label": "Main" }, [h("ul", {}, [
           link("index.html", "Home", page === "home"),
           link("index.html#buildings", "Buildings", false),

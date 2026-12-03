@@ -1008,3 +1008,29 @@ body[data-theme="dark"] .fp-route .fp-route-casing { stroke: #0f172a; }
 
 /* dark: rooms with reviews keep their amber outline but a dark fill, so white labels stay readable */
 body[data-theme="dark"] .fp-room.has-reviews:not(.is-selected) path { fill: #4a3a14; }
+
+/* ---------- about this place (data/places.json, filled by js/places.js) ---------- */
+.fp-place {
+  margin-top: 0.85rem; padding: 0.85rem 1rem; max-width: 62ch;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  font-size: 0.95rem;
+}
+.fp-place[hidden] { display: none; }
+body[data-theme="dark"] .fp-place { background: #172034; }
+body[data-theme="dark"] .place__link, body[data-theme="dark"] .place__also a { color: #c4a5ec; }
+
+/* ?place=<id>: a place with no exact spot on this floor */
+.fp-place-note {
+  position: relative; display: flex; gap: 0.6rem; align-items: flex-start;
+  margin: -0.25rem 0 0.9rem; padding: 0.65rem 2rem 0.65rem 0.7rem;
+  background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--brand);
+  border-radius: 8px; font-size: 0.85rem; line-height: 1.4;
+}
+.fp-place-note p { margin: 0.15rem 0 0.25rem; color: var(--muted); }
+.fp-place-note a { font-weight: 600; }
+.fp-place-note .cat-icon { width: 1.75rem; height: 1.75rem; }
+.fp-place-note__close {
+  position: absolute; top: 0.3rem; right: 0.3rem; width: 1.6rem; height: 1.6rem;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.fp-place-note__close:hover { background: var(--bg); }

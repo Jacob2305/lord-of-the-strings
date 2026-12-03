@@ -74,6 +74,8 @@
         <p class="fp-details-where" id="fp-details-where"></p>
         <h2 id="fp-details-title" tabindex="-1"></h2>
         <p class="fp-details-note" id="fp-details-note" hidden></p>
+        <!-- what data/places.json says about this room (office, service, hours, official page): js/places.js -->
+        <section class="place fp-place" id="fp-place" aria-label="About this place" hidden></section>
         <!-- link to the room's own page (photos, all reviews): set by js/reviews.js -->
         <a class="fp-room-link" id="fp-room-link" href="room.html" hidden>Room profile, photos &amp; reviews <span aria-hidden="true">→</span></a>
 
@@ -184,6 +186,7 @@
 
   <script src="js/supabase-config.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/places.js"></script>
   <script src="js/backend.js"></script>
   <script src="js/route.js"></script>
   <script src="js/floor.js"></script>

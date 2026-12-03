@@ -68,8 +68,11 @@
       { label: "Floor " + f.floor, href: f.page },
       { label: roomLabel(room) },
     ]);
-    $("rm-where").textContent = b.name + " · Floor " + f.floor;
-    $("rm-title").textContent = roomLabel(room);
+    // named rooms (data/places.json via the floor file): the name is the title
+    $("rm-where").textContent = b.name + " · Floor " + f.floor + (room.name ? " · " + roomLabel(room) : "");
+    $("rm-title").textContent = room.name || roomLabel(room);
+    if (room.name) document.title = room.name + " (" + roomLabel(room) + ") · " + b.short + " | BeaverSpot";
+    if (S.renderPlaceInfo) S.renderPlaceInfo($("rm-place"), room, { heading: true }).catch(() => {});
     const note = $("rm-note");
     const asked = want.room.toLowerCase() !== room.id.toLowerCase();
     if (asked) note.textContent = want.room.toUpperCase() + " is part of " + roomLabel(room) + ".";
