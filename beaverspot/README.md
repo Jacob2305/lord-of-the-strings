@@ -37,7 +37,7 @@ NAC floors 1–8 are mapped (see `data/buildings.json`). The other buildings sho
 | `css/home.css`, `js/home.js` | Home page |
 | `css/building.css`, `js/building.js` | Building page |
 | `css/floor.css`, `js/floor.js` | Floor plan page |
-| `js/route.js` | Walking directions: path finding and turn-by-turn steps (used by `floor.js`) |
+| `js/route.js` | Walking directions: path finding and turn-by-turn steps (used by `floor.js`). On the floor page, "Get directions" next to a room's name hides the side panels, lights up the floor's stairs, elevators and escalators, and asks where you are coming from (tap one of them, any room, or pick from the list in the card); the route and steps then show on the map. Esc or ✕ brings the room panel back. |
 | `js/reviews.js` | Student reviews on the floor page: in Supabase when it is set up (see "Backend setup"), otherwise in the browser's localStorage. `reviews.ts` is its typed copy: keep them in step. It follows `floor.js` through the `beaverspot:floorready` / `beaverspot:roomchange` events. |
 | `js/supabase-config.js` | Your Supabase project URL and anon key. Empty = no accounts; the site still works. |
 | `js/backend.js` | Everything that talks to Supabase (sign-in, profiles, reviews, photos) on `window.BeaverAPI`, plus the sign-in control in the header |
@@ -50,7 +50,7 @@ NAC floors 1–8 are mapped (see `data/buildings.json`). The other buildings sho
 ## Map colors, room names and categories
 
 `js/floor.js` colors each space by kind (`css/floor.css`, the `--fp-*` tokens, with a dark set under `body[data-theme="dark"]`):
-ordinary rooms are white, restrooms teal, stairs amber, escalators apricot, elevators slate, entrances green.
+ordinary rooms are white, restrooms teal, stairs amber, escalators apricot, elevators blue, entrances green.
 Stairs, elevators, escalators and entrances are all `"type": "core"` in the floor files; the kind comes from the label ("Stair", "Elev", "Esc", "Entrance").
 
 A room (`"type": "room"`) can also have:

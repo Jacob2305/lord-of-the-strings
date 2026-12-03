@@ -60,6 +60,33 @@
         </ul>
 
         <p class="fp-status" id="fp-status" role="status"></p>
+
+        <!-- ============ DIRECTIONS MODE: floating card over the map (js/floor.js, setupDirections) ============
+             Step 1 asks where the visitor is coming from (tap a marker, a stair/elevator/escalator, any room,
+             or a button in the list); step 2 shows the route on the map and the steps here. -->
+        <div class="fp-dir" id="fp-dir" role="region" aria-labelledby="fp-dir-title" hidden>
+          <div class="fp-dir-head">
+            <div class="fp-dir-headtext">
+              <p class="fp-dir-kicker">Directions to</p>
+              <h2 id="fp-dir-title" tabindex="-1"></h2>
+            </div>
+            <button type="button" class="fp-dir-close" id="fp-dir-close" aria-label="Exit directions">&times;</button>
+          </div>
+          <div class="fp-dir-pick" id="fp-dir-pick">
+            <p class="fp-dir-ask"><strong>Where are you coming from?</strong>
+              Tap a stair, elevator or escalator on the map, or any room.</p>
+            <ul class="fp-dir-starts" id="fp-dir-starts" aria-label="Starting points, closest first"></ul>
+          </div>
+          <div class="fp-dir-route" id="fp-dir-route" hidden>
+            <p class="fp-dir-from"><span id="fp-dir-from" aria-live="polite"></span>
+              <button type="button" class="fp-dir-change" id="fp-dir-change">Change start</button></p>
+            <details class="fp-dir-steps" id="fp-dir-steps-wrap" open>
+              <summary id="fp-dir-steps-sum">Steps</summary>
+              <ol id="fp-dir-steps"></ol>
+            </details>
+            <p class="fp-dir-note">The line follows the hallways on the floor sign. It is a guide, not a checked walking route.</p>
+          </div>
+        </div>
       </section>
 
       <!-- drag handle between map and details: drag (or arrow keys) to give either more room.
@@ -72,53 +99,29 @@
       <section class="fp-details" id="fp-details" aria-labelledby="fp-details-title" hidden>
         <button type="button" class="fp-details-close" id="fp-details-close" aria-label="Close room details">&times;</button>
         <p class="fp-details-where" id="fp-details-where"></p>
-        <h2 id="fp-details-title" tabindex="-1"></h2>
+        <div class="fp-details-titlerow">
+          <h2 id="fp-details-title" tabindex="-1"></h2>
+          <!-- opens directions mode on the map (js/floor.js, setupDirections) -->
+          <button type="button" class="fp-dir-btn" id="fp-dir-btn">
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.8 18.2 10 10 18.2 1.8 10Z" /><path d="M7.2 12.2V9.6h5.2M10.4 7.4l2.2 2.2-2.2 2.2" /></svg>
+            Get directions
+          </button>
+        </div>
         <p class="fp-details-note" id="fp-details-note" hidden></p>
         <!-- what data/places.json says about this room (office, service, hours, official page): js/places.js -->
         <section class="place fp-place" id="fp-place" aria-label="About this place" hidden></section>
         <!-- link to the room's own page (photos, all reviews): set by js/reviews.js -->
         <a class="fp-room-link" id="fp-room-link" href="room.html" hidden>Room profile, photos &amp; reviews <span aria-hidden="true">→</span></a>
 
-        <!-- ============ ROOM DIRECTIONS: wired up by js/floor.js (setupDirections), route from js/route.js ============ -->
-        <section class="fp-directions" aria-labelledby="fp-directions-title">
-          <div class="fp-directions-heading">
-            <div>
-              <h3 id="fp-directions-title"><span aria-hidden="true">🧭</span> Room Navigation</h3>
-              <p>Find your way around the floor.</p>
-            </div>
-            <span class="fp-nav-badge">Map Guide</span>
-          </div>
-
-          <div class="fp-nav-destination">
-            <span class="fp-nav-label">Your destination</span>
-            <strong id="fp-nav-room">Select a room</strong>
-            <span id="fp-nav-location"></span>
-          </div>
-
-          <p class="fp-nav-label" id="fp-nav-modes-label">How would you like to get there?</p>
-          <div class="fp-nav-modes" role="group" aria-labelledby="fp-nav-modes-label">
-            <button type="button" class="is-active" id="fp-nav-elevator" aria-pressed="true"><span aria-hidden="true">🛗</span> Elevator</button>
-            <button type="button" id="fp-nav-stairs" aria-pressed="false"><span aria-hidden="true">🪜</span> Stairs</button>
-          </div>
-
-          <label class="fp-nav-label" for="fp-nav-start">Start from</label>
-          <select id="fp-nav-start" class="fp-nav-start" disabled>
-            <option>Closest one (picked when you get directions)</option>
-          </select>
-          <p class="fp-nav-hint">You can also tap a start point on the map.</p>
-
-          <button type="button" id="fp-get-directions">Get Directions <span aria-hidden="true">→</span></button>
-
-          <div id="fp-directions-result" hidden>
-            <h4><span aria-hidden="true">📍</span> Your directions</h4>
-            <ol id="fp-directions-steps"></ol>
-            <p id="fp-directions-progress" aria-live="polite"></p>
-            <button type="button" id="fp-nav-focus"><span aria-hidden="true">◎</span> Show Room on Map</button>
-            <p id="fp-directions-note"></p>
-          </div>
-        </section>
-
         <div class="fp-details-body">
+          <!-- photos of the room: slot kept at the top of the panel (uploads live on room.html for now) -->
+          <section class="fp-photos" id="fp-photos" aria-labelledby="fp-photos-title">
+            <h3 id="fp-photos-title">Photos</h3>
+            <div class="fp-photos-strip" id="fp-photos-strip">
+              <p class="fp-photos-empty">No photos yet. Add one from the room profile.</p>
+            </div>
+          </section>
+
           <!-- amenities: filled by js/floor.js from the floor's amenities file -->
           <section class="fp-amenities" aria-labelledby="fp-amenities-title">
             <h3 id="fp-amenities-title">Amenities</h3>

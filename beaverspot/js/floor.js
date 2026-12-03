@@ -660,10 +660,8 @@
     note.hidden = !notes.length;
     showAmenities(r);
     loadEditor(r);
+    if (nav.active) exitDirections(false);
     clearRoute();
-    $("fp-nav-room").textContent = r.name || roomName(r);
-    const x = (r.bbox.cx - bounds.x0) / bounds.w;
-    $("fp-nav-location").textContent = (x < 0.33 ? "Left" : x > 0.67 ? "Right" : "Center") + " side of floor map";
     showDetails(true);
     announceRoom(r);
 
@@ -679,6 +677,7 @@
     if (!selected) return;
     selected.g.classList.remove("is-selected");
     selected.g.setAttribute("aria-pressed", "false");
+    if (nav.active) exitDirections(false);
     selected = null;
     layers.top.querySelectorAll(".fp-sel").forEach((n) => n.remove());
     clearRoute();
@@ -1119,13 +1118,19 @@
     $("fp-list").scrollTop = 0;
   }
 
-  /* ---------------- Room Directions Feature ---------------- */
-  // "Get Directions" draws a walking route from an elevator / stair / escalator
-  // bank to the selected room (js/route.js does the path finding). The closest
-  // bank of the chosen kind is the default start; any bank can be picked in
-  // the "Start from" list or by tapping its marker on the map. Corner stairs
-  // marked "emergency" in the data are never offered.
-  const nav = { grid: null, banks: null, plan: null, start: null, userPicked: false, mode: "elevator" };
+  /* ---------------- directions ---------------- */
+  // "Get directions" (next to the room's name) switches to a map-only
+  // directions mode: the room panel and the sidebar step aside, the floor's
+  // stairs / elevators / escalators light up, and the visitor taps where they
+  // are coming from (a marker, the space itself, or any other room; the card
+  // also lists every start point as a button, closest first). js/route.js
+  // finds the path; the card then shows the steps. Esc or the card's close
+  // button brings the room panel back. Corner stairs marked "emergency" in the
+  // data are never offered.
+  const nav = { grid: null, banks: null, plan: null, start: null, active: false, pickFromMap: () => {} };
+  const START_MARK = { elevator: "E", escalator: "Es", entrance: "In", stairs: "S" };
+  let enterDirections = () => {};
+  let exitDirections = () => {};
 
   function routeReady() {
     if (!window.BeaverRoute) return false;
@@ -1137,25 +1142,10 @@
   }
 
   function clearRoute() {
+    if (layers.top) layers.top.querySelectorAll(".fp-from-room").forEach((n) => n.remove());
     if (layers.route) layers.route.replaceChildren();
     if (layers.starts) layers.starts.replaceChildren();
-    nav.plan = null; nav.start = null; nav.userPicked = false;
-    const sel = $("fp-nav-start");
-    if (sel) {
-      sel.replaceChildren(new Option("Closest one (picked when you get directions)"));
-      sel.disabled = true;
-    }
-    const res = $("fp-directions-result");
-    if (res) res.hidden = true;
-  }
-
-  const kindsFor = (mode) => (mode === "elevator" ? ["elevator"] : ["stairs", "escalator"]);
-
-  function defaultStart(plan, mode) {
-    const ok = plan.banks.filter((b) => b.reachable);
-    const pref = ok.filter((b) => kindsFor(mode).includes(b.kind));
-    const pool = pref.length ? pref : ok;
-    return pool.sort((a, b) => a.cost - b.cost)[0] || null;
+    nav.plan = null; nav.start = null;
   }
 
   // markers stay the same size on screen at every zoom (called from render())
@@ -1167,145 +1157,241 @@
     });
   }
 
+  const at = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
+
+  // Start markers (pulsing while the visitor is choosing), the route line once
+  // a start is picked, and the pin at the destination. Returns the route points.
   function drawRoute() {
     layers.route.replaceChildren();
     layers.starts.replaceChildren();
-    if (!nav.plan) return;
-    // every usable start point, as a tappable marker
+    layers.top.querySelectorAll(".fp-from-room").forEach((n) => n.remove());
+    if (!nav.plan || !selected) return null;
+    if (nav.start && nav.start.kind === "room") drawCopy(nav.start.members[0], "fp-from-room");
+    const picking = !nav.start;
     nav.plan.banks.forEach((b) => {
-      if (!b.reachable) return;
+      if (!b.reachable || b.kind === "room") return;
       const on = nav.start && b.id === nav.start.id;
-      const g = el("g", { class: "fp-start" + (on ? " is-on" : ""), "data-bank": b.id,
-        "data-at": b.x.toFixed(1) + " " + b.y.toFixed(1), role: "button", tabindex: "0",
+      const g = el("g", { class: "fp-start k-" + b.kind + (on ? " is-on" : "") + (picking ? " is-picking" : ""),
+        "data-bank": b.id, "data-at": at([b.x, b.y]), role: "button", tabindex: "0",
         "aria-label": "Start from " + b.label + (on ? " (current start)" : "") }, layers.starts);
-      el("circle", { r: on ? 13 : 10 }, g);
-      el("text", { y: 0.5 }, g).textContent = { elevator: "E", escalator: "Es", entrance: "In" }[b.kind] || "S";
+      if (picking && !reduceMotion.matches) el("circle", { r: 12, class: "fp-start-pulse" }, g);
+      el("circle", { r: on ? 13 : 11, class: "fp-start-dot" }, g);
+      el("text", { y: 0.5 }, g).textContent = START_MARK[b.kind] || "S";
     });
-    const pts = nav.start && nav.plan.pathFrom(nav.start);
-    if (!pts) { sizeRouteMarkers(); return; }
-    // the line stops where the room meets the hallway (the sign shows no doors,
-    // so a line into the room centre would cut through its wall)
-    const drawn = pts.length > 2 ? pts.slice(0, -1) : pts;
-    const d = "M" + drawn.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
-    el("path", { d, class: "fp-route-casing" }, layers.route);
-    el("path", { d, class: "fp-route-line" }, layers.route);
-    // end pin at the room, on the hallway side
-    const end = drawn[drawn.length - 1];
-    const pin = el("g", { class: "fp-route-end", "data-at": end[0].toFixed(1) + " " + end[1].toFixed(1) }, layers.starts);
+    const pts = nav.start ? nav.plan.pathFrom(nav.start) : null;
+    let end = selected.labelAt;
+    if (pts) {
+      // the line stops where the room meets the hallway (the sign shows no doors,
+      // so a line into the room centre would cut through its wall); a room start
+      // likewise begins at its door, not its middle
+      let drawn = pts.length > 2 ? pts.slice(0, -1) : pts;
+      if (nav.start.kind === "room" && drawn.length > 2) drawn = drawn.slice(1);
+      const d = "M" + drawn.map(at).join(" L");
+      el("path", { d, class: "fp-route-casing" }, layers.route);
+      el("path", { d, class: "fp-route-line" }, layers.route);
+      end = drawn[drawn.length - 1];
+      if (nav.start.kind === "room") {
+        const from = el("g", { class: "fp-route-from", "data-at": at(drawn[0]) }, layers.starts);
+        el("circle", { r: 7 }, from);
+      }
+    }
+    const pin = el("g", { class: "fp-route-end", "data-at": at(end) }, layers.starts);
     el("path", { d: "M0 0 C-4 -9 -11 -13 -11 -21 A11 11 0 1 1 11 -21 C11 -13 4 -9 0 0 Z" }, pin);
     el("circle", { cx: 0, cy: -21, r: 4.2 }, pin);
     sizeRouteMarkers();
     return pts;
   }
 
-  function fitRoute(pts) {
+  // zoom so the given map points fit, leaving room for the card over the map
+  // (top-left on wide screens, along the bottom on phones)
+  function fitPoints(pts, pad, cap) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    const card = $("fp-dir").getBoundingClientRect();
+    const phone = narrow.matches;
+    const freeW = phone ? viewW : Math.max(viewW - card.width - 24, viewW * 0.45);
+    const freeH = phone ? Math.max(viewH - card.height - 16, viewH * 0.35) : viewH;
     const w = Math.max(x1 - x0, 120), h = Math.max(y1 - y0, 120);
-    const s = Math.min(viewW / (w * 1.35), viewH / (h * 1.35));
-    animateTo({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s });
+    const s = clamp(Math.min(freeW / (w * pad), freeH / (h * pad), cap || Infinity), minScale, maxScale);
+    // aim the middle of the points at the middle of the area the card leaves free
+    const offX = phone ? 0 : (viewW - freeW) / 2;
+    const offY = phone ? -(viewH - freeH) / 2 : 0;
+    animateTo({ cx: (x0 + x1) / 2 - offX / s, cy: (y0 + y1) / 2 - offY / s, s });
+  }
+
+  // a room used as a starting point, shaped like a start bank for js/route.js
+  function roomStart(r) {
+    return { kind: "room", members: [r], x: r.labelAt[0], y: r.labelAt[1],
+      id: "room-" + r.id, name: roomName(r), near: "", label: fullName(r) };
   }
 
   function setupDirections() {
-    const button = $("fp-get-directions");
-    const result = $("fp-directions-result");
-    const stepsList = $("fp-directions-steps");
-    const note = $("fp-directions-note");
-    const progress = $("fp-directions-progress");
-    const elevatorBtn = $("fp-nav-elevator");
-    const stairsBtn = $("fp-nav-stairs");
-    const focusBtn = $("fp-nav-focus");
-    const startSel = $("fp-nav-start");
+    const card = $("fp-dir");
+    const openBtn = $("fp-dir-btn");
+    const pickBox = $("fp-dir-pick");
+    const routeBox = $("fp-dir-route");
+    const startsList = $("fp-dir-starts");
+    const stepsWrap = $("fp-dir-steps-wrap");
+    const stepsList = $("fp-dir-steps");
 
-    function updateMode(mode) {
-      nav.mode = mode;
-      elevatorBtn.classList.toggle("is-active", mode === "elevator");
-      stairsBtn.classList.toggle("is-active", mode === "stairs");
-      elevatorBtn.setAttribute("aria-pressed", String(mode === "elevator"));
-      stairsBtn.setAttribute("aria-pressed", String(mode === "stairs"));
-      if (nav.plan) { nav.userPicked = false; nav.start = defaultStart(nav.plan, mode); show(true); }
-    }
-
-    function fillStartList() {
-      const def = defaultStart(nav.plan, nav.mode);
-      startSel.replaceChildren();
-      nav.plan.banks.slice().sort((a, b) => a.cost - b.cost).forEach((b) => {
-        const o = new Option(b.label + (def && b.id === def.id ? " – closest" : "") +
-          (b.reachable ? "" : " – other side, not connected"), b.id);
-        o.disabled = !b.reachable;
-        o.selected = nav.start && b.id === nav.start.id;
-        startSel.appendChild(o);
-      });
-      startSel.disabled = false;
-    }
-
-    function show(refit) {
-      if (!selected) return;
-      if (!nav.plan) {
-        if (!routeReady()) return;
+    // the plan without any room start (a room start is added only while used)
+    function basePlan() {
+      if (!nav.plan || nav.plan.banks.some((x) => x.kind === "room")) {
         nav.plan = BeaverRoute.planTo(nav.grid, selected, nav.banks);
-        nav.start = defaultStart(nav.plan, nav.mode);
       }
-      fillStartList();
+    }
+
+    function fillStarts() {
+      startsList.replaceChildren();
+      const ok = nav.plan.banks.filter((b) => b.reachable && b.kind !== "room").sort((a, b) => a.cost - b.cost);
+      ok.forEach((b, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fp-dir-start k-" + b.kind;
+        btn.dataset.bank = b.id;
+        const sw = document.createElement("i");
+        sw.className = "fp-dir-sw";
+        sw.textContent = START_MARK[b.kind] || "S";
+        sw.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = b.label;
+        btn.append(sw, label);
+        if (i === 0) {
+          const tag = document.createElement("small");
+          tag.textContent = "closest";
+          btn.appendChild(tag);
+        }
+        li.appendChild(btn);
+        startsList.appendChild(li);
+      });
+      if (!ok.length) {
+        const li = document.createElement("li");
+        li.className = "fp-dir-none";
+        li.textContent = "No stairs or elevators connect to this room on the floor plan. Tap a room to start from it.";
+        startsList.appendChild(li);
+      }
+    }
+
+    function showPick() {
+      basePlan();
+      nav.start = null;
+      map.classList.add("is-picking");
+      pickBox.hidden = false;
+      routeBox.hidden = true;
+      fillStarts();
+      drawRoute();
+      // show the room and every start point
+      const b = selected.bbox;
+      const pts = [[b.x0, b.y0], [b.x1, b.y1]];
+      nav.plan.banks.forEach((k) => { if (k.reachable && k.kind !== "room") pts.push([k.x, k.y]); });
+      fitPoints(pts, 1.2);
+    }
+
+    function showRoute() {
+      map.classList.remove("is-picking");
+      pickBox.hidden = true;
+      routeBox.hidden = false;
       const pts = drawRoute();
       const name = fullName(selected);
-      const steps = pts ? BeaverRoute.steps(pts, nav.start, name, data.floor)
-        : ["No hallway route was found to " + name + " on this floor plan."];
-
-      $("fp-nav-room").textContent = name;
-      $("fp-nav-location").textContent = nav.start ? "Starting from the " + nav.start.name.toLowerCase() + (nav.start.near ? " near " + nav.start.near : "") : "";
-      stepsList.replaceChildren();
-      steps.forEach((instruction) => {
+      let steps;
+      if (!pts) steps = ["No hallway route was found from " + nav.start.label + " to " + name + " on this floor plan."];
+      else {
+        steps = BeaverRoute.steps(pts, nav.start, name, data.floor);
+        if (nav.start.kind === "room") steps[0] = "Leave " + nav.start.label + " into the hallway.";
+      }
+      $("fp-dir-from").textContent = "From " + (nav.start.kind === "room" ? nav.start.label
+        : "the " + nav.start.label.charAt(0).toLowerCase() + nav.start.label.slice(1));
+      stepsList.replaceChildren(...steps.map((t) => {
         const li = document.createElement("li");
-        const label = document.createElement("label");
-        const checkbox = document.createElement("input");
-        const text = document.createElement("span");
-        checkbox.type = "checkbox";
-        text.textContent = instruction;
-        checkbox.addEventListener("change", () => {
-          li.classList.toggle("is-complete", checkbox.checked);
-          updateProgress();
-        });
-        label.append(checkbox, text);
-        li.appendChild(label);
-        stepsList.appendChild(li);
-      });
-      note.textContent = "The line follows the hallways on the floor sign. It is a guide, not a checked walking route.";
-      result.hidden = false;
-      updateProgress();
-      if (pts && refit) fitRoute(pts);
+        li.textContent = t;
+        return li;
+      }));
+      $("fp-dir-steps-sum").textContent = steps.length + (steps.length === 1 ? " step" : " steps");
+      stepsWrap.open = !narrow.matches;     // phones: keep the card short, steps one tap away
+      // fit the line and the room, but don't dive in on a short route
+      const rb = selected.bbox;
+      const cap = Math.max(fitScale * 3, (isFinite(selected.labelScale) ? selected.labelScale : 0) * 1.1);
+      if (pts) fitPoints(pts.concat([[rb.x0, rb.y0], [rb.x1, rb.y1]]), 1.3, cap);
     }
 
-    function updateProgress() {
-      const all = stepsList.querySelectorAll("input[type=checkbox]");
-      const completed = stepsList.querySelectorAll("input:checked");
-      progress.textContent = `${completed.length} of ${all.length} steps completed`;
-      progress.classList.toggle("is-finished", all.length > 0 && completed.length === all.length);
-    }
-
-    function pickStart(id) {
-      if (!nav.plan) return;
+    function pickBank(id) {
+      if (!nav.active) return;
+      basePlan();
       const b = nav.plan.banks.find((x) => x.id === id && x.reachable);
       if (!b) return;
-      nav.start = b; nav.userPicked = true;
-      show(true);
+      nav.start = b;
+      showRoute();
     }
 
-    elevatorBtn.addEventListener("click", () => updateMode("elevator"));
-    stairsBtn.addEventListener("click", () => updateMode("stairs"));
-    startSel.addEventListener("change", () => pickStart(startSel.value));
-    button.addEventListener("click", () => show(true));
-    focusBtn.addEventListener("click", () => { if (selected) zoomToRoom(selected, false); });
+    function pickRoom(r) {
+      if (!nav.active || !r || r === selected) return;
+      const rs = roomStart(r);
+      nav.plan = BeaverRoute.planTo(nav.grid, selected, nav.banks.concat([rs]));
+      nav.start = nav.plan.banks.find((x) => x.id === rs.id);
+      showRoute();
+    }
+
+    // taps on the plan while in directions mode (the click handler in bindEvents sends them here)
+    nav.pickFromMap = (target) => {
+      const g = target.closest && target.closest("[data-room]");
+      if (!g) return;
+      const r = byId.get(g.getAttribute("data-room"));
+      if (!r) return;
+      if (r.clickable) { pickRoom(r); return; }
+      basePlan();
+      const b = nav.plan.banks.find((x) => x.reachable && x.members.some((m) => m.id === r.id));
+      if (b) pickBank(b.id);
+    };
+
+    openBtn.addEventListener("click", () => enterDirections());
+    $("fp-dir-close").addEventListener("click", () => exitDirections(true));
+    $("fp-dir-change").addEventListener("click", () => {
+      showPick();
+      const first = startsList.querySelector("button");
+      if (first) first.focus({ preventScroll: true });
+    });
+    startsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bank]");
+      if (btn) pickBank(btn.dataset.bank);
+    });
 
     // start markers on the map: click / Enter picks that start
     layers.starts.addEventListener("click", (e) => {
       const g = e.target.closest(".fp-start");
-      if (g) { e.stopPropagation(); pickStart(g.getAttribute("data-bank")); }
+      if (g) { e.stopPropagation(); pickBank(g.getAttribute("data-bank")); }
     });
     layers.starts.addEventListener("keydown", (e) => {
       const g = e.target.closest(".fp-start");
-      if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); pickStart(g.getAttribute("data-bank")); }
+      if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); pickBank(g.getAttribute("data-bank")); }
     });
+
+    enterDirections = function () {
+      if (!selected || !routeReady()) return;
+      nav.active = true;
+      nav.plan = null;
+      $("fp-dir-title").textContent = fullName(selected);
+      document.body.classList.add("is-directing");
+      card.hidden = false;
+      showDetails(false);     // also re-measures the map, now that the sidebar is gone too
+      onResize();
+      showPick();
+      $("fp-dir-title").focus({ preventScroll: true });
+    };
+    exitDirections = function (restore) {
+      if (!nav.active) return;
+      nav.active = false;
+      document.body.classList.remove("is-directing");
+      map.classList.remove("is-picking");
+      card.hidden = true;
+      clearRoute();
+      if (restore && selected) {
+        showDetails(true);
+        onResize();
+        zoomToRoom(selected, false);
+        openBtn.focus({ preventScroll: true });
+      } else onResize();
+    };
   }
 
 
@@ -1380,6 +1466,7 @@
     svg.addEventListener("click", (e) => {
       if (swallowClick) { swallowClick = false; return; }
       if (e.target.closest(".fp-start, .fp-route-end")) return;   // handled by the directions code
+      if (nav.active) { nav.pickFromMap(e.target); return; }      // directions mode: a tap picks the start
       const g = e.target.closest(".fp-room");
       if (g) select(byId.get(g.getAttribute("data-room")), { zoom: true });
       else clearSelection();
@@ -1411,6 +1498,7 @@
       if (!g) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
+        if (nav.active) { nav.pickFromMap(g); return; }
         select(byId.get(g.getAttribute("data-room")), { zoom: true });
       }
     });
@@ -1429,9 +1517,11 @@
       if (keys[e.key]) { e.preventDefault(); stopAnim(); keys[e.key](); }
     });
     // Escape closes the room, but not while typing in a form field (review, hours)
+    // (in directions mode it leaves directions and brings the room back)
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || !selected) return;
       if (e.target.closest && e.target.closest("input, textarea, select")) return;
+      if (nav.active) { exitDirections(true); return; }
       clearSelection();
     });
 
