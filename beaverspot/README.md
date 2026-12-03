@@ -17,6 +17,8 @@ Home → building → floor:
 | `index.html` | Home: campus photo and building tiles |
 | `building.html?building=nac` | One building: its floors and a "browse by type" placeholder |
 | `floor.html?building=nac&floor=6` | Zoomable floor plan. Add `&room=6313` to open with that room selected |
+| `room.html?building=nac&room=6313` | One room's profile: rating, photos, reviews and amenities. Linked from the floor page's room details |
+| `account.html` | Sign in, create an account, reset a password, edit your profile (name and photo) |
 
 NAC floors 1 and 3–8 are mapped (see `data/buildings.json`). The other buildings show as "Coming soon".
 
@@ -32,7 +34,12 @@ NAC floors 1 and 3–8 are mapped (see `data/buildings.json`). The other buildin
 | `css/building.css`, `js/building.js` | Building page |
 | `css/floor.css`, `js/floor.js` | Floor plan page |
 | `js/route.js` | Walking directions: path finding and turn-by-turn steps (used by `floor.js`) |
-| `js/reviews.js` | Student reviews on the floor page, saved in the browser's localStorage. `reviews.ts` is its typed copy: keep them in step. It follows `floor.js` through the `beaverspot:floorready` / `beaverspot:roomchange` events. |
+| `js/reviews.js` | Student reviews on the floor page: in Supabase when it is set up (see "Backend setup"), otherwise in the browser's localStorage. `reviews.ts` is its typed copy: keep them in step. It follows `floor.js` through the `beaverspot:floorready` / `beaverspot:roomchange` events. |
+| `js/supabase-config.js` | Your Supabase project URL and anon key. Empty = no accounts; the site still works. |
+| `js/backend.js` | Everything that talks to Supabase (sign-in, profiles, reviews, photos) on `window.BeaverAPI`, plus the sign-in control in the header |
+| `css/room.css`, `js/room.js` | Room profile page |
+| `css/account.css`, `js/account.js` | Account page |
+| `../supabase/` | The database: `schema.sql` (tables, security rules, storage), `seed-rooms.mjs` → `seed.sql` (the rooms list) |
 | `images/source/` | The building photos and the floor-sign photos the plan was traced from |
 | `tools/` | Scripts that turn the sign photos into `data/floor-6.json`, plus page tests (see `tools/README.md`) |
 
@@ -75,3 +82,49 @@ a room's changes. Saving edits is planned for the final.
 
 For another floor, add an `amenities-<floor>.json` and point that floor's
 `"amenities"` entry in `data/buildings.json` at it.
+
+## Backend setup (accounts, reviews, photos)
+
+Accounts, shared reviews and room photos run on [Supabase](https://supabase.com)
+(hosted Postgres + sign-in + file storage, free tier is plenty). The site itself
+stays static: no server to run. Until you do the steps below, `js/supabase-config.js`
+is empty and the site works as before, with reviews saved in each browser and the
+account pages saying accounts are not set up yet.
+
+1. **Create a project.** Sign in at supabase.com, *New project*, pick a name,
+   a database password (save it somewhere) and a region near New York (e.g. East US).
+2. **Make the tables.** In the project: *SQL Editor* > *New query*, paste all of
+   `supabase/schema.sql`, *Run*. This makes the tables, the security rules (Row
+   Level Security), the `room-photos` and `avatars` storage buckets and their
+   upload rules. It is safe to run again after changes.
+3. **Load the rooms.** Same place: paste `supabase/seed.sql`, *Run*. Reviews and
+   photos can only point at rooms in this table. When a floor is added, run
+   `node supabase/seed-rooms.mjs` from the repo root to regenerate `seed.sql`,
+   then run it again (it only adds or updates rooms, never deletes).
+4. **Paste the keys.** *Project Settings* > *API*: copy the *Project URL* and the
+   *anon public* key into `js/supabase-config.js`. The anon key is meant to be
+   public (it can only do what the security rules allow), so committing it is fine.
+   Never put the `service_role` key in the site.
+5. **Sign-in settings.** *Authentication* > *URL Configuration*: set *Site URL*
+   to where the site lives (e.g. `https://<you>.github.io/lord-of-the-strings/beaverspot/`)
+   and add every address you use under *Redirect URLs*, including the local one,
+   e.g. `http://localhost:8000/**` and `http://127.0.0.1:5500/**` (Live Server).
+   Confirmation and password-reset emails link back to `account.html` there.
+   *Authentication* > *Providers* > *Email* is on by default; while testing you can
+   turn off *Confirm email* to skip the confirmation step.
+6. **Google sign-in (optional).** *Authentication* > *Providers* > *Google*: follow
+   the guide there to make a Google OAuth client, paste its ID and secret, then
+   set `googleAuth: true` in `js/supabase-config.js` to show the button.
+
+How it fits together:
+
+- **Tables:** `profiles` (one per account, made automatically at sign-up),
+  `rooms` (`id` like `nac-6313`), `reviews` (1–5 stars + comment, one per person
+  per room; posting again edits it), `room_photos` (points at a file in the
+  `room-photos` bucket), and the `room_ratings` view (average + count per room).
+- **Who can do what:** anyone can read everything; only signed-in users can post,
+  always as themselves; people can edit or delete only their own profile, reviews
+  and photos. Photos go in `room-photos/<their user id>/...`, max 5 MB, JPEG/PNG/WebP;
+  the site shrinks them to 1600 px JPEG before uploading. Avatars: 256 px, max 1 MB.
+- **Moderation:** to remove someone else's review or photo, delete the row in
+  *Table Editor* (and the file under *Storage*) as the project owner.
