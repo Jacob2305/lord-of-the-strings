@@ -953,11 +953,11 @@
   },
   {
    "id": "cohen-library",
-   "name": "Cohen Library (main entrance)",
+   "name": "Cohen Library",
    "category": "library",
    "building": "nac",
    "floor": "2",
-   "room": null,
+   "room": "2201",
    "keywords": [
     "library",
     "books",
@@ -966,7 +966,8 @@
     "borrow",
     "study",
     "morris raphael cohen",
-    "printing"
+    "printing",
+    "main entrance"
    ],
    "description": "Main entrance of Morris Raphael Cohen Library; Circulation Desk, Reference Desk, ILL, Technical Services, US/UN government documents, public computers, scanners, copiers. Group study floor.",
    "url": "https://library.ccny.cuny.edu/cohenlibrary",
@@ -975,7 +976,8 @@
     "Cohen Library page; Floor-2 plan PDF; offices-services list; libanswers FAQ 352448"
    ],
    "confidence": "high",
-   "notes": "Re-checked Dec 2026: library FAQ and conduct policy confirm floors 2-3 for group study and 4-5 for quiet study. The main desks are in the floor-2 part of the NAC that our floor-2 map does not show yet."
+   "notes": "Re-checked Dec 2026: library FAQ and conduct policy confirm floors 2-3 for group study and 4-5 for quiet study. On our floor-2 map the library is one area (room 2201 plus the 2300s north of it); the main desks are somewhere inside it, the exact spot is not pinpointed.",
+   "primary": true
   },
   {
    "id": "bennys-lodge",
