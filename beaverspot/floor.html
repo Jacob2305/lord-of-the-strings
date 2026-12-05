@@ -187,6 +187,19 @@
     </div>
   </main>
 
+  <!-- full-size room photo over the page: js/floor.js opens it from the Photos strip.
+       Close with the button, Esc, or a click on the dark backdrop. -->
+  <dialog class="fp-viewer" id="fp-viewer" aria-labelledby="fp-viewer-caption">
+    <button type="button" class="fp-viewer__close" id="fp-viewer-close" aria-label="Close photo">&times;</button>
+    <button type="button" class="fp-viewer__nav fp-viewer__prev" id="fp-viewer-prev" aria-label="Previous photo">&#8249;</button>
+    <button type="button" class="fp-viewer__nav fp-viewer__next" id="fp-viewer-next" aria-label="Next photo">&#8250;</button>
+    <img id="fp-viewer-img" alt="" />
+    <div class="fp-viewer__meta">
+      <p id="fp-viewer-caption"></p>
+      <p class="fp-viewer__credit" id="fp-viewer-credit"></p>
+    </div>
+  </dialog>
+
   <script src="js/supabase-config.js"></script>
   <script src="js/site.js"></script>
   <script src="js/places.js"></script>
