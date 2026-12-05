@@ -1,0 +1,86 @@
+{
+  "1103": [
+    {
+      "src": "images/rooms/nac/1103-1.jpg",
+      "alt": "Benny's campus store display: a purple Benny's sign on a brick wall above CCNY hoodies, caps and mugs",
+      "caption": "Benny's Campus Store, CCNY spirit wear and gifts",
+      "credit": "CCNY / Benny's Campus Store",
+      "source": "https://www.ccny.cuny.edu/bennys"
+    }
+  ],
+  "1513": [
+    {
+      "src": "images/rooms/nac/1513-1.jpg",
+      "alt": "WHCR on-air studio with a mixing console, microphones on boom arms and WHCR 90.3 FM signs on the walls",
+      "caption": "WHCR 90.3 FM on-air studio",
+      "credit": "Amsterdam News",
+      "source": "https://amsterdamnews.com/news/2013/05/16/whcr-the-voice-of-harlem/"
+    },
+    {
+      "src": "images/rooms/nac/1513-2.jpg",
+      "alt": "WHCR control room: a radio mixing board, monitors and studio speakers in front of a window into the next studio",
+      "caption": "WHCR control room",
+      "credit": "Amsterdam News",
+      "source": "https://amsterdamnews.com/news/2013/05/16/whcr-the-voice-of-harlem/"
+    },
+    {
+      "src": "images/rooms/nac/1513-3.jpg",
+      "alt": "CCNY President Vince Boudreau recording a podcast with three guests at a round table under a WHCR 90.3 FM sign",
+      "caption": "Recording \"From City to the World\" in the WHCR studio",
+      "credit": "CCNY",
+      "source": "https://www.ccny.cuny.edu/presidentsoffice/podcast"
+    }
+  ],
+  "2201": [
+    {
+      "src": "images/rooms/nac/2201-1.jpg",
+      "alt": "Cohen Library's tall skylit atrium with a glass elevator tower, black columns and long wooden study tables",
+      "caption": "The sunlit atrium of Cohen Library",
+      "credit": "CCNY Libraries",
+      "source": "https://library.ccny.cuny.edu/cohenlibrary"
+    },
+    {
+      "src": "images/rooms/nac/2201-2.jpg",
+      "alt": "Wide view of Cohen Library: rows of study tables between black columns, book stacks on the left and the elevator tower",
+      "caption": "Study tables in Cohen Library",
+      "credit": "CCNY Libraries",
+      "source": "https://library.ccny.cuny.edu"
+    }
+  ],
+  "2202": [
+    {
+      "src": "images/rooms/nac/2202-1.jpg",
+      "alt": "Students reading at light wood tables in the Dominican Studies Institute Library, with exhibit posters on the walls",
+      "caption": "CUNY Dominican Studies Institute Library reading room",
+      "credit": "CCNY Libraries",
+      "source": "https://library.ccny.cuny.edu/dsilibrary"
+    }
+  ],
+  "5301": [
+    {
+      "src": "images/rooms/nac/5301-1.jpg",
+      "alt": "The Archives Gallery with red carpet and track lighting, showing an art installation on a glowing table",
+      "caption": "\"Other Utopias\" exhibit in the Archives Gallery",
+      "credit": "CCNY Libraries (image from the DIAP program)",
+      "source": "https://library.ccny.cuny.edu/blog/CCNYMFAs-Spring-Exhibition"
+    }
+  ],
+  "6204": [
+    {
+      "src": "images/rooms/nac/6204-1.jpg",
+      "alt": "Students, staff and officials cutting a ribbon inside the Immigrant Student Center for Resources and Research",
+      "caption": "Ribbon cutting at the Immigrant Student Center, April 2024",
+      "credit": "CCNY",
+      "source": "https://www.ccny.cuny.edu/news/ccny-opens-resources-and-research-center-immigrant-students"
+    }
+  ],
+  "6301": [
+    {
+      "src": "images/rooms/nac/6301-1.jpg",
+      "alt": "Curved plywood \"acorn\" seating pod built by architecture students inside the Mach Spaß room",
+      "caption": "The \"acorn\" seating in the Mach Spaß flex space",
+      "credit": "CCNY Division of Humanities & the Arts",
+      "source": "https://www.ccny.cuny.edu/humanities/blog/ha-teams-architecture-students-transform-vacant-room-flexible-student-centered-hub"
+    }
+  ]
+}

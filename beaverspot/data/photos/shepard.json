@@ -1,0 +1,84 @@
+{
+  "160": [
+    {
+      "src": "images/rooms/shepard/160-1.jpg",
+      "alt": "The Music Library in Shepard Hall, with wood bookshelves, study tables, hanging lamps and computer stations",
+      "caption": "Music Library, Shepard Hall 160",
+      "credit": "The City College of New York, Department of Music",
+      "source": "https://www.ccny.cuny.edu/music/facilities"
+    }
+  ],
+  "190": [
+    {
+      "src": "images/rooms/shepard/190-1.jpg",
+      "alt": "A drummer at a drum kit surrounded by recording microphones in the wood-paneled Large Ensemble Room",
+      "caption": "Large Ensemble Room set up as a sound stage for a recording",
+      "credit": "The City College of New York, Department of Music",
+      "source": "https://www.ccny.cuny.edu/music/facilities"
+    }
+  ],
+  "191": [
+    {
+      "src": "images/rooms/shepard/191-1.jpg",
+      "alt": "Rows of digital pianos in the Keyboard Lab, with a chalkboard on the wall",
+      "caption": "Keyboard (Piano) Lab, Shepard Hall 191",
+      "credit": "The City College of New York, Department of Music",
+      "source": "https://www.ccny.cuny.edu/music/facilities"
+    }
+  ],
+  "192": [
+    {
+      "src": "images/rooms/shepard/192-1.jpg",
+      "alt": "The Sonic Arts Center control room, with a mixing console, studio monitors and screens",
+      "caption": "Sonic Arts Center control room",
+      "credit": "The City College of New York, Department of Music",
+      "source": "https://www.ccny.cuny.edu/music/facilities"
+    },
+    {
+      "src": "images/rooms/shepard/192-2.jpg",
+      "alt": "A horn section recording in the Sonic Arts Center isolation room, seen through the control room glass",
+      "caption": "Horn section recording in the isolation room",
+      "credit": "The City College of New York, Sonic Arts Center",
+      "source": "https://www.ccny.cuny.edu/sonicarts"
+    },
+    {
+      "src": "images/rooms/shepard/192-3.jpg",
+      "alt": "Students working in Logic Pro at a workstation in the Sonic Arts Center control room",
+      "caption": "Students at work in the control room",
+      "credit": "The City College of New York, Sonic Arts Center",
+      "source": "https://www.ccny.cuny.edu/sonicarts"
+    }
+  ],
+  "250": [
+    {
+      "src": "images/rooms/shepard/250-1.jpg",
+      "alt": "Shepard 250, an empty wood-paneled room with a coffered ceiling, hanging lanterns and stained glass windows",
+      "caption": "Shepard 250 event room, across from the Great Hall",
+      "credit": "The City College of New York, Events Management",
+      "source": "https://www.ccny.cuny.edu/gca/shepard-hall"
+    }
+  ],
+  "255": [
+    {
+      "src": "images/rooms/shepard/255-1.jpg",
+      "alt": "The Great Hall set with purple-draped tables, tall stained glass windows along the side and the Blashfield mural at the far end",
+      "caption": "The Great Hall set up for an event",
+      "credit": "The City College of New York, Events Management",
+      "source": "https://ccny.cuny.edu/gca/great-hall"
+    },
+    {
+      "src": "images/rooms/shepard/255-2.jpg",
+      "alt": "View down the length of the Great Hall toward the stage and mural, with rows of chairs, arched windows and a timber ceiling",
+      "caption": "The Great Hall looking toward the stage",
+      "credit": "Sokielee, via Wikimedia Commons (CC BY-SA 4.0)",
+      "source": "https://commons.wikimedia.org/wiki/File:Great_Hall_at_City_College_of_New_York_7.jpg"
+    },
+    {
+      "src": "images/rooms/shepard/255-3.jpg",
+      "alt": "Edwin Blashfield's mural The Graduate above the Great Hall stage, framed by a carved Gothic arch",
+      "caption": "Edwin H. Blashfield's mural \"The Graduate\" over the stage",
+      "credit": "Elsie140, via Wikimedia Commons (CC BY-SA 4.0)",
+      "source": "https://commons.wikimedia.org/wiki/File:The_restored_mural_in_the_Great_Hall,_City_College.JPG"
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+ "floor": "2",
+ "building": "Shepard",
+ "units": "Schematic, not to scale: abstract units (x right, y down) shared by Shepard floors 1-4 so they line up when stacked.",
+ "viewBox": [
+  -100,
+  -100,
+  3200,
+  1800
+ ],
+ "outline": [
+  "M0 0 L3000 0 L3000 800 L1850 800 L1850 1600 L1150 1600 L1150 800 L0 800 Z"
+ ],
+ "areas": [
+  {
+   "label": "North wing",
+   "at": [
+    550,
+    -40
+   ]
+  },
+  {
+   "label": "Center",
+   "at": [
+    1500,
+    -40
+   ]
+  },
+  {
+   "label": "South wing",
+   "at": [
+    2450,
+    -40
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "stair-f",
+   "label": "Stair F",
+   "type": "core",
+   "shapes": [
+    "M0 650 L110 650 L110 800 L0 800 Z"
+   ],
+   "labelAt": [
+    55,
+    725
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-a",
+   "label": "Stair A",
+   "type": "core",
+   "shapes": [
+    "M990 0 L1090 0 L1090 150 L990 150 Z"
+   ],
+   "labelAt": [
+    1040,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "elev",
+   "label": "Elev",
+   "type": "core",
+   "shapes": [
+    "M1110 0 L1190 0 L1190 150 L1110 150 Z"
+   ],
+   "labelAt": [
+    1150,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-d",
+   "label": "Stair D",
+   "type": "core",
+   "shapes": [
+    "M1810 0 L1890 0 L1890 150 L1810 150 Z"
+   ],
+   "labelAt": [
+    1850,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "elev-2",
+   "label": "Elev",
+   "type": "core",
+   "shapes": [
+    "M1720 0 L1800 0 L1800 150 L1720 150 Z"
+   ],
+   "labelAt": [
+    1760,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-c",
+   "label": "Stair C",
+   "type": "core",
+   "shapes": [
+    "M2890 650 L3000 650 L3000 800 L2890 800 Z"
+   ],
+   "labelAt": [
+    2945,
+    725
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "200",
+   "label": "200",
+   "type": "room",
+   "shapes": [
+    "M0 0 L131 0 L131 350 L0 350 Z"
+   ],
+   "labelAt": [
+    66,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "201A",
+   "label": "201A",
+   "type": "room",
+   "shapes": [
+    "M131 0 L261 0 L261 350 L131 350 Z"
+   ],
+   "labelAt": [
+    196,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "201B",
+   "label": "201B",
+   "type": "room",
+   "shapes": [
+    "M261 0 L392 0 L392 350 L261 350 Z"
+   ],
+   "labelAt": [
+    327,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "202",
+   "label": "202",
+   "type": "room",
+   "shapes": [
+    "M392 0 L620 0 L620 350 L392 350 Z"
+   ],
+   "labelAt": [
+    506.0,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "205",
+   "label": "205",
+   "type": "room",
+   "shapes": [
+    "M620 0 L743 0 L743 350 L620 350 Z"
+   ],
+   "labelAt": [
+    682,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "206",
+   "label": "206",
+   "type": "room",
+   "shapes": [
+    "M743 0 L990 0 L990 350 L743 350 Z"
+   ],
+   "labelAt": [
+    867,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "207",
+   "label": "207",
+   "type": "room",
+   "shapes": [
+    "M110 450 L457 450 L457 800 L110 800 Z"
+   ],
+   "labelAt": [
+    284,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "208A",
+   "label": "208A",
+   "type": "room",
+   "shapes": [
+    "M457 450 L630 450 L630 800 L457 800 Z"
+   ],
+   "labelAt": [
+    544,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "208B",
+   "label": "208B",
+   "type": "room",
+   "shapes": [
+    "M630 450 L803 450 L803 800 L630 800 Z"
+   ],
+   "labelAt": [
+    717,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "209",
+   "label": "209",
+   "type": "room",
+   "shapes": [
+    "M803 450 L977 450 L977 800 L803 800 Z"
+   ],
+   "labelAt": [
+    890,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "210",
+   "label": "210",
+   "type": "room",
+   "shapes": [
+    "M977 450 L1150 450 L1150 800 L977 800 Z"
+   ],
+   "labelAt": [
+    1064,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "250",
+   "label": "250",
+   "type": "room",
+   "shapes": [
+    "M1377 0 L1601 0 L1601 350 L1377 350 Z"
+   ],
+   "labelAt": [
+    1489,
+    175
+   ],
+   "confidence": "low",
+   "name": "Event & meeting room",
+   "category": "other"
+  },
+  {
+   "id": "255",
+   "label": "255",
+   "type": "room",
+   "shapes": [
+    "M1150 450 L1850 450 L1850 1600 L1150 1600 Z"
+   ],
+   "labelAt": [
+    1500,
+    1025
+   ],
+   "confidence": "low",
+   "name": "Great Hall",
+   "category": "theater"
+  },
+  {
+   "id": "271",
+   "label": "271",
+   "type": "room",
+   "shapes": [
+    "M1890 0 L2038 0 L2038 350 L1890 350 Z"
+   ],
+   "labelAt": [
+    1964,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "272",
+   "label": "272",
+   "type": "room",
+   "shapes": [
+    "M2038 0 L2187 0 L2187 350 L2038 350 Z"
+   ],
+   "labelAt": [
+    2113,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "274",
+   "label": "274",
+   "type": "room",
+   "shapes": [
+    "M2187 0 L2260 0 L2260 350 L2187 350 Z"
+   ],
+   "labelAt": [
+    2224,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "275",
+   "label": "275",
+   "type": "room",
+   "shapes": [
+    "M2260 0 L2482 0 L2482 350 L2260 350 Z"
+   ],
+   "labelAt": [
+    2371,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "276",
+   "label": "276",
+   "type": "room",
+   "shapes": [
+    "M2482 0 L2556 0 L2556 350 L2482 350 Z"
+   ],
+   "labelAt": [
+    2519,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "277",
+   "label": "277",
+   "type": "room",
+   "shapes": [
+    "M2556 0 L2630 0 L2630 350 L2556 350 Z"
+   ],
+   "labelAt": [
+    2593,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "282",
+   "label": "282",
+   "type": "room",
+   "shapes": [
+    "M2630 0 L2703 0 L2703 350 L2630 350 Z"
+   ],
+   "labelAt": [
+    2667,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "290",
+   "label": "290",
+   "type": "room",
+   "shapes": [
+    "M2703 0 L3000 0 L3000 350 L2703 350 Z"
+   ],
+   "labelAt": [
+    2852,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "290A",
+   "label": "290A",
+   "type": "room",
+   "shapes": [
+    "M1850 450 L2127 450 L2127 800 L1850 800 Z"
+   ],
+   "labelAt": [
+    1989,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "290B",
+   "label": "290B",
+   "type": "room",
+   "shapes": [
+    "M2127 450 L2196 450 L2196 800 L2127 800 Z"
+   ],
+   "labelAt": [
+    2162,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "291",
+   "label": "291",
+   "type": "room",
+   "shapes": [
+    "M2196 450 L2404 450 L2404 800 L2196 800 Z"
+   ],
+   "labelAt": [
+    2300,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "291A",
+   "label": "291A",
+   "type": "room",
+   "shapes": [
+    "M2404 450 L2681 450 L2681 800 L2404 800 Z"
+   ],
+   "labelAt": [
+    2543,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "292",
+   "label": "292",
+   "type": "room",
+   "shapes": [
+    "M2681 450 L2750 450 L2750 800 L2681 800 Z"
+   ],
+   "labelAt": [
+    2716,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "293A",
+   "label": "293A",
+   "type": "room",
+   "shapes": [
+    "M2750 450 L2819 450 L2819 800 L2750 800 Z"
+   ],
+   "labelAt": [
+    2785,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "294",
+   "label": "294",
+   "type": "room",
+   "shapes": [
+    "M2819 450 L2890 450 L2890 800 L2819 800 Z"
+   ],
+   "labelAt": [
+    2855,
+    625
+   ],
+   "confidence": "low"
+  }
+ ],
+ "lowNote": "Room number from the building's fire alarm diagram; its position on this map is an estimate."
+}

@@ -158,6 +158,7 @@
     service: "Student services",
     office: "Office, department",
     lounge: "Lounge, club space",
+    athletics: "Pool, athletics",
     other: "Other place",
   };
   function kindOf(r) {
@@ -454,6 +455,43 @@
       }
     });
     labelNeedScale = need;
+    prepareSubLabels();
+  }
+
+  // A room drawn as several boxes (403 with 403A and 403B) can name each box:
+  // shapeLabels[i] is the label for shapes[i] ("" or null = none). The main
+  // label already sits in its box, so a box holding labelAt is skipped. Each
+  // extra label is small and shows once it fits inside its own box.
+  function prepareSubLabels() {
+    rooms.forEach((r) => {
+      r.subs = [];
+      if (!Array.isArray(r.shapeLabels)) return;
+      r.polys.forEach((poly, i) => {
+        const text = r.shapeLabels[i];
+        if (!text || text === r.label || inside(poly, r.labelAt[0], r.labelAt[1])) return;
+        const b = bboxOf([poly]);
+        const cx = b.x0 + b.w / 2, cy = b.y0 + b.h / 2;
+        const w = textWidth(text, CONFIG.minorPx, 500) + 2 * CONFIG.labelPad;
+        const h = CONFIG.minorPx * 0.9 + 2 * CONFIG.labelPad;
+        const kH = maxFit(poly, cx, cy, w, h);
+        const kV = b.h >= 1.5 * b.w ? maxFit(poly, cx, cy, h, w) : 0;
+        const t = el("text", { x: cx, y: cy, hidden: "", class: "is-minor fp-sublabel" }, layers.labelsMinor);
+        t.textContent = text;
+        r.subs.push({ t, cx, cy, minH: kH > 0 ? 1 / kH : Infinity, minV: kV > 0 ? 1 / kV : Infinity, mode: null });
+      });
+    });
+  }
+
+  function updateSubLabels(s) {
+    rooms.forEach((r) => (r.subs || []).forEach((u) => {
+      const mode = s >= u.minH ? "h" : s >= u.minV ? "v" : null;
+      if (mode === u.mode) return;
+      u.mode = mode;
+      if (!mode) { u.t.setAttribute("hidden", ""); return; }
+      u.t.removeAttribute("hidden");
+      if (mode === "v") u.t.setAttribute("transform", "rotate(-90 " + u.cx + " " + u.cy + ")");
+      else u.t.removeAttribute("transform");
+    }));
   }
 
   function updateLabels() {
@@ -461,6 +499,7 @@
     layers.labels.setAttribute("font-size", (CONFIG.labelPx / s).toFixed(4));
     layers.labelsMinor.setAttribute("font-size", (CONFIG.minorPx / s).toFixed(4));
     layers.areas.setAttribute("font-size", (CONFIG.minorPx / s).toFixed(4));
+    updateSubLabels(s);
     rooms.forEach((r) => {
       if (!r.text) return;
       // flat if it fits; on its side only if that fits and flat does not;
@@ -654,10 +693,12 @@
       notes.push(r.id.includes("-") ? r.aliases.length + " small rooms in a row"
         : "Includes " + r.aliases.join(", "));
     }
-    if (r.confidence === "low") notes.push("Room number read from a photo of the floor sign; not checked yet.");
+    // a floor not traced from a sign photo says where its guesses came from (lowNote)
+    if (r.confidence === "low") notes.push(data.lowNote || "Room number read from a photo of the floor sign; not checked yet.");
     const note = $("fp-details-note");
     note.textContent = notes.join(" ");
     note.hidden = !notes.length;
+    fillPhotos(r);
     showAmenities(r);
     loadEditor(r);
     if (nav.active) exitDirections(false);
@@ -976,19 +1017,71 @@
     $("fp-edit-status").textContent = editedRooms.has(r.id) ? MSG_UNSAVED : "Changes are not saved.";
   }
 
+  /* ---------------- photos strip in the details panel ---------------- */
+  // Published photos of the room (data/photos/<building>.json, via BeaverSite.roomPhotos).
+  // Each opens full size in a new tab; the credit shows under it. Student
+  // uploads stay on the room's own page.
+  const PHOTOS_EMPTY = "No photos yet. Add one from the room profile.";
+  function fillPhotos(r) {
+    const strip = $("fp-photos-strip");
+    const empty = () => {
+      const p = document.createElement("p");
+      p.className = "fp-photos-empty";
+      p.textContent = PHOTOS_EMPTY;
+      strip.replaceChildren(p);
+    };
+    empty();
+    if (!window.BeaverSite || !window.BeaverSite.roomPhotos) return;
+    window.BeaverSite.roomPhotos(want.building, r.id).then((list) => {
+      if (selected !== r || !list.length) return;
+      strip.replaceChildren(...list.map((ph) => {
+        const fig = document.createElement("figure");
+        fig.className = "fp-photo";
+        const a = document.createElement("a");
+        a.href = ph.src;
+        a.target = "_blank";
+        a.rel = "noopener";
+        const img = document.createElement("img");
+        img.src = ph.src;
+        img.alt = ph.alt || ph.caption || "Photo of " + (r.name || roomName(r));
+        img.loading = "lazy";
+        img.decoding = "async";
+        a.appendChild(img);
+        const cap = document.createElement("figcaption");
+        cap.textContent = ph.credit ? "Photo: " + ph.credit : "";
+        fig.append(a, cap);
+        return fig;
+      }));
+    });
+  }
+
   /* ---------------- sidebar room picker ---------------- */
-  // Step 1 picks the hundred (6100s / 6200s / 6300s, taken from the first two
-  // digits of the room numbers in the data). Step 2 lists that hundred's rooms
-  // by their last digits: 6313 shows as "13", 6207A as "07A".
+  // Step 1 picks the hundred (6100s / 6200s / 6300s: every digit of the room
+  // number but the last two, so 3-digit buildings give 300s and 1003 gives
+  // 1000s). Step 2 lists that hundred's rooms by their last digits: 6313 shows
+  // as "13", 6207A as "07A", 403B as "03B".
   const listButtons = new Map();
   const seriesButtons = new Map();
   let series = null;
 
-  const seriesOf = (r) => r.id.slice(0, 2);
+  // Only the NAC, with 150+ rooms a floor, needs the hundreds step. Other
+  // buildings list every room at once by its full number, with no group row.
+  const byHundreds = () => want.building === "nac";
+  // rooms without a number (MR1, cafe, pool) share one "Named" group
+  const seriesOf = (r) => {
+    if (!byHundreds()) return "all";
+    const m = r.id.match(/^\d+/);
+    if (!m) return "*";
+    return m[0].length >= 3 ? m[0].slice(0, -2) : r.id.slice(0, 2);
+  };
+  const seriesName = (k) => (k === "all" ? "All rooms" : k === "*" ? "Named" : k + "00s");
   function shortName(r) {
-    // "6313" -> "13", "6207A" -> "07A", "6225-6265" -> "25-65"
-    const m = r.id.match(/^(\d\d)(\d\d\w*)(?:-\d\d(\d\d))?$/);
-    return m ? m[2] + (m[3] ? "–" + m[3] : "") : r.id;
+    if (!byHundreds() || seriesOf(r) === "*") return r.label || r.id;
+    // "6313" -> "13", "6207A" -> "07A", "6225-6265" -> "25-65", "403B" -> "03B"
+    const m = r.id.match(/^(\d+?)(\d\d)-\d+?(\d\d)$/) ||
+              r.id.match(/^(\d+?)(\d\d[A-Za-z]*(?:-[A-Za-z0-9]+)?)$/);
+    if (!m) return r.id;
+    return m[3] ? m[2] + "–" + m[3] : m[2];
   }
 
   function buildList() {
@@ -1002,10 +1095,11 @@
       groups.get(k).push(r);
     });
 
-    [...groups.keys()].sort().forEach((k) => {
+    row.hidden = !byHundreds();
+    [...groups.keys()].sort(natural).forEach((k) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = k + "00s";
+      b.textContent = seriesName(k);
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", () => showSeries(k));
       row.appendChild(b);
@@ -1114,7 +1208,7 @@
       r.li.hidden = seriesOf(r) !== k;
       if (!r.li.hidden) n++;
     });
-    $("fp-count").textContent = k + "00s · " + n + (n === 1 ? " room" : " rooms");
+    $("fp-count").textContent = (byHundreds() ? seriesName(k) + " · " : "") + n + (n === 1 ? " room" : " rooms");
     $("fp-list").scrollTop = 0;
   }
 

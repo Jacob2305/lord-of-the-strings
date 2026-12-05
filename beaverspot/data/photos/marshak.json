@@ -1,0 +1,50 @@
+{
+  "pool": [
+    {
+      "src": "images/rooms/marshak/pool-1.jpg",
+      "alt": "Rendering of the renovated Mahoney Pool: six lanes under a curved wood-slat ceiling with teal tile walls",
+      "caption": "Jeremiah H. Mahoney Pool, as it will look after the current renovation (rendering). The pool is closed for renovations.",
+      "credit": "CCNY Athletics (ccnyathletics.com)",
+      "source": "https://ccnyathletics.com/facilities/jeremiah-h-mahoney-pool/133"
+    },
+    {
+      "src": "images/rooms/marshak/pool-2.jpg",
+      "alt": "Rendering of the renovated Mahoney Pool deck with a spectator balcony above the lanes",
+      "caption": "Mahoney Pool deck and spectator balcony (renovation rendering).",
+      "credit": "CCNY Athletics (ccnyathletics.com)",
+      "source": "https://ccnyathletics.com/facilities/jeremiah-h-mahoney-pool/133"
+    }
+  ],
+  "gym": [
+    {
+      "src": "images/rooms/marshak/gym-1.jpg",
+      "alt": "Nat Holman Gymnasium basketball court with purple CCNY bleachers behind it",
+      "caption": "Nat Holman Gymnasium, home court of the CCNY Beavers.",
+      "credit": "CCNY Athletics (ccnyathletics.com)",
+      "source": "https://ccnyathletics.com/facilities/nat-holman-gymnasium/1"
+    },
+    {
+      "src": "images/rooms/marshak/gym-2.jpg",
+      "alt": "Wide view of Nat Holman Gymnasium from the upper bleachers",
+      "caption": "Nat Holman Gymnasium seen from the bleachers.",
+      "credit": "CCNY Athletics (ccnyathletics.com)",
+      "source": "https://ccnyathletics.com/facilities/nat-holman-gymnasium/1"
+    },
+    {
+      "src": "images/rooms/marshak/gym-3.jpg",
+      "alt": "Nat Holman Gymnasium court with players warming up before a game",
+      "caption": "Game day in Nat Holman Gymnasium.",
+      "credit": "CCNY Athletics (ccnyathletics.com)",
+      "source": "https://ccnyathletics.com/facilities/nat-holman-gymnasium/1"
+    }
+  ],
+  "engineering-library": [
+    {
+      "src": "images/rooms/marshak/engineering-library-1.jpg",
+      "alt": "Science & Engineering Library circulation desk with lounge chairs and bookshelves behind",
+      "caption": "Circulation desk of the Science & Engineering Library (Marshak J-29).",
+      "credit": "CCNY Libraries",
+      "source": "https://library.ccny.cuny.edu/sciencelibrary"
+    }
+  ]
+}

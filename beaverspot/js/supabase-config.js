@@ -14,7 +14,7 @@
    the browser) and the account pages say accounts are not set up yet.
    ========================================================== */
 window.BEAVERSPOT_SUPABASE = {
-  url: "",
-  anonKey: "",
+  url: "https://karajgmsalhrezresexy.supabase.co",
+  anonKey: "sb_publishable_D8xSxJIpP2JZoN7bUn73fg_vpy6HQG6",
   googleAuth: false,
 };

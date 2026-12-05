@@ -81,21 +81,142 @@
       "id": "marshak",
       "name": "Marshak",
       "short": "Marshak",
-      "status": "soon",
+      "status": "live",
       "image": "images/source/marshak.jpg",
       "focus": "62% 45%",
       "alt": "The Marshak Science Building, a tall glass and concrete tower, behind autumn trees",
-      "floors": []
+      "floors": [
+        {
+          "floor": "B",
+          "label": "Basement",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=B",
+          "data": "data/marshak-floor-B.json"
+        },
+        {
+          "floor": "1",
+          "label": "1st floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=1",
+          "data": "data/marshak-floor-1.json"
+        },
+        {
+          "floor": "2",
+          "label": "2nd floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=2",
+          "data": "data/marshak-floor-2.json"
+        },
+        {
+          "floor": "3",
+          "label": "3rd floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=3",
+          "data": "data/marshak-floor-3.json"
+        },
+        {
+          "floor": "4",
+          "label": "4th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=4",
+          "data": "data/marshak-floor-4.json"
+        },
+        {
+          "floor": "5",
+          "label": "5th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=5",
+          "data": "data/marshak-floor-5.json"
+        },
+        {
+          "floor": "6",
+          "label": "6th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=6",
+          "data": "data/marshak-floor-6.json"
+        },
+        {
+          "floor": "7",
+          "label": "7th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=7",
+          "data": "data/marshak-floor-7.json"
+        },
+        {
+          "floor": "8",
+          "label": "8th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=8",
+          "data": "data/marshak-floor-8.json"
+        },
+        {
+          "floor": "9",
+          "label": "9th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=9",
+          "data": "data/marshak-floor-9.json"
+        },
+        {
+          "floor": "10",
+          "label": "10th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=10",
+          "data": "data/marshak-floor-10.json"
+        },
+        {
+          "floor": "11",
+          "label": "11th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=11",
+          "data": "data/marshak-floor-11.json"
+        },
+        {
+          "floor": "12",
+          "label": "12th floor",
+          "status": "live",
+          "page": "floor.html?building=marshak&floor=12",
+          "data": "data/marshak-floor-12.json"
+        }
+      ]
     },
     {
       "id": "shepard",
       "name": "Shepard",
       "short": "Shepard",
-      "status": "soon",
+      "status": "live",
       "image": "images/source/shepherd.jpg",
       "focus": "45% 40%",
       "alt": "The Gothic stone towers of Shepard Hall against a clear blue sky",
-      "floors": []
+      "floors": [
+        {
+          "floor": "1",
+          "label": "1st floor",
+          "status": "live",
+          "page": "floor.html?building=shepard&floor=1",
+          "data": "data/shepard-floor-1.json"
+        },
+        {
+          "floor": "2",
+          "label": "2nd floor",
+          "status": "live",
+          "page": "floor.html?building=shepard&floor=2",
+          "data": "data/shepard-floor-2.json"
+        },
+        {
+          "floor": "3",
+          "label": "3rd floor",
+          "status": "live",
+          "page": "floor.html?building=shepard&floor=3",
+          "data": "data/shepard-floor-3.json"
+        },
+        {
+          "floor": "4",
+          "label": "4th floor",
+          "status": "live",
+          "page": "floor.html?building=shepard&floor=4",
+          "data": "data/shepard-floor-4.json"
+        }
+      ]
     },
     {
       "id": "wingate",
