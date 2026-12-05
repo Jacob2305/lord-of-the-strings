@@ -20,6 +20,7 @@
   let room = null;        // { id, building, floor, href, aliases }
   let reviews = [];
   let photos = [];
+  let official = [];     // published photos from data/photos/<building>.json, shown first
   let auth = API.current();
   let loaded = false;     // reviews/photos fetched at least once
   let listError = "";     // why they could not be fetched
@@ -123,8 +124,12 @@
 
   /* ---------------- reviews + photos ---------------- */
   function loadSocial() {
-    if (!API.configured) { loaded = true; renderLists(); return; }
-    Promise.all([API.listReviews(room.building.id, room.id), API.listPhotos(room.building.id, room.id)])
+    const off = S.roomPhotos(room.building.id, room.id).then((list) => {
+      official = list.map((p) => ({ url: p.src, caption: p.caption || p.alt || "", alt: p.alt,
+        credit: p.credit || "", source: p.source || "", official: true }));
+    });
+    if (!API.configured) { off.finally(() => { loaded = true; renderLists(); }); return; }
+    Promise.all([API.listReviews(room.building.id, room.id), API.listPhotos(room.building.id, room.id), off])
       .then(([r, p]) => { reviews = r; photos = p; })
       .catch((err) => { listError = err.message; })
       .finally(() => { loaded = true; renderLists(); renderScore(); });
@@ -169,12 +174,13 @@
   function renderLists() {
     // photos
     const gallery = $("rm-gallery");
-    $("rm-photo-count").textContent = photos.length ? String(photos.length) : "";
+    const shown = official.concat(photos);
+    $("rm-photo-count").textContent = shown.length ? String(shown.length) : "";
     const photosEmpty = $("rm-photos-empty");
-    photosEmpty.hidden = !(loaded && !photos.length && !listError);
+    photosEmpty.hidden = !(loaded && !shown.length && !listError);
     photosEmpty.textContent = API.configured ? "No photos yet. Be the first to share one." : "Photos from students will show up here once accounts are set up.";
-    gallery.replaceChildren(...photos.map((p, i) => {
-      const img = h("img", { src: p.url, alt: p.caption || "Photo of " + roomLabel(room), loading: "lazy", decoding: "async" });
+    gallery.replaceChildren(...shown.map((p, i) => {
+      const img = h("img", { src: p.url, alt: p.alt || p.caption || "Photo of " + roomLabel(room), loading: "lazy", decoding: "async" });
       img.addEventListener("error", () => btn.classList.add("is-broken"), { once: true });
       const btn = h("button", { type: "button", class: "rm-thumb", "aria-label": "Open photo " + (i + 1) + (p.caption ? ": " + p.caption : "") }, [img]);
       btn.addEventListener("click", () => openViewer(p));
@@ -362,9 +368,18 @@
     $("rm-viewer-img").alt = p.caption || "Photo of " + roomLabel(room);
     $("rm-viewer-caption").textContent = p.caption || "";
     $("rm-viewer-caption").hidden = !p.caption;
-    const by = (p.author && p.author.display_name) || "Student";
-    $("rm-viewer-by").textContent = "Shared by " + by + " · " + API.formatDate(p.created_at);
-    $("rm-viewer-delete").hidden = !mine(p);
+    const byLine = $("rm-viewer-by");
+    if (p.official) {
+      // published photo: credit it and link the page it came from
+      byLine.replaceChildren("Photo: " + (p.credit || "published source"));
+      if (p.source) {
+        byLine.append(" · ", h("a", { href: p.source, target: "_blank", rel: "noopener", text: "source" }));
+      }
+    } else {
+      const by = (p.author && p.author.display_name) || "Student";
+      byLine.textContent = "Shared by " + by + " · " + API.formatDate(p.created_at);
+    }
+    $("rm-viewer-delete").hidden = p.official || !mine(p);
     $("rm-viewer-delete").disabled = false;
     say($("rm-viewer-status"), "");
     if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");

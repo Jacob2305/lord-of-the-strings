@@ -34,6 +34,19 @@
     });
   }
 
+  // Official / published photos of rooms, gathered from CCNY pages and other public
+  // sources: data/photos/<building>.json maps a room id to a list of
+  //   { src, alt, caption, credit, source }   (src is a file under images/rooms/,
+  //   credit names who took or published it, source is the page it came from).
+  // A building without the file just has none. Shown before student uploads.
+  const photoFiles = new Map();
+  function roomPhotos(building, room) {
+    if (!photoFiles.has(building)) {
+      photoFiles.set(building, fetchJson("data/photos/" + building + ".json").catch(() => ({})));
+    }
+    return photoFiles.get(building).then((all) => (Array.isArray(all[room]) ? all[room] : []));
+  }
+
   // localStorage can throw (private mode, blocked storage): never let that break a page
   const store = {
     get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } },
@@ -194,7 +207,7 @@
     return box;
   }
 
-  window.BeaverSite = { loadSite, loadRooms, findBuilding, fetchJson, store, setCrumbs, photo, h, params };
+  window.BeaverSite = { loadSite, loadRooms, findBuilding, fetchJson, store, setCrumbs, photo, h, params, roomPhotos };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderChrome);
   else renderChrome();

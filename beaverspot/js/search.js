@@ -14,9 +14,9 @@
   const TYPES = [
     ["", "All"], ["study", "Library & study"], ["dining", "Food"], ["service", "Student services"],
     ["lab", "Computer labs"], ["office", "Offices & departments"], ["theater", "Theaters & events"],
-    ["lounge", "Lounges & clubs"], ["restroom", "Restrooms"], ["other", "Other"],
+    ["lounge", "Lounges & clubs"], ["athletics", "Pool & athletics"], ["restroom", "Restrooms"], ["other", "Other"],
   ];
-  const GROUP_ORDER = ["library", "study", "dining", "service", "lab", "theater", "lounge", "office", "other", "restroom"];
+  const GROUP_ORDER = ["library", "study", "dining", "service", "lab", "theater", "lounge", "athletics", "office", "other", "restroom"];
 
   const p = S.params();
   const state = { q: p.get("q") || "", type: p.get("type") || "", building: (p.get("building") || "").toLowerCase() };

@@ -57,6 +57,8 @@
   }
 
   const KIND = { Elev: "elevator", Stair: "stairs", Esc: "escalator", Entrance: "entrance" };
+  // "Stair", "Stair F", "Elev 3": the first word of a core's label says what it is
+  const kindOf = (label) => KIND[String(label || "").split(/[\s-]/)[0]];
   const KIND_NAME = {
     elevator: ["Elevator", "Elevators"],
     stairs: ["Stairs", "Stairs"],
@@ -66,10 +68,10 @@
 
   /* ---------------- start points ---------------- */
   function startBanks(data, rooms) {
-    const cores = rooms.filter((r) => r.type === "core" && !r.emergency && KIND[r.label]);
+    const cores = rooms.filter((r) => r.type === "core" && !r.emergency && kindOf(r.label));
     const banks = [];
     cores.forEach((c) => {
-      const kind = KIND[c.label];
+      const kind = kindOf(c.label);
       const [x, y] = c.labelAt;
       let bank = banks.find((b) => b.kind === kind &&
         b.members.some((m) => Math.hypot(m.labelAt[0] - x, m.labelAt[1] - y) < BANK_JOIN));
