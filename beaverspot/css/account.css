@@ -4,9 +4,9 @@
 .acct { max-width: 520px; padding-block: clamp(1.5rem, 5vw, 3rem); }
 .acct-loading { color: var(--muted); padding: 2rem 0; }
 .acct-card {
-  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
   padding: clamp(1.25rem, 4vw, 2rem); margin-bottom: 1.25rem;
-  box-shadow: 0 1px 2px rgba(31, 27, 36, 0.06);
+  box-shadow: var(--shadow-md); border-top: 4px solid var(--accent);
 }
 .acct-card[hidden], #acct-in[hidden] { display: none; }
 .acct-card h1 { margin: 0 0 0.4rem; font-size: clamp(1.7rem, 4.5vw, 2.2rem); color: var(--brand-dark); }
@@ -17,12 +17,12 @@
 .acct-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
 /* tabs */
-.acct-tabs { display: flex; gap: 0.25rem; padding: 0.25rem; margin-bottom: 1.25rem; background: var(--bg); border-radius: 999px; }
+.acct-tabs { display: flex; gap: 0.25rem; padding: 0.25rem; margin-bottom: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
 .acct-tabs button {
-  flex: 1; font: inherit; font-weight: 600; padding: 0.5rem 0.75rem; border: 0; border-radius: 999px;
+  flex: 1; font: inherit; font-weight: 600; padding: 0.5rem 0.75rem; min-height: 42px; border: 0; border-radius: 999px;
   background: none; color: var(--muted); cursor: pointer;
 }
-.acct-tabs button[aria-selected="true"] { background: var(--card); color: var(--brand-dark); box-shadow: 0 1px 3px rgba(31, 27, 36, 0.12); }
+.acct-tabs button[aria-selected="true"] { background: var(--card); color: var(--brand-dark); box-shadow: 0 1px 4px rgba(74, 46, 28, 0.14); }
 
 .acct-alt { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 .acct-alt[hidden] { display: none; }
@@ -38,7 +38,7 @@
 
 /* your reviews */
 .acct-reviews { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-.acct-review { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem; }
+.acct-review { border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 0.9rem; background: var(--surface); }
 .acct-review a { text-decoration: none; }
 .acct-review a:hover strong { text-decoration: underline; }
 .acct-review p { margin: 0.35rem 0 0; overflow-wrap: anywhere; white-space: pre-line; }

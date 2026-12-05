@@ -1019,9 +1019,10 @@
 
   /* ---------------- photos strip in the details panel ---------------- */
   // Published photos of the room (data/photos/<building>.json, via BeaverSite.roomPhotos).
-  // Each opens full size in a new tab; the credit shows under it. Student
-  // uploads stay on the room's own page.
+  // A click opens the photo full size in an overlay on this page (#fp-viewer);
+  // the credit shows under each thumbnail. Student uploads stay on the room page.
   const PHOTOS_EMPTY = "No photos yet. Add one from the room profile.";
+  let stripPhotos = [], viewIndex = 0;
   function fillPhotos(r) {
     const strip = $("fp-photos-strip");
     const empty = () => {
@@ -1031,27 +1032,76 @@
       strip.replaceChildren(p);
     };
     empty();
+    stripPhotos = [];
     if (!window.BeaverSite || !window.BeaverSite.roomPhotos) return;
     window.BeaverSite.roomPhotos(want.building, r.id).then((list) => {
       if (selected !== r || !list.length) return;
-      strip.replaceChildren(...list.map((ph) => {
+      stripPhotos = list.map((ph) => Object.assign({}, ph, {
+        alt: ph.alt || ph.caption || "Photo of " + (r.name || roomName(r)) }));
+      strip.replaceChildren(...stripPhotos.map((ph, i) => {
         const fig = document.createElement("figure");
         fig.className = "fp-photo";
-        const a = document.createElement("a");
-        a.href = ph.src;
-        a.target = "_blank";
-        a.rel = "noopener";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fp-photo__open";
+        btn.setAttribute("aria-label", "Open photo " + (i + 1) + " of " + stripPhotos.length + ": " + ph.alt);
         const img = document.createElement("img");
         img.src = ph.src;
-        img.alt = ph.alt || ph.caption || "Photo of " + (r.name || roomName(r));
+        img.alt = "";
         img.loading = "lazy";
         img.decoding = "async";
-        a.appendChild(img);
+        btn.appendChild(img);
+        btn.addEventListener("click", () => openViewer(i));
         const cap = document.createElement("figcaption");
         cap.textContent = ph.credit ? "Photo: " + ph.credit : "";
-        fig.append(a, cap);
+        fig.append(btn, cap);
         return fig;
       }));
+    });
+  }
+
+  const viewer = $("fp-viewer");
+  function showViewerPhoto() {
+    const ph = stripPhotos[viewIndex];
+    if (!ph) return;
+    $("fp-viewer-img").src = ph.src;
+    $("fp-viewer-img").alt = ph.alt;
+    $("fp-viewer-caption").textContent = ph.caption || ph.alt;
+    const credit = $("fp-viewer-credit");
+    credit.replaceChildren(ph.credit ? "Photo: " + ph.credit : "");
+    if (ph.source) {
+      const a = document.createElement("a");
+      a.href = ph.source;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "source";
+      credit.append(ph.credit ? " · " : "", a);
+    }
+    const many = stripPhotos.length > 1;
+    $("fp-viewer-prev").hidden = !many;
+    $("fp-viewer-next").hidden = !many;
+  }
+  function openViewer(i) {
+    if (!viewer) return;
+    viewIndex = i;
+    showViewerPhoto();
+    if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");
+  }
+  function stepViewer(d) {
+    if (stripPhotos.length < 2) return;
+    viewIndex = (viewIndex + d + stripPhotos.length) % stripPhotos.length;
+    showViewerPhoto();
+  }
+  if (viewer) {
+    const close = () => (viewer.close ? viewer.close() : viewer.removeAttribute("open"));
+    $("fp-viewer-close").addEventListener("click", close);
+    $("fp-viewer-prev").addEventListener("click", () => stepViewer(-1));
+    $("fp-viewer-next").addEventListener("click", () => stepViewer(1));
+    // a click on the dark backdrop (the dialog itself, outside its content) closes it
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) close(); });
+    viewer.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepViewer(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); stepViewer(1); }
     });
   }
 

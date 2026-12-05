@@ -38,7 +38,7 @@
 
 /* ---------- section heads ---------- */
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.5rem; }
-.section-head h2 { margin: 0; font-size: clamp(1.7rem, 3.5vw, 2.3rem); }
+.section-head h2 { margin: 0; font-size: clamp(1.7rem, 3.5vw, 2.3rem); color: var(--brand-dark); }
 .section-head p { margin: 0; color: var(--muted); }
 
 /* ---------- building tiles ---------- */
@@ -55,7 +55,7 @@
   position: relative; display: block; overflow: hidden;
   border-radius: var(--radius); background: var(--card);
   color: #fff; text-decoration: none;
-  box-shadow: 0 1px 2px rgba(31, 27, 36, 0.08), 0 4px 14px rgba(31, 27, 36, 0.06);
+  box-shadow: var(--shadow-sm);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .tile__photo { aspect-ratio: 3 / 4; }
@@ -72,7 +72,7 @@
 
 /* hover / keyboard focus: lift and zoom the photo a touch */
 .tile:hover,
-.tile:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(31, 27, 36, 0.18); }
+.tile:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(60, 34, 20, 0.2); }
 .tile:hover .tile__photo img,
 .tile:focus-visible .tile__photo img { transform: scale(1.04); }
 .tile:focus-visible { outline-offset: 3px; }
@@ -80,20 +80,38 @@
 .tiles__error { color: var(--muted); }
 
 /* ---------- how it works ---------- */
-.how { margin-top: clamp(3rem, 8vw, 5rem); padding-block: clamp(2.5rem, 6vw, 4rem); background: var(--card); border-block: 1px solid var(--border); }
+.how {
+  margin-top: clamp(3rem, 8vw, 5rem); padding-block: clamp(2.5rem, 6vw, 4rem);
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(80% 90% at 0% 100%, rgba(91, 42, 134, 0.12) 0%, rgba(91, 42, 134, 0) 60%),
+    linear-gradient(135deg, #f9dfae 0%, #f4cf94 50%, #ecc7b4 100%);
+  border-block: 1px solid var(--border);
+}
 .how h2 { margin: 0 0 1.75rem; font-size: clamp(1.7rem, 3.5vw, 2.3rem); }
 .steps {
   list-style: none; margin: 0; padding: 0; counter-reset: step;
-  display: grid; gap: 1.5rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: grid; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
-.steps li { counter-increment: step; position: relative; padding-top: 3.4rem; }
+.steps li {
+  counter-increment: step; position: relative; padding: 4.4rem 1.25rem 1.25rem;
+  background: rgba(255, 250, 242, 0.92); border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(122, 70, 20, 0.1), 0 16px 34px rgba(122, 70, 20, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
 .steps li::before {
   content: counter(step);
-  position: absolute; top: 0; left: 0;
-  font-family: var(--font-display); font-size: 2.6rem; font-weight: 600; line-height: 1;
-  color: var(--brand);
+  position: absolute; top: 1.1rem; left: 1.25rem;
+  display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+  font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1;
+  color: #fff; background: linear-gradient(135deg, #6c35a0 0%, #4b2172 100%);
+  box-shadow: 0 0 0 4px rgba(232, 163, 61, 0.35), 0 4px 10px rgba(75, 33, 114, 0.3);
 }
-.steps li::after { content: ""; position: absolute; left: 0; width: 36px; height: 3px; background: var(--accent); top: 2.85rem; }
+.steps li::after { content: none; }
+.steps li:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(122, 70, 20, 0.12), 0 22px 40px rgba(122, 70, 20, 0.16); }
+.how h2 { color: #3a1858; }
+.steps h3 { color: var(--brand-dark); }
+.steps p { color: #5a4740 !important; }
 .steps h3 { margin: 0 0 0.35rem; font-size: 1.3rem; }
 .steps p { margin: 0; color: var(--muted); }
 
@@ -104,7 +122,7 @@
 }
 
 /* "How it works" is the last band on the page */
-.how { border-bottom: 0; }
+.how { border-bottom: 0; border-top-color: #e9bf7f; }
 
 /* ---------- hero search (js/places.js) ---------- */
 .hero__search { max-width: 38rem; position: relative; z-index: 5; }
