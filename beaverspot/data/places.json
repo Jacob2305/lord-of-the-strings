@@ -3005,16 +3005,17 @@
    "name": "Music Library",
    "category": "library",
    "building": "shepard",
-   "floor": null,
+   "floor": "1",
    "room": "160",
    "keywords": [
     "library",
     "music"
    ],
-   "description": "Music branch library.",
-   "url": "https://library.ccny.cuny.edu",
+   "description": "Music branch library: recordings, scores and books, with the Digital Music Labs on its lower level. CCNY ID holders only.",
+   "url": "https://library.ccny.cuny.edu/musiclibrary/contact",
    "sources": [
-    "https://library.ccny.cuny.edu"
+    "https://library.ccny.cuny.edu/musiclibrary/contact",
+    "https://www.ccny.cuny.edu/music/facilities"
    ],
    "confidence": "high"
   },
@@ -3173,7 +3174,7 @@
    "name": "Black Studies Program",
    "category": "office",
    "building": "shepard",
-   "floor": null,
+   "floor": "2",
    "room": "279",
    "keywords": [
     "black studies",
@@ -3209,7 +3210,7 @@
    "name": "Media & Communication Arts",
    "category": "office",
    "building": "shepard",
-   "floor": null,
+   "floor": "4",
    "room": "472",
    "keywords": [
     "media",
@@ -3218,6 +3219,334 @@
     "journalism"
    ],
    "description": "Media & Communication Arts office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "sonic-arts-center",
+   "name": "Sonic Arts Center",
+   "category": "lab",
+   "building": "shepard",
+   "floor": "1",
+   "room": "192",
+   "keywords": [
+    "music",
+    "recording",
+    "studio",
+    "audio",
+    "sound"
+   ],
+   "description": "Production studios, a sound lab, control room and isolation room at the south end of the first floor.",
+   "url": "https://www.ccny.cuny.edu/music/facilities",
+   "sources": [
+    "https://www.ccny.cuny.edu/music/facilities"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "large-ensemble-room",
+   "name": "Large Ensemble Room",
+   "category": "other",
+   "building": "shepard",
+   "floor": "1",
+   "room": "190",
+   "keywords": [
+    "music",
+    "rehearsal",
+    "ensemble"
+   ],
+   "description": "Rehearsal room for ensembles, also used as a recording sound stage.",
+   "url": "https://www.ccny.cuny.edu/music/facilities",
+   "sources": [
+    "https://www.ccny.cuny.edu/music/facilities"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "keyboard-lab",
+   "name": "Keyboard (Piano) Lab",
+   "category": "other",
+   "building": "shepard",
+   "floor": "1",
+   "room": "191",
+   "keywords": [
+    "piano",
+    "music",
+    "practice"
+   ],
+   "description": "Piano lab open for practice on weekdays when no class is using it.",
+   "url": "https://www.ccny.cuny.edu/music/facilities",
+   "sources": [
+    "https://www.ccny.cuny.edu/music/facilities"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "recital-hall",
+   "name": "Recital Hall",
+   "category": "theater",
+   "building": "shepard",
+   "floor": null,
+   "room": "95",
+   "keywords": [
+    "concert",
+    "music",
+    "performances"
+   ],
+   "description": "Small natural-acoustic concert hall for soloists and small ensembles.",
+   "url": "https://www.ccny.cuny.edu/music/facilities",
+   "sources": [
+    "https://www.ccny.cuny.edu/music/facilities"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "institutional-advancement",
+   "name": "Institutional Advancement & Foundation for City College",
+   "category": "office",
+   "building": "shepard",
+   "floor": "1",
+   "room": "154",
+   "keywords": [
+    "giving",
+    "foundation",
+    "advancement",
+    "donations",
+    "communications"
+   ],
+   "description": "Institutional Advancement, Communications & External Relations and The Foundation for City College (Rooms 154/176).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "https://ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "small-business-center",
+   "name": "Small Business Development Center",
+   "category": "service",
+   "building": "shepard",
+   "floor": "1",
+   "room": "176",
+   "keywords": [
+    "business",
+    "sbdc",
+    "entrepreneurs"
+   ],
+   "description": "CCNY Small Business Development Center (Rooms 154/176).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services",
+    "https://ccny.cuny.edu/about/student-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "faculty-senate",
+   "name": "Faculty Senate",
+   "category": "office",
+   "building": "shepard",
+   "floor": "1",
+   "room": "150",
+   "keywords": [
+    "faculty",
+    "senate"
+   ],
+   "description": "Faculty Senate office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "rangel-center",
+   "name": "Charles B. Rangel Center for Public Service",
+   "category": "office",
+   "building": "shepard",
+   "floor": null,
+   "room": "1",
+   "keywords": [
+    "public service",
+    "mpa",
+    "public administration"
+   ],
+   "description": "Rangel Center and Master in Public Administration program.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "stem-institute",
+   "name": "CCNY STEM Institute",
+   "category": "office",
+   "building": "shepard",
+   "floor": null,
+   "room": "51",
+   "keywords": [
+    "stem",
+    "science",
+    "engineering"
+   ],
+   "description": "STEM Institute office (also Steinman Hall 2M11).",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "shepard-250",
+   "name": "Shepard 250 event room",
+   "category": "other",
+   "building": "shepard",
+   "floor": "2",
+   "room": "250",
+   "keywords": [
+    "events",
+    "meeting",
+    "rental"
+   ],
+   "description": "Rentable event room for up to 80 people.",
+   "url": "https://ccny.cuny.edu/gca/event-facilities",
+   "sources": [
+    "https://ccny.cuny.edu/gca/event-facilities"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "shepard-350",
+   "name": "Shepard 350 event room",
+   "category": "other",
+   "building": "shepard",
+   "floor": "3",
+   "room": "350",
+   "keywords": [
+    "events",
+    "meeting",
+    "rental"
+   ],
+   "description": "Rentable event room for up to 75 people.",
+   "url": "https://ccny.cuny.edu/gca/event-facilities",
+   "sources": [
+    "https://ccny.cuny.edu/gca/event-facilities"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "advertising-pr",
+   "name": "Advertising & Public Relations",
+   "category": "office",
+   "building": "shepard",
+   "floor": "2",
+   "room": "280",
+   "keywords": [
+    "advertising",
+    "public relations",
+    "media"
+   ],
+   "description": "Advertising and Public Relations program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "mfa-film",
+   "name": "MFA in Film Program",
+   "category": "office",
+   "building": "shepard",
+   "floor": "2",
+   "room": "286",
+   "keywords": [
+    "film",
+    "video",
+    "graduate"
+   ],
+   "description": "Graduate Film & Video (MFA) program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "art-education",
+   "name": "Art Education",
+   "category": "office",
+   "building": "shepard",
+   "floor": "3",
+   "room": "303D",
+   "keywords": [
+    "art",
+    "education",
+    "teaching"
+   ],
+   "description": "Art Education program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "journalism",
+   "name": "Journalism",
+   "category": "office",
+   "building": "shepard",
+   "floor": "4",
+   "room": "463",
+   "keywords": [
+    "journalism",
+    "news",
+    "media"
+   ],
+   "description": "Journalism program office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "cinema-studies",
+   "name": "Cinema Studies",
+   "category": "office",
+   "building": "shepard",
+   "floor": "4",
+   "room": "470",
+   "keywords": [
+    "film",
+    "cinema",
+    "minor"
+   ],
+   "description": "Cinema Studies minor office.",
+   "url": "https://ccny.cuny.edu/about/offices-services",
+   "sources": [
+    "https://ccny.cuny.edu/about/offices-services"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "bfa-film",
+   "name": "BFA in Film & Video",
+   "category": "office",
+   "building": "shepard",
+   "floor": "4",
+   "room": "473",
+   "keywords": [
+    "film",
+    "video",
+    "undergraduate"
+   ],
+   "description": "Undergraduate Film & Video (BFA) program office.",
    "url": "https://ccny.cuny.edu/about/offices-services",
    "sources": [
     "https://ccny.cuny.edu/about/offices-services"

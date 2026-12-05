@@ -1,0 +1,408 @@
+{
+ "floor": "1",
+ "building": "Shepard",
+ "units": "Schematic, not to scale: abstract units (x right, y down) shared by Shepard Hall floors 1-4 so they line up when stacked.",
+ "viewBox": [
+  -100,
+  -100,
+  3200,
+  1800
+ ],
+ "outline": [
+  "M0 0 L3000 0 L3000 800 L1850 800 L1850 1600 L1150 1600 L1150 800 L0 800 Z"
+ ],
+ "areas": [
+  {
+   "label": "North wing",
+   "at": [
+    550,
+    400
+   ]
+  },
+  {
+   "label": "Center",
+   "at": [
+    1500,
+    400
+   ]
+  },
+  {
+   "label": "South wing",
+   "at": [
+    2450,
+    400
+   ]
+  },
+  {
+   "label": "Hall",
+   "at": [
+    1500,
+    900
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "100",
+   "label": "100",
+   "type": "room",
+   "shapes": [
+    "M0 0 L620 0 L620 350 L0 350 Z"
+   ],
+   "labelAt": [
+    310.0,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "101",
+   "label": "101",
+   "type": "room",
+   "shapes": [
+    "M620 0 L990 0 L990 350 L620 350 Z"
+   ],
+   "labelAt": [
+    805,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "109G",
+   "label": "109G",
+   "type": "room",
+   "shapes": [
+    "M110 450 L630 450 L630 800 L110 800 Z"
+   ],
+   "labelAt": [
+    370,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "110",
+   "label": "110",
+   "type": "room",
+   "shapes": [
+    "M630 450 L1150 450 L1150 800 L630 800 Z"
+   ],
+   "labelAt": [
+    890,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "151",
+   "label": "151",
+   "type": "room",
+   "shapes": [
+    "M1190 0 L1309 0 L1309 350 L1190 350 Z"
+   ],
+   "labelAt": [
+    1250,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "154",
+   "label": "154",
+   "type": "room",
+   "shapes": [
+    "M1309 0 L1459 0 L1459 350 L1309 350 Z"
+   ],
+   "labelAt": [
+    1384,
+    175
+   ],
+   "confidence": "low",
+   "name": "Institutional Advancement & Foundation for City College",
+   "category": "office"
+  },
+  {
+   "id": "166",
+   "label": "166",
+   "type": "room",
+   "shapes": [
+    "M1459 0 L1608 0 L1608 350 L1459 350 Z"
+   ],
+   "labelAt": [
+    1534,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "166E",
+   "label": "166E",
+   "type": "room",
+   "shapes": [
+    "M1608 0 L1720 0 L1720 350 L1608 350 Z"
+   ],
+   "labelAt": [
+    1664,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "160",
+   "label": "160",
+   "type": "room",
+   "shapes": [
+    "M1150 1290 L1850 1290 L1850 1600 L1150 1600 Z"
+   ],
+   "labelAt": [
+    1500,
+    1445
+   ],
+   "confidence": "low",
+   "name": "Music Library",
+   "category": "library"
+  },
+  {
+   "id": "172",
+   "label": "172",
+   "type": "room",
+   "shapes": [
+    "M1890 0 L2026 0 L2026 350 L1890 350 Z"
+   ],
+   "labelAt": [
+    1958,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "173",
+   "label": "173",
+   "type": "room",
+   "shapes": [
+    "M2026 0 L2303 0 L2303 350 L2026 350 Z"
+   ],
+   "labelAt": [
+    2165,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "175",
+   "label": "175",
+   "type": "room",
+   "shapes": [
+    "M2303 0 L2581 0 L2581 350 L2303 350 Z"
+   ],
+   "labelAt": [
+    2442,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "177",
+   "label": "177",
+   "type": "room",
+   "shapes": [
+    "M2581 0 L2723 0 L2723 350 L2581 350 Z"
+   ],
+   "labelAt": [
+    2652,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "179",
+   "label": "179",
+   "type": "room",
+   "shapes": [
+    "M2723 0 L2864 0 L2864 350 L2723 350 Z"
+   ],
+   "labelAt": [
+    2794,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "180",
+   "label": "180",
+   "type": "room",
+   "shapes": [
+    "M2864 0 L3000 0 L3000 350 L2864 350 Z"
+   ],
+   "labelAt": [
+    2932,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "181",
+   "label": "181",
+   "type": "room",
+   "shapes": [
+    "M1850 450 L1945 450 L1945 800 L1850 800 Z"
+   ],
+   "labelAt": [
+    1898,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "182",
+   "label": "182",
+   "type": "room",
+   "shapes": [
+    "M1945 450 L2039 450 L2039 800 L1945 800 Z"
+   ],
+   "labelAt": [
+    1992,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "190",
+   "label": "190",
+   "type": "room",
+   "shapes": [
+    "M2039 450 L2323 450 L2323 800 L2039 800 Z"
+   ],
+   "labelAt": [
+    2181,
+    625
+   ],
+   "confidence": "low",
+   "name": "Large Ensemble Room",
+   "category": "other"
+  },
+  {
+   "id": "191",
+   "label": "191",
+   "type": "room",
+   "shapes": [
+    "M2323 450 L2606 450 L2606 800 L2323 800 Z"
+   ],
+   "labelAt": [
+    2465,
+    625
+   ],
+   "confidence": "low",
+   "name": "Keyboard (Piano) Lab",
+   "category": "other"
+  },
+  {
+   "id": "192",
+   "label": "192",
+   "type": "room",
+   "shapes": [
+    "M2606 450 L2701 450 L2701 800 L2606 800 Z"
+   ],
+   "labelAt": [
+    2654,
+    625
+   ],
+   "confidence": "low",
+   "name": "Sonic Arts Center",
+   "category": "lab"
+  },
+  {
+   "id": "197",
+   "label": "197",
+   "type": "room",
+   "shapes": [
+    "M2701 450 L2890 450 L2890 800 L2701 800 Z"
+   ],
+   "labelAt": [
+    2796,
+    625
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-f",
+   "label": "Stair F",
+   "type": "core",
+   "shapes": [
+    "M0 650 L110 650 L110 800 L0 800 Z"
+   ],
+   "labelAt": [
+    55,
+    725
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-a",
+   "label": "Stair A",
+   "type": "core",
+   "shapes": [
+    "M990 0 L1090 0 L1090 150 L990 150 Z"
+   ],
+   "labelAt": [
+    1040,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "elev",
+   "label": "Elev",
+   "type": "core",
+   "shapes": [
+    "M1110 0 L1190 0 L1190 150 L1110 150 Z"
+   ],
+   "labelAt": [
+    1150,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-d",
+   "label": "Stair D",
+   "type": "core",
+   "shapes": [
+    "M1810 0 L1890 0 L1890 150 L1810 150 Z"
+   ],
+   "labelAt": [
+    1850,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "elev-2",
+   "label": "Elev",
+   "type": "core",
+   "shapes": [
+    "M1720 0 L1800 0 L1800 150 L1720 150 Z"
+   ],
+   "labelAt": [
+    1760,
+    75
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-c",
+   "label": "Stair C",
+   "type": "core",
+   "shapes": [
+    "M2890 650 L3000 650 L3000 800 L2890 800 Z"
+   ],
+   "labelAt": [
+    2945,
+    725
+   ],
+   "confidence": "low"
+  }
+ ],
+ "lowNote": "Room number from the building's fire alarm diagram; its position on this map is an estimate."
+}
