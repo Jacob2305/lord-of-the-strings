@@ -36,17 +36,31 @@
     return b;
   });
   $("sr-types").replaceChildren(...chips);
-  // ?building=nac (from a building page's "Browse by type"): a removable chip
-  if (state.building) {
-    const scope = h("button", { type: "button", class: "sr-scope", text: "Only in " + state.building.toUpperCase() + " ", "aria-label": "Only in " + state.building.toUpperCase() + ": show all buildings" },
-      [h("span", { "aria-hidden": "true", text: "×" })]);
-    scope.addEventListener("click", () => { state.building = ""; scope.remove(); update(true); });
-    $("sr-types").append(scope);
-    S.loadSite().then((site) => {
-      const b = S.findBuilding(site, state.building);
-      if (b) S.setCrumbs([{ label: "Home", href: "index.html" }, { label: b.short, href: "building.html?building=" + encodeURIComponent(b.id) }, { label: "Search" }]);
-    }).catch(() => {});
+  // building dropdown, first in the chip row; ?building=nac (from a building page) preselects it
+  const bSelect = h("select", { id: "sr-building", class: "sr-building__select" }, [h("option", { value: "", text: "All buildings" })]);
+  const bWrap = h("label", { class: "sr-building" }, [h("span", { class: "visually-hidden", text: "Building" }), bSelect]);
+  bWrap.insertAdjacentHTML("afterbegin", '<svg class="sr-building__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg>');
+  $("sr-types").prepend(bWrap);
+  let site = null;
+  function buildingCrumbs() {
+    const b = site && state.building ? S.findBuilding(site, state.building) : null;
+    S.setCrumbs(b
+      ? [{ label: "Home", href: "index.html" }, { label: b.short, href: "building.html?building=" + encodeURIComponent(b.id) }, { label: "Search" }]
+      : [{ label: "Home", href: "index.html" }, { label: "Search" }]);
   }
+  S.loadSite().then((s) => {
+    site = s;
+    s.buildings.forEach((b) => bSelect.append(h("option", { value: b.id, text: b.short + (b.status === "live" ? "" : " (map coming soon)") })));
+    if (!S.findBuilding(s, state.building)) state.building = "";
+    bSelect.value = state.building;
+    buildingCrumbs();
+    update(false);
+  }).catch(() => {});
+  bSelect.addEventListener("change", () => {
+    state.building = bSelect.value;
+    buildingCrumbs();
+    update(true);
+  });
 
   let timer = 0;
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => update(true), 120); });
@@ -83,13 +97,15 @@
     const list = S.search(index, state.q, { type: state.type, building: state.building });
     const out = $("sr-results");
     const label = (TYPES.find((t) => t[0] === state.type) || ["", ""])[1];
+    const bInfo = site && state.building ? S.findBuilding(site, state.building) : null;
+    const inB = bInfo ? " in " + bInfo.short : "";
     if (!list.length) {
-      $("sr-count").textContent = "Nothing found" + (state.q ? " for “" + state.q + "”" : "") + (state.type ? " in " + label : "") + ".";
+      $("sr-count").textContent = "Nothing found" + (state.q ? " for “" + state.q + "”" : "") + (state.type ? " in " + label : "") + inB + ".";
       out.replaceChildren(h("p", { class: "sr-empty", text: "Try a room number like 6/313, or a word like library, food, career, advising or restroom." }));
       return;
     }
     $("sr-count").textContent = list.length + (list.length === 1 ? " result" : " results") +
-      (state.q ? " for “" + state.q + "”" : "") + (state.type ? " · " + label : "");
+      (state.q ? " for “" + state.q + "”" : "") + inB + (state.type ? " · " + label : "");
 
     if (!state.q) {
       // browse: group by category
