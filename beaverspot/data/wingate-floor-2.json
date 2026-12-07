@@ -2,7 +2,7 @@
  "floor": "2",
  "building": "Wingate",
  "units": "Schematic draft, not to scale: abstract units, x right, y down.",
- "note": "Draft layout. The Fitness Center takes up this whole floor; come up the middle stairs from the main floor.",
+ "note": "Draft layout. The Fitness Center takes up this whole floor, with locker rooms in two corners. Take the middle stairs up from the main floor.",
  "viewBox": [
   -100,
   -100,
@@ -12,39 +12,31 @@
  "outline": [
   "M0 0 L2400 0 L2400 1400 L0 1400 Z"
  ],
- "areas": [
-  {
-   "label": "Landing",
-   "at": [
-    1200,
-    700
-   ]
-  }
- ],
+ "areas": [],
  "rooms": [
   {
-   "id": "stair-a",
-   "label": "Stair",
-   "type": "core",
+   "id": "lockers-w",
+   "label": "Women's Lockers",
+   "type": "restroom",
    "shapes": [
-    "M1125 0 L1275 0 L1275 300 L1125 300 Z"
+    "M0 0 L450 0 L450 350 L0 350 Z"
    ],
    "labelAt": [
-    1200,
-    150
+    225,
+    175
    ],
    "confidence": "low"
   },
   {
-   "id": "elev",
-   "label": "Elev",
-   "type": "core",
+   "id": "lockers-m",
+   "label": "Men's Lockers",
+   "type": "restroom",
    "shapes": [
-    "M1125 300 L1275 300 L1275 600 L1125 600 Z"
+    "M1950 1050 L2400 1050 L2400 1400 L1950 1400 Z"
    ],
    "labelAt": [
-    1200,
-    450
+    2175,
+    1225
    ],
    "confidence": "low"
   },
@@ -53,10 +45,10 @@
    "label": "201",
    "type": "room",
    "shapes": [
-    "M0 0 L1125 0 L1125 800 L1275 800 L1275 0 L2400 0 L2400 1400 L0 1400 Z"
+    "M450 0 L2400 0 L2400 1050 L1950 1050 L1950 1400 L0 1400 L0 350 L450 350 Z"
    ],
    "labelAt": [
-    560,
+    1200,
     700
    ],
    "confidence": "low",
