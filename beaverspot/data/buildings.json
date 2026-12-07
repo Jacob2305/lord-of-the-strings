@@ -222,11 +222,26 @@
       "id": "wingate",
       "name": "Wingate",
       "short": "Wingate",
-      "status": "soon",
+      "status": "live",
       "image": "images/source/Wingate.jpg",
       "focus": "50% 40%",
       "alt": "The stone front and arched entrance of Wingate Hall, seen from a courtyard",
-      "floors": []
+      "floors": [
+        {
+          "floor": "1",
+          "label": "Main floor",
+          "status": "live",
+          "page": "floor.html?building=wingate&floor=1",
+          "data": "data/wingate-floor-1.json"
+        },
+        {
+          "floor": "2",
+          "label": "2nd floor: Fitness Center",
+          "status": "live",
+          "page": "floor.html?building=wingate&floor=2",
+          "data": "data/wingate-floor-2.json"
+        }
+      ]
     }
   ]
 }

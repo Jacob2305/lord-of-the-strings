@@ -2849,7 +2849,7 @@
    "name": "Veterans Affairs",
    "category": "service",
    "building": "wingate",
-   "floor": null,
+   "floor": "1",
    "room": "107",
    "keywords": [
     "veterans",
@@ -2868,7 +2868,7 @@
    "name": "Graduate Student Council, lounge & lab",
    "category": "lounge",
    "building": "wingate",
-   "floor": null,
+   "floor": "1",
    "room": "109",
    "keywords": [
     "graduate students",
@@ -2888,7 +2888,7 @@
    "name": "Undergraduate Student Government",
    "category": "lounge",
    "building": "wingate",
-   "floor": null,
+   "floor": "1",
    "room": "112",
    "keywords": [
     "usg",
@@ -2905,10 +2905,10 @@
   {
    "id": "fitness-center",
    "name": "Fitness Center",
-   "category": "other",
+   "category": "athletics",
    "building": "wingate",
-   "floor": null,
-   "room": "3rd floor",
+   "floor": "2",
+   "room": "201",
    "keywords": [
     "gym",
     "fitness",
@@ -2920,7 +2920,48 @@
    "sources": [
     "https://ccny.cuny.edu/about/offices-services"
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "notes": "6,000 sq ft with weights, cardio and an indoor track. Shown on Wingate's 2nd floor on the draft map; older sources say the 3rd floor."
+  },
+  {
+   "id": "wingate-lounge",
+   "name": "Student Lounge",
+   "category": "lounge",
+   "building": "wingate",
+   "floor": "1",
+   "room": "105",
+   "keywords": [
+    "billiards",
+    "pool table",
+    "table tennis",
+    "ping pong",
+    "games"
+   ],
+   "description": "Student lounge with billiards (pool) and table tennis (ping pong).",
+   "sources": [],
+   "draft": true,
+   "confidence": "low",
+   "notes": "Placed on the draft Wingate map; room number is a placeholder."
+  },
+  {
+   "id": "wingate-game-room",
+   "name": "Game Room",
+   "category": "lounge",
+   "building": "wingate",
+   "floor": "1",
+   "room": "103",
+   "keywords": [
+    "billiards",
+    "pool table",
+    "table tennis",
+    "ping pong",
+    "games"
+   ],
+   "description": "Game room with billiards (pool) and table tennis (ping pong).",
+   "sources": [],
+   "draft": true,
+   "confidence": "low",
+   "notes": "Placed on the draft Wingate map; room number is a placeholder."
   },
   {
    "id": "athletics",

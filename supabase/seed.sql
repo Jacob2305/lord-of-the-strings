@@ -1068,6 +1068,15 @@ insert into public.rooms (id, building, floor, number, name) values
 ('shepard-490', 'shepard', '4', '490', null),
 ('shepard-491', 'shepard', '4', '491', null),
 ('shepard-492', 'shepard', '4', '492', null),
-('shepard-496', 'shepard', '4', '496', null)
+('shepard-496', 'shepard', '4', '496', null),
+('wingate-109', 'wingate', '1', '109', 'Grad Student Council'),
+('wingate-114-120', 'wingate', '1', '114-120', 'Club Offices'),
+('wingate-111', 'wingate', '1', '111', 'Study Rooms'),
+('wingate-112', 'wingate', '1', '112', 'Student Government'),
+('wingate-101', 'wingate', '1', '101', 'Cafeteria'),
+('wingate-107', 'wingate', '1', '107', 'Veterans Affairs'),
+('wingate-105', 'wingate', '1', '105', 'Student Lounge'),
+('wingate-103', 'wingate', '1', '103', 'Game Room'),
+('wingate-201', 'wingate', '2', '201', 'Fitness Center')
 on conflict (id) do update set building = excluded.building, floor = excluded.floor,
   number = excluded.number, name = excluded.name;

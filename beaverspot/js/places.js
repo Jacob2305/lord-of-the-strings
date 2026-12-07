@@ -462,7 +462,10 @@
       }
       // where the info comes from: one short line, details behind a disclosure
       const src = (main.sources || []).find((s) => /^https?:\/\//.test(s) && s !== main.url);
-      const line = "Info from ccny.cuny.edu" + (doc.checked ? ", checked " + niceDate(doc.checked) : "") + ". May be out of date.";
+      // "draft": true marks a place put on a draft map by hand, not taken from ccny.cuny.edu
+      const line = !main.draft
+        ? "Info from ccny.cuny.edu" + (doc.checked ? ", checked " + niceDate(doc.checked) : "") + ". May be out of date."
+        : "Draft placement, not yet checked.";
       if (main.notes || src) {
         const more = h("details", { class: "place__src" }, [h("summary", { text: line })]);
         if (main.notes) more.append(h("p", { text: main.notes }));

@@ -1,0 +1,68 @@
+{
+ "floor": "2",
+ "building": "Wingate",
+ "units": "Schematic draft, not to scale: abstract units, x right, y down.",
+ "note": "Draft layout. The Fitness Center takes up this whole floor; come up the middle stairs from the main floor.",
+ "viewBox": [
+  -100,
+  -100,
+  2600,
+  1600
+ ],
+ "outline": [
+  "M0 0 L2400 0 L2400 1400 L0 1400 Z"
+ ],
+ "areas": [
+  {
+   "label": "Landing",
+   "at": [
+    1200,
+    700
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "stair-a",
+   "label": "Stair",
+   "type": "core",
+   "shapes": [
+    "M1125 0 L1275 0 L1275 300 L1125 300 Z"
+   ],
+   "labelAt": [
+    1200,
+    150
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "elev",
+   "label": "Elev",
+   "type": "core",
+   "shapes": [
+    "M1125 300 L1275 300 L1275 600 L1125 600 Z"
+   ],
+   "labelAt": [
+    1200,
+    450
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "201",
+   "label": "201",
+   "type": "room",
+   "shapes": [
+    "M0 0 L1125 0 L1125 800 L1275 800 L1275 0 L2400 0 L2400 1400 L0 1400 Z"
+   ],
+   "labelAt": [
+    560,
+    700
+   ],
+   "confidence": "low",
+   "name": "Fitness Center",
+   "category": "athletics"
+  }
+ ],
+ "lowNote": "Draft Wingate layout: the gym's room number is a placeholder until checked. Older sources put it on the 3rd floor."
+}
