@@ -102,10 +102,16 @@
     { key: "naturalLight", label: "Natural light", show: yesNo },
     { key: "hours",        label: "Hours",         show: (v) => (typeof v === "string" && v.trim()) || null },
   ];
+  // file values, then students' saved updates on top (newest wins per field)
   function loadAmenities() {
-    if (!room.floor.amenities) return;
-    S.fetchJson(room.floor.amenities).then((json) => {
-      const info = (json.rooms || {})[room.id];
+    const fromFile = room.floor.amenities
+      ? S.fetchJson(room.floor.amenities).then((json) => (json.rooms || {})[room.id] || null)
+        .catch((err) => { console.warn("Could not load amenities: " + err.message); return null; })
+      : Promise.resolve(null);
+    const fromUsers = API && API.configured ? API.amenityReportsFor(room.building.id, room.id) : Promise.resolve([]);
+    Promise.all([fromFile, fromUsers]).then(([file, reps]) => {
+      const merged = API && API.mergeAmenities ? API.mergeAmenities(file, reps) : { info: file, reportCount: 0 };
+      const info = merged.info;
       if (!info) return;
       const list = $("rm-amen");
       list.replaceChildren(...AMENITY_FIELDS.map((f) => {
@@ -117,9 +123,13 @@
       list.hidden = false;
       $("rm-amen-empty").hidden = true;
       const bits = [info.notes, info.checked ? "Checked " + info.checked + "." : ""].filter(Boolean);
+      if (merged.reportCount) {
+        bits.push("Updated by " + merged.reportCount + (merged.reportCount === 1 ? " student" : " students") +
+          ", last on " + API.formatDate(merged.lastReport) + ".");
+      }
       $("rm-amen-extra").textContent = bits.join(" ");
       $("rm-amen-extra").hidden = !bits.length;
-    }).catch((err) => console.warn("Could not load amenities: " + err.message));
+    });
   }
 
   /* ---------------- reviews + photos ---------------- */

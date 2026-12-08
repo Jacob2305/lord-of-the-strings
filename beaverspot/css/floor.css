@@ -346,58 +346,71 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-amenities-extra[hidden],
 .fp-amenities-empty[hidden] { display: none; }
 
-/* ---------- "Update amenities" editor (front end only) ---------- */
+/* ---------- "Update amenities" editor (saved via Supabase) ---------- */
 .fp-edit { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
 .fp-edit summary {
   cursor: pointer; width: fit-content; padding: 0.45rem 0.1rem;
   font-weight: 600; color: var(--brand); border-radius: 5px;
 }
 .fp-edit summary:hover { text-decoration: underline; }
-.fp-edit-rows { display: grid; gap: 0.9rem; margin-top: 0.75rem; }
+.fp-edit-rows { display: grid; gap: 1.1rem; margin-top: 0.75rem; }
 .fp-edit-row { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.75rem; }
 .fp-edit-label { font-weight: 600; font-size: 0.95rem; }
-.fp-edit-row output { font-size: 0.9rem; font-weight: 600; color: var(--brand-dark); justify-self: end; }
-.fp-edit-row:has(input[data-set="false"]) output { color: var(--muted); font-weight: 500; font-style: italic; }
-.fp-edit-level input,
-.fp-edit-ends { grid-column: 1 / -1; }
-.fp-edit-ends { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.75rem; color: var(--muted); }
-.fp-edit-clear {
-  grid-column: 1 / -1; justify-self: start;
-  border: 0; background: none; padding: 0.1rem 0.2rem; margin-top: 0.1rem; border-radius: 5px;
-  font: inherit; font-size: 0.8rem; color: var(--brand); text-decoration: underline; cursor: pointer;
+.fp-edit-row output {
+  justify-self: end; font-size: 0.85rem; font-weight: 700; color: var(--fp-on-brand, #fff);
+  background: var(--brand); border-radius: 999px; padding: 0.1rem 0.6rem;
 }
-.fp-edit-clear[hidden] { display: none; }
+.fp-edit-row:has(input[data-set="false"]) output { color: var(--muted); background: var(--surface); font-weight: 600; }
 
-/* slider: track filled up to the thumb (--fill set by js/floor.js); grey until set */
+/* slider: N/A at the left, track filled up to the thumb (--fill set by js/floor.js); grey on N/A */
+.fp-edit-level input,
+.fp-edit-steps { grid-column: 1 / -1; }
 .fp-edit-level input {
-  --fill: 50%; --tint: var(--brand);
+  --fill: 0%; --tint: var(--brand);
   -webkit-appearance: none; appearance: none;
-  width: 100%; height: 28px; margin: 0.2rem 0 0; background: none; cursor: pointer;
+  width: 100%; height: 30px; margin: 0.25rem 0 0; background: none; cursor: pointer; touch-action: pan-y;
 }
 .fp-edit-level input::-webkit-slider-runnable-track {
-  height: 6px; border-radius: 3px;
+  height: 8px; border-radius: 4px;
   background: linear-gradient(to right, var(--tint) var(--fill), var(--border) var(--fill));
 }
-.fp-edit-level input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border); }
-.fp-edit-level input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--tint); }
+.fp-edit-level input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--border); }
+.fp-edit-level input::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--tint); }
 .fp-edit-level input::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
-  width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
-  background: var(--card); border: 3px solid var(--tint);
+  width: 22px; height: 22px; margin-top: -7px; border-radius: 50%;
+  background: var(--card); border: 3px solid var(--tint); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 .fp-edit-level input::-moz-range-thumb {
-  width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 3px solid var(--tint);
+  width: 16px; height: 16px; border-radius: 50%; background: var(--card); border: 3px solid var(--tint);
 }
 .fp-edit-level input[data-set="false"] { --tint: var(--border-strong); }
 .fp-edit-level input[data-set="false"]::-moz-range-progress { background: none; }
 
+/* clickable step names under the slider, each centred under its stop
+   (stops sit 11px, the thumb radius, in from each end of the track) */
+.fp-edit-steps { position: relative; height: 2.3em; margin-top: 0.05rem; }
+/* track inset so the end names fit, centred under the end stops */
+.fp-edit-level input,
+.fp-edit-steps { width: auto; margin-left: 1rem; margin-right: 1rem; }
+.fp-edit-steps button {
+  position: absolute; top: 0;
+  --gap: calc((100% - 22px) / (var(--n) - 1));
+  left: calc(11px + var(--gap) * var(--i)); width: var(--gap); transform: translateX(-50%);
+  border: 0; background: none; padding: 0.1rem 0; border-radius: 5px; cursor: pointer;
+  font: inherit; font-size: 0.72rem; line-height: 1.15; color: var(--muted); text-align: center;
+}
+.fp-edit-steps button:hover { color: var(--brand); }
+.fp-edit-steps button.is-on { color: var(--brand-dark); font-weight: 600; }
+
 .fp-edit-pair { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px; background: var(--surface); }
 .fp-edit-pair button {
-  min-width: 52px; min-height: 36px; border: 0; border-radius: 8px;
+  min-width: 48px; min-height: 36px; border: 0; border-radius: 8px;
   font: inherit; font-size: 0.9rem; font-weight: 600; background: transparent; color: var(--text); cursor: pointer;
 }
 .fp-edit-pair button:hover { color: var(--brand); }
 .fp-edit-pair button[aria-pressed="true"] { background: var(--brand); color: var(--fp-on-brand); }
+.fp-edit-pair button.is-na[aria-pressed="true"] { background: var(--border-strong); color: var(--text); }
 
 .fp-edit-number input,
 .fp-edit-text input {
@@ -409,10 +422,18 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-edit-number input:focus,
 .fp-edit-text input:focus { border-color: var(--brand); }
 
-.fp-edit-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; }
-.fp-edit-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.fp-edit-note { margin: 1rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.fp-edit-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+.fp-edit-save {
+  flex: 1 1 auto; text-align: center; text-decoration: none;
+  border: 0; border-radius: 999px; padding: 0.6rem 1.1rem;
+  font: inherit; font-size: 0.95rem; font-weight: 700; background: var(--brand); color: var(--fp-on-brand, #fff); cursor: pointer;
+}
+.fp-edit-save:hover { background: var(--brand-dark); }
+.fp-edit-save:disabled { background: var(--border-strong); color: var(--muted); cursor: default; }
+.fp-edit-save[hidden] { display: none; }
 .fp-edit-reset {
-  flex: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.8rem;
+  flex: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.55rem 0.9rem;
   font: inherit; font-size: 0.85rem; background: var(--card); color: var(--text); cursor: pointer;
 }
 .fp-edit-reset:hover { border-color: var(--brand); color: var(--brand); }
@@ -598,7 +619,8 @@ body[data-theme="dark"] .fp-list button:not([aria-current="true"]):not(:hover) {
 .fp-filters button:focus-visible,
 .fp-edit summary:focus-visible,
 .fp-edit-level input:focus-visible,
-.fp-edit-clear:focus-visible,
+.fp-edit-steps button:focus-visible,
+.fp-edit-save:focus-visible,
 .fp-edit-pair button:focus-visible,
 .fp-edit-number input:focus-visible,
 .fp-edit-text input:focus-visible,

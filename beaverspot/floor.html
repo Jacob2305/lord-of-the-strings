@@ -130,14 +130,17 @@
             <p class="fp-amenities-empty" id="fp-amenities-empty">No amenity info for this room yet.</p>
 
             <!-- editor: one control per amenity, built by js/floor.js (buildEditor).
-                 Front end only: changes update the page but are not saved anywhere. -->
+                 Changes show at once; "Save" stores them in Supabase (amenity_reports),
+                 sign-in needed. -->
             <details class="fp-edit" id="fp-edit">
               <summary>Update amenities</summary>
               <form class="fp-edit-form" id="fp-edit-form" aria-label="Update amenities">
                 <div class="fp-edit-rows" id="fp-edit-rows"></div>
+                <p class="fp-edit-note" id="fp-edit-status" aria-live="polite"></p>
                 <div class="fp-edit-foot">
-                  <p class="fp-edit-note" id="fp-edit-status" aria-live="polite"></p>
-                  <button type="button" class="fp-edit-reset" id="fp-edit-reset">Reset room</button>
+                  <button type="submit" class="fp-edit-save" id="fp-edit-save" hidden>Save amenities</button>
+                  <a class="fp-edit-save" id="fp-edit-signin" href="account.html" hidden>Sign in to save</a>
+                  <button type="button" class="fp-edit-reset" id="fp-edit-reset" hidden>Undo changes</button>
                 </div>
               </form>
             </details>

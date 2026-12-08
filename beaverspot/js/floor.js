@@ -19,6 +19,7 @@
   "use strict";
 
   const S = window.BeaverSite;
+  const API = window.BeaverAPI;
   const CONFIG = {
     labelPx: 13,          // room numbers, constant size on screen
     minorPx: 11,          // "Stair", "Men" ... labels
@@ -39,9 +40,10 @@
 
   let data = null;
   let rooms = [];               // every entry in the JSON, with parsed geometry
-  let amenities = {};           // room id -> amenities, from the floor's amenities file (+ edits made on the page)
+  let amenities = {};           // room id -> amenities shown: file + students' saved reports + unsaved edits
   let amenitiesFromFile = {};   // the file as loaded, never edited
-  const editedRooms = new Set();  // rooms changed with "Update amenities" since the page loaded
+  const reports = new Map();    // room id -> students' saved amenity reports, oldest first (Supabase)
+  const drafts = new Map();     // room id -> { field: value or null } changed with "Update amenities", not saved yet
   const byId = new Map();
   let selected = null;
   let bounds = null;            // floor bounding box in map units
@@ -230,13 +232,29 @@
   resolveFloor()
     .then((f) => Promise.all([S.fetchJson(f.data), loadAmenities(f.amenities)]))
     .then(([json, info]) => {
-      amenities = info;
-      amenitiesFromFile = deepCopy(info);   // untouched copy for "Reset room"
+      amenitiesFromFile = deepCopy(info);   // untouched copy; saved reports go on top of it
+      amenities = deepCopy(info);
       statusEl.textContent = "";
       init(json);
       openRoomFromUrl();
+      loadReports();
     })
     .catch(showLoadError);
+
+  // Students' saved amenity updates come from Supabase after the map is up.
+  function loadReports() {
+    if (!API || !API.configured) return;
+    API.amenityReportsFor(want.building).then((rows) => {
+      reports.clear();
+      rows.forEach((r) => {
+        if (!reports.has(r.room)) reports.set(r.room, []);
+        reports.get(r.room).push(r);
+      });
+      reports.forEach((_, id) => rebuildRoom(id));
+      if (selected) { showAmenities(selected); loadEditor(selected); }
+      if (activeFilters.size) applyFilters();
+    });
+  }
 
   /* ---------------- events for other scripts (js/reviews.js) ---------------- */
   const shared = window.BeaverFloor = { ready: null, room: null };
@@ -849,36 +867,59 @@
     const bits = [];
     if (info.notes) bits.push(info.notes);
     if (info.checked) bits.push("Checked " + info.checked + ".");
-    if (editedRooms.has(r.id)) bits.push("Edited on this page (not saved).");
+    const reps = reports.get(r.id) || [];
+    if (reps.length) {
+      bits.push("Updated by " + reps.length + (reps.length === 1 ? " student" : " students") +
+        ", last on " + API.formatDate(reps[reps.length - 1].updated_at) + ".");
+    }
+    if (drafts.has(r.id)) bits.push("You have unsaved changes.");
     extra.textContent = bits.join(" ");
     extra.hidden = !bits.length;
   }
 
-  /* ---------------- amenity editor (front end only) ---------------- */
+  /* ---------------- amenity editor ---------------- */
   // "Update amenities" under the amenity boxes: one control per field in
-  // AMENITY_FIELDS. Every change goes straight into `amenities`, so the boxes
-  // and the map filters update at once. Nothing is saved: reloading the page
-  // brings back the amenities file. Each control starts at "Not checked"
-  // when the room has no value for it; clearing a control removes the value.
+  // AMENITY_FIELDS, each starting at "N/A" when the room has no value for it.
+  // Changes show at once (boxes and map filters) as a draft; "Save" stores them
+  // in Supabase as the student's own report for the room (one per student per
+  // room, like reviews; see amenity_reports in supabase/schema.sql). For each
+  // field the newest saved report wins over the amenities file.
   const EDIT_KIND = {
     capacity: "number", outlets: "level", microwave: "yesno", wifi: "level",
     noise: "level", naturalLight: "yesno", hours: "text",
   };
-  const MSG_UNSAVED = "Changes show right away but aren't saved: reloading the page resets them.";
+  const NA = "N/A";
   const editors = new Map();      // field key -> { show(value) } that puts a value into its control
+  const canSave = !!(API && API.configured);
+
+  // what a room shows without unsaved edits: file, then each saved report on top
+  function savedInfo(id) {
+    return API && API.mergeAmenities
+      ? API.mergeAmenities(amenitiesFromFile[id], reports.get(id) || []).info
+      : (amenitiesFromFile[id] ? deepCopy(amenitiesFromFile[id]) : null);
+  }
+  // recompute what room `id` shows: saved data plus its draft, if any
+  function rebuildRoom(id) {
+    const info = savedInfo(id) || {};
+    const draft = drafts.get(id);
+    if (draft) Object.keys(draft).forEach((k) => {
+      if (draft[k] === null) delete info[k];
+      else info[k] = draft[k];
+    });
+    if (Object.keys(info).length) amenities[id] = info;
+    else delete amenities[id];
+  }
 
   function setAmenity(key, value) {
     if (!selected) return;
     const r = selected;
-    const info = amenities[r.id] || (amenities[r.id] = {});
-    if (value === null) delete info[key];
-    else info[key] = value;
-    if (!Object.keys(info).length) delete amenities[r.id];
-    editedRooms.add(r.id);
+    const draft = drafts.get(r.id) || {};
+    draft[key] = value;
+    drafts.set(r.id, draft);
+    rebuildRoom(r.id);
     showAmenities(r);
     if (activeFilters.size) applyFilters();
-    $("fp-edit-reset").hidden = false;
-    $("fp-edit-status").textContent = MSG_UNSAVED;
+    updateFoot(r);
   }
 
   function editRow(f) {
@@ -894,71 +935,74 @@
     return { row, id, label };
   }
 
-  // 1..n slider over the field's allowed values, e.g. noise: silent .. loud
+  // slider: position 0 is N/A, then the field's allowed values, e.g. noise:
+  // N/A, Silent, Quiet, Moderate, Loud. Drag it, click anywhere on the track,
+  // click a step name under it, or use the arrow keys.
   function levelEditor(f) {
     const { row, id } = editRow(f);
-    const keys = Object.keys(LEVELS[f.key]);
-    const names = keys.map((k) => LEVELS[f.key][k]);
+    const keys = [null].concat(Object.keys(LEVELS[f.key]));
+    const names = [NA].concat(keys.slice(1).map((k) => LEVELS[f.key][k]));
+    const short = names.map((n) => (n === "At every seat" ? "Every seat" : n));   // step names under the track
+    const last = keys.length - 1;
     const out = document.createElement("output");
     out.htmlFor = id;
     const input = document.createElement("input");
-    Object.assign(input, { type: "range", id, min: 0, max: keys.length - 1, step: 1 });
-    const ends = document.createElement("span");
-    ends.className = "fp-edit-ends";
-    ends.setAttribute("aria-hidden", "true");
-    ends.innerHTML = "<span></span><span></span>";
-    ends.firstChild.textContent = names[0];
-    ends.lastChild.textContent = names[names.length - 1];
-    const clear = document.createElement("button");
-    clear.type = "button";
-    clear.className = "fp-edit-clear";
-    clear.textContent = "Not checked";
-    clear.setAttribute("aria-label", f.label + ": set to not checked");
-    row.append(out, input, ends, clear);
+    Object.assign(input, { type: "range", id, min: 0, max: last, step: 1, value: 0 });
+    const steps = document.createElement("div");
+    steps.className = "fp-edit-steps";
+    steps.style.setProperty("--n", keys.length);
+    const stepBtns = short.map((name, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.tabIndex = -1;            // the slider itself is the keyboard control
+      b.textContent = name;
+      b.setAttribute("aria-hidden", "true");
+      b.style.setProperty("--i", i);
+      b.addEventListener("click", () => { input.value = i; commit(); input.focus(); });
+      steps.appendChild(b);
+      return b;
+    });
+    row.append(out, input, steps);
 
     function show(v) {
-      const i = keys.indexOf(v);
-      const set = i >= 0;
-      input.value = set ? i : Math.floor((keys.length - 1) / 2);
-      input.dataset.set = set ? "true" : "false";
-      input.style.setProperty("--fill", set ? (i / (keys.length - 1)) * 100 + "%" : "0%");
-      out.textContent = set ? names[i] : "Not checked";
-      input.setAttribute("aria-valuetext", set ? names[i] : "Not checked");
-      clear.hidden = !set;
+      const i = Math.max(0, keys.indexOf(v === undefined ? null : v));
+      input.value = i;
+      input.dataset.set = i > 0 ? "true" : "false";
+      input.style.setProperty("--fill", (i / last) * 100 + "%");
+      out.textContent = names[i];
+      input.setAttribute("aria-valuetext", names[i]);
+      stepBtns.forEach((b, j) => b.classList.toggle("is-on", j === i));
     }
-    // "input" fires while dragging and on arrow keys; a click on the thumb of an
-    // unset slider fires nothing, so pointerup/Enter also count as setting it
-    const commit = () => { const v = keys[Number(input.value)]; show(v); setAmenity(f.key, v); };
+    function commit() {
+      const v = keys[Number(input.value)];
+      show(v);
+      setAmenity(f.key, v);
+    }
     input.addEventListener("input", commit);
-    input.addEventListener("pointerup", commit);
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } });
-    clear.addEventListener("click", () => { show(null); setAmenity(f.key, null); input.focus(); });
     return { row, show };
   }
 
-  // Yes / No pair; pressing the pressed one again goes back to "Not checked"
+  // N/A | Yes | No
   function yesNoEditor(f) {
     const { row, label } = editRow(f);
     const group = document.createElement("div");
     group.className = "fp-edit-pair";
     group.setAttribute("role", "group");
     group.setAttribute("aria-labelledby", label.id);
-    const buttons = [true, false].map((val) => {
+    const vals = [null, true, false];
+    const buttons = vals.map((val) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = val ? "Yes" : "No";
-      b.addEventListener("click", () => {
-        const v = b.getAttribute("aria-pressed") === "true" ? null : val;
-        show(v);
-        setAmenity(f.key, v);
-      });
+      b.textContent = val === null ? NA : val ? "Yes" : "No";
+      if (val === null) b.className = "is-na";
+      b.addEventListener("click", () => { show(val); setAmenity(f.key, val); });
       group.appendChild(b);
       return b;
     });
     row.appendChild(group);
     function show(v) {
-      buttons[0].setAttribute("aria-pressed", v === true ? "true" : "false");
-      buttons[1].setAttribute("aria-pressed", v === false ? "true" : "false");
+      const cur = v === true || v === false ? v : null;
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", vals[i] === cur ? "true" : "false"));
     }
     return { row, show };
   }
@@ -968,14 +1012,14 @@
     const input = document.createElement("input");
     input.id = id;
     input.type = type;
-    input.placeholder = "Not checked";
+    input.placeholder = NA;
     if (type === "number") Object.assign(input, { min: 0, max: 999, step: 1, inputMode: "numeric" });
     else input.maxLength = 60;
     row.appendChild(input);
     input.addEventListener("input", () => {
       if (type === "number") {
         const n = parseInt(input.value, 10);
-        setAmenity(f.key, Number.isInteger(n) && n >= 0 ? n : null);
+        setAmenity(f.key, Number.isInteger(n) && n >= 0 && n <= 999 ? n : null);
       } else {
         setAmenity(f.key, input.value.trim() || null);
       }
@@ -995,26 +1039,85 @@
       rows.appendChild(ed.row);
       editors.set(f.key, ed);
     });
-    $("fp-edit-form").addEventListener("submit", (e) => e.preventDefault());
+    $("fp-edit-form").addEventListener("submit", (e) => { e.preventDefault(); saveDraft(); });
     $("fp-edit-reset").addEventListener("click", () => {
       if (!selected) return;
       const r = selected;
-      const orig = amenitiesFromFile[r.id];
-      if (orig) amenities[r.id] = deepCopy(orig);
-      else delete amenities[r.id];
-      editedRooms.delete(r.id);
+      drafts.delete(r.id);
+      rebuildRoom(r.id);
       showAmenities(r);
       loadEditor(r);
       if (activeFilters.size) applyFilters();
-      $("fp-edit-status").textContent = "Room reset to the saved data.";
+      $("fp-edit-status").textContent = "Changes undone.";
     });
+    if (canSave) API.onAuth(() => { if (selected) updateFoot(selected); });
+  }
+
+  // the signed-in user's saved report for room `id`, or null
+  function myReport(id) {
+    const st = API.current();
+    if (!st.user) return null;
+    return (reports.get(id) || []).find((x) => x.user_id === st.user.id) || null;
+  }
+
+  function saveDraft() {
+    if (!selected || !canSave) return;
+    const r = selected;
+    const draft = drafts.get(r.id);
+    if (!draft) return;
+    const mine = myReport(r.id);
+    const data = Object.assign({}, mine ? mine.data : {});
+    Object.keys(draft).forEach((k) => {
+      if (draft[k] === null) delete data[k];
+      else data[k] = draft[k];
+    });
+    const btn = $("fp-edit-save");
+    const status = $("fp-edit-status");
+    btn.disabled = true;
+    status.textContent = "Saving…";
+    API.saveAmenityReport(want.building, r.id, data).then((row) => {
+      const list = (reports.get(r.id) || []).filter((x) => x !== mine);
+      if (row) list.push({ room: r.id, user_id: row.user_id, data: row.data || {}, updated_at: row.updated_at });
+      if (list.length) reports.set(r.id, list);
+      else reports.delete(r.id);
+      drafts.delete(r.id);
+      rebuildRoom(r.id);
+      if (selected === r) { showAmenities(r); loadEditor(r); }
+      if (activeFilters.size) applyFilters();
+      status.textContent = "Saved. Thanks for updating this room!";
+    }).catch((err) => {
+      status.textContent = "Could not save: " + err.message;
+    }).then(() => { btn.disabled = false; });
+  }
+
+  // Save button / sign-in link / note under the editor, for room r
+  function updateFoot(r) {
+    const dirty = drafts.has(r.id);
+    const save = $("fp-edit-save");
+    const signin = $("fp-edit-signin");
+    const status = $("fp-edit-status");
+    $("fp-edit-reset").hidden = !dirty;
+    if (!canSave) {
+      save.hidden = true;
+      signin.hidden = true;
+      status.textContent = dirty ? "Changes show on this page only: saving is not set up on this site."
+        : "Slide or click to set a value. Leave it on N/A if you are not sure.";
+      return;
+    }
+    const st = API.current();
+    const signedIn = st.status === "signed-in";
+    save.hidden = !signedIn;
+    save.disabled = !dirty;
+    signin.hidden = signedIn || st.status === "loading";
+    signin.href = API.signInHref();
+    if (dirty) status.textContent = signedIn ? "Not saved yet." : "Sign in to save your changes.";
+    else status.textContent = "Slide or click to set a value. Leave it on N/A if you are not sure.";
   }
 
   function loadEditor(r) {
     const info = amenities[r.id] || {};
     editors.forEach((ed, key) => ed.show(info[key]));
-    $("fp-edit-reset").hidden = !editedRooms.has(r.id);
-    $("fp-edit-status").textContent = editedRooms.has(r.id) ? MSG_UNSAVED : "Changes are not saved.";
+    updateFoot(r);
   }
 
   /* ---------------- photos strip in the details panel ---------------- */
