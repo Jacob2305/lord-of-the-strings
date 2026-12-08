@@ -99,7 +99,7 @@
     { key: "noise",        label: "Noise",         show: (v) => LEVELS.noise[v] || null },
     { key: "hours",        label: "Hours",         show: (v) => (typeof v === "string" && v.trim()) || null },
   ];
-  // file values, then students' saved updates on top (newest wins per field)
+  // file values averaged with students' saved updates (API.mergeAmenities)
   function loadAmenities() {
     const fromFile = room.floor.amenities
       ? S.fetchJson(room.floor.amenities).then((json) => (json.rooms || {})[room.id] || null)

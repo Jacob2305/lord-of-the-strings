@@ -881,8 +881,9 @@
   // once (boxes and map filters) as a draft; "Submit Review" (js/reviews.js)
   // saves the review, then calls shared.saveAmenities() to store the draft in
   // Supabase as the student's own report for the room (one per student per
-  // room, like reviews; see amenity_reports in supabase/schema.sql). For each
-  // field the newest saved report wins over the amenities file.
+  // room, like reviews; see amenity_reports in supabase/schema.sql). What a room
+  // shows is the average of the amenities file and every saved report
+  // (API.mergeAmenities in js/backend.js).
   const EDIT_KIND = {
     capacity: "number", outlets: "level", wifi: "level", noise: "level", hours: "text",
   };

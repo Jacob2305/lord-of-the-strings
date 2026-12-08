@@ -126,8 +126,10 @@ The filter rules are `FILTERS` in `js/floor.js`.
 also has amenity controls: sliders for outlets, Wi-Fi and noise, and boxes for
 seats and hours, each starting at N/A. Changes show at once in the amenity boxes
 and the filters; **Submit Review** posts the review and then saves them in
-Supabase (`amenity_reports`, one per student per room). For each field the
-newest saved report wins over the amenities file. Microwave and natural light
+Supabase (`amenity_reports`, one per student per room). What a room shows is
+the average of the amenities file and every student's report: outlets, Wi-Fi and
+noise by average step on their scale (Quiet + Loud = Moderate), seats by average
+number, hours by newest. Microwave and natural light
 are no longer shown, even if a file still has them.
 
 For another floor, add an `amenities-<floor>.json` and point that floor's

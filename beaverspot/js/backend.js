@@ -242,11 +242,28 @@
   }
 
   // File amenities for one room + that room's reports (oldest first) -> what to show.
-  // For each field the newest report that has it wins over the file.
+  // Each student's report is one vote, and the file's value (checked in person)
+  // is one more. Per field:
+  //   outlets, wifi, noise: the average step on the scale, rounded
+  //     (e.g. "quiet" + "loud" -> "moderate")
+  //   capacity: the average, rounded to a whole seat
+  //   anything else (hours, true/false): the newest value
   // Returns { info, reportCount, lastReport } (info is null when there is nothing at all).
+  const SCALES = {
+    outlets: ["none", "few", "some", "many", "every-seat"],
+    wifi: ["none", "weak", "ok", "good", "excellent"],
+    noise: ["silent", "quiet", "moderate", "loud"],
+  };
   function mergeAmenities(fileInfo, reports) {
+    const votes = [fileInfo || {}].concat(reports.map((r) => r.data || {}));
     const info = Object.assign({}, fileInfo || {});
-    reports.forEach((r) => Object.assign(info, r.data));
+    reports.forEach((r) => Object.assign(info, r.data));   // newest wins, then averaged below
+    Object.keys(SCALES).forEach((k) => {
+      const steps = votes.map((v) => SCALES[k].indexOf(v[k])).filter((i) => i >= 0);
+      if (steps.length) info[k] = SCALES[k][Math.round(steps.reduce((a, b) => a + b, 0) / steps.length)];
+    });
+    const seats = votes.map((v) => v.capacity).filter((n) => Number.isInteger(n) && n >= 0);
+    if (seats.length) info.capacity = Math.round(seats.reduce((a, b) => a + b, 0) / seats.length);
     const last = reports.length ? reports[reports.length - 1].updated_at : null;
     return { info: Object.keys(info).length ? info : null, reportCount: reports.length, lastReport: last };
   }

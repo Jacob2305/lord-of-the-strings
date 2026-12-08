@@ -7,10 +7,8 @@
     "Every field is optional: leave out what you haven't checked and the page shows 'Not checked'.",
     "capacity: number of seats.",
     "outlets: \"none\" | \"few\" | \"some\" | \"many\" | \"every-seat\".",
-    "microwave: true if there is a microwave in the room, else false.",
     "wifi: \"none\" | \"weak\" | \"ok\" | \"good\" | \"excellent\".",
     "noise: \"silent\" | \"quiet\" | \"moderate\" | \"loud\".",
-    "naturalLight: true if the room has windows to the outside, else false.",
     "hours: free text, e.g. \"Mon–Fri 8am–10pm\".",
     "notes: free text, one short sentence.",
     "checked: date you checked the room, \"YYYY-MM-DD\".",
@@ -20,14 +18,447 @@
     "6313": {
       "capacity": 30,
       "outlets": "some",
-      "microwave": false,
       "wifi": "good",
       "noise": "quiet",
-      "naturalLight": true,
       "hours": "Mon–Fri 8am–10pm",
       "notes": "Classroom; open for study when no class is scheduled.",
       "checked": "2026-10-17"
     }
   },
-  "rooms": {}
+  "rooms": {
+    "6106": {
+      "capacity": 4,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6110": {
+      "capacity": 30,
+      "outlets": "many",
+      "wifi": "excellent",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6120": {
+      "capacity": 20,
+      "outlets": "many",
+      "wifi": "excellent",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6123": {
+      "capacity": 40,
+      "outlets": "every-seat",
+      "wifi": "weak",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6132": {
+      "capacity": 25,
+      "outlets": "none",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6142": {
+      "capacity": 24,
+      "outlets": "some",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6144": {
+      "capacity": 24,
+      "outlets": "none",
+      "wifi": "weak",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6208": {
+      "capacity": 20,
+      "outlets": "every-seat",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6211": {
+      "capacity": 20,
+      "outlets": "many",
+      "wifi": "excellent",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6215": {
+      "capacity": 4,
+      "outlets": "every-seat",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6267": {
+      "capacity": 40,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6278": {
+      "capacity": 40,
+      "outlets": "none",
+      "wifi": "weak",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6302": {
+      "capacity": 35,
+      "outlets": "few",
+      "wifi": "weak",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6303": {
+      "capacity": 24,
+      "outlets": "some",
+      "wifi": "ok",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6304": {
+      "capacity": 30,
+      "outlets": "few",
+      "wifi": "ok",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6305": {
+      "capacity": 20,
+      "outlets": "every-seat",
+      "wifi": "excellent",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6306": {
+      "capacity": 20,
+      "outlets": "few",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6307": {
+      "capacity": 35,
+      "outlets": "every-seat",
+      "wifi": "excellent",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6308": {
+      "capacity": 24,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6309": {
+      "capacity": 30,
+      "outlets": "some",
+      "wifi": "ok",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6310": {
+      "capacity": 4,
+      "outlets": "few",
+      "wifi": "good",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6311": {
+      "capacity": 30,
+      "outlets": "none",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6312": {
+      "capacity": 8,
+      "outlets": "many",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6313": {
+      "capacity": 30,
+      "outlets": "none",
+      "wifi": "excellent",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6314": {
+      "capacity": 30,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6315": {
+      "capacity": 20,
+      "outlets": "every-seat",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6317": {
+      "capacity": 30,
+      "outlets": "every-seat",
+      "wifi": "ok",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6318": {
+      "capacity": 4,
+      "outlets": "many",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6319": {
+      "capacity": 40,
+      "outlets": "some",
+      "wifi": "ok",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6320": {
+      "capacity": 35,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6321": {
+      "capacity": 24,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6322": {
+      "capacity": 30,
+      "outlets": "some",
+      "wifi": "excellent",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6324": {
+      "capacity": 30,
+      "outlets": "some",
+      "wifi": "ok",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6325": {
+      "capacity": 30,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6326": {
+      "capacity": 25,
+      "outlets": "every-seat",
+      "wifi": "ok",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6327": {
+      "capacity": 30,
+      "outlets": "every-seat",
+      "wifi": "excellent",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6328": {
+      "capacity": 25,
+      "outlets": "every-seat",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6329": {
+      "capacity": 12,
+      "outlets": "some",
+      "wifi": "excellent",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6330": {
+      "capacity": 40,
+      "outlets": "some",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6331": {
+      "capacity": 4,
+      "outlets": "many",
+      "wifi": "excellent",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6332": {
+      "capacity": 25,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6333": {
+      "capacity": 4,
+      "outlets": "few",
+      "wifi": "ok",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6335": {
+      "capacity": 40,
+      "outlets": "none",
+      "wifi": "good",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6336": {
+      "capacity": 30,
+      "outlets": "none",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6337": {
+      "capacity": 8,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6338": {
+      "capacity": 20,
+      "outlets": "many",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6339": {
+      "capacity": 4,
+      "outlets": "every-seat",
+      "wifi": "weak",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6343": {
+      "capacity": 4,
+      "outlets": "every-seat",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6344": {
+      "capacity": 8,
+      "outlets": "every-seat",
+      "wifi": "weak",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6347": {
+      "capacity": 12,
+      "outlets": "many",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6348": {
+      "capacity": 40,
+      "outlets": "every-seat",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6351": {
+      "capacity": 30,
+      "outlets": "every-seat",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6352": {
+      "capacity": 20,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6355": {
+      "capacity": 30,
+      "outlets": "many",
+      "wifi": "good",
+      "noise": "moderate",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6356": {
+      "capacity": 40,
+      "outlets": "none",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6359": {
+      "capacity": 24,
+      "outlets": "some",
+      "wifi": "weak",
+      "noise": "silent",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6360": {
+      "capacity": 35,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6363": {
+      "capacity": 30,
+      "outlets": "some",
+      "wifi": "good",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6364": {
+      "capacity": 4,
+      "outlets": "every-seat",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6367": {
+      "capacity": 40,
+      "outlets": "every-seat",
+      "wifi": "ok",
+      "noise": "loud",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6368": {
+      "capacity": 4,
+      "outlets": "every-seat",
+      "wifi": "ok",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    },
+    "6371": {
+      "capacity": 25,
+      "outlets": "none",
+      "wifi": "weak",
+      "noise": "quiet",
+      "notes": "Demo data (made-up values for testing the filters)."
+    }
+  }
 }

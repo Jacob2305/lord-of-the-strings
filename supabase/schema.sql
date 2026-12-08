@@ -103,8 +103,8 @@ create index if not exists room_photos_user_idx on public.room_photos (user_id);
 -- ---------------- amenity_reports: what each student says a room has ----------------
 -- One row per user per room, editable (like reviews). data holds only the fields
 -- the student filled in, e.g. {"noise": "quiet", "outlets": "many", "microwave": false}.
--- The site shows, for each field, the newest report that has it, over the
--- amenities file. Allowed keys and values match AMENITY_FIELDS in js/floor.js.
+-- The site shows the average of the amenities file and every report
+-- (mergeAmenities in js/backend.js). Allowed keys and values match AMENITY_FIELDS in js/floor.js.
 create table if not exists public.amenity_reports (
   id         bigint generated always as identity primary key,
   room_id    text not null references public.rooms (id) on delete cascade,
