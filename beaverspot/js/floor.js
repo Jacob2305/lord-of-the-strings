@@ -360,6 +360,7 @@
     buildLegend();
     prepareLabels();
     buildList();
+    markPhotos();
     buildFilters();
     buildEditor();
     bindEvents();
@@ -1096,6 +1097,25 @@
     const info = amenities[r.id] || {};
     editors.forEach((ed, key) => ed.show(info[key]));
     updateFoot(r);
+  }
+
+  /* ---------------- rooms with photos, in the room picker ---------------- */
+  // Marks a picker tile with .has-photos (yellow bar) when the room has a
+  // published photo (data/photos/<building>.json) or a student upload. A tile
+  // with reviews gets .has-reviews (orange bar, js/reviews.js), which wins.
+  function markPhotos() {
+    const S = window.BeaverSite;
+    const ids = rooms.filter((r) => r.li).map((r) => r.id);
+    const published = S && S.roomPhotos
+      ? Promise.all(ids.map((id) => S.roomPhotos(want.building, id).then((l) => (l.length ? id : null))))
+        .then((found) => new Set(found.filter(Boolean)))
+      : Promise.resolve(new Set());
+    const uploads = API && API.photoRoomsFor
+      ? API.photoRoomsFor(want.building).catch((err) => { console.warn("Could not load photo list: " + err.message); return new Set(); })
+      : Promise.resolve(new Set());
+    Promise.all([published, uploads]).then(([a, b]) => {
+      rooms.forEach((r) => { if (r.li) r.li.classList.toggle("has-photos", a.has(r.id) || b.has(r.id)); });
+    });
   }
 
   /* ---------------- photos strip in the details panel ---------------- */

@@ -812,7 +812,13 @@ body[data-theme="dark"] .fp-side { box-shadow: 2px 0 14px rgba(0, 0, 0, 0.3); }
   to { stroke-opacity: 1; }
 }
 
-#fp-list li.has-reviews button { box-shadow: inset 0 -3px 0 #f59e0b; }
+/* picker tiles: yellow bar = photos only (js/floor.js), orange bar = has reviews (wins) */
+#fp-list li.has-photos button:not([aria-current="true"]) { border-color: #facc15; box-shadow: inset 0 -4px 0 #facc15; }
+#fp-list li.has-photos button:not([aria-current="true"]):not(:hover) { background: #fef9c3; }
+#fp-list li.has-reviews button:not([aria-current="true"]) { border-color: #f97316; box-shadow: inset 0 -4px 0 #f97316; }
+#fp-list li.has-reviews button:not([aria-current="true"]):not(:hover) { background: #ffedd5; }
+body[data-theme="dark"] #fp-list li.has-photos button:not([aria-current="true"]):not(:hover) { background: #3d3510; }
+body[data-theme="dark"] #fp-list li.has-reviews button:not([aria-current="true"]):not(:hover) { background: #4a2610; }
 
 /* ============ ROOM PROFILE LINK + ACCOUNT BITS (js/reviews.js) ============ */
 .fp-room-link {

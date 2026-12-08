@@ -268,6 +268,16 @@
   }
 
   /* ---------------- photos ---------------- */
+  // Set of room ids (without the building) that have at least one student photo
+  function photoRoomsFor(building) {
+    return ready().then((sb) => {
+      if (!sb) return new Set();
+      const prefix = String(building).toLowerCase() + "-";
+      return sb.from("room_photos").select("room_id").like("room_id", prefix + "%").limit(5000)
+        .then(unwrap)
+        .then((rows) => new Set(rows.map((r) => r.room_id.slice(prefix.length))));
+    });
+  }
   // newest first; each also has .url (public link to the file)
   function listPhotos(building, room) {
     return ready().then((sb) => {
@@ -431,7 +441,7 @@
     updateProfile, uploadAvatar, refreshProfile,
     ratingsFor, listReviews, saveReview, deleteReview, myReviews,
     amenityReportsFor, mergeAmenities, saveAmenityReport,
-    listPhotos, uploadPhoto, deletePhoto, shrinkImage,
+    listPhotos, photoRoomsFor, uploadPhoto, deletePhoto, shrinkImage,
     avatar, stars, formatDate, signInHref, safeNext, googleAuth: !!cfg.googleAuth,
   };
 

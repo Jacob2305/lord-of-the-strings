@@ -46,5 +46,32 @@
       "credit": "CCNY Libraries",
       "source": "https://library.ccny.cuny.edu/sciencelibrary"
     }
+  ],
+  "MR1": [
+    {
+      "src": "images/rooms/marshak/MR1-1.jpg",
+      "alt": "View down the steep rows of wood-top desks in Marshak Lecture Hall 1 toward a lab demonstration bench, blackboards and a periodic table at the front",
+      "caption": "Marshak Lecture Hall 1 after its summer 2014 renovation",
+      "credit": "CCNY Campus Planning & Facilities",
+      "source": "https://www.ccny.cuny.edu/sites/default/files/facilities/upload/-342620670-Summer-14-Classroom-renovations-sep-2-1.pdf"
+    }
+  ],
+  "MR2": [
+    {
+      "src": "images/rooms/marshak/MR2-1.jpg",
+      "alt": "Marshak Lecture Hall 2 seen from the back: long rows of wood-top desks with orange seats facing two projection screens and lab benches",
+      "caption": "Marshak Lecture Hall 2 after its summer 2014 renovation",
+      "credit": "CCNY Campus Planning & Facilities",
+      "source": "https://www.ccny.cuny.edu/sites/default/files/facilities/upload/-342620670-Summer-14-Classroom-renovations-sep-2-1.pdf"
+    }
+  ],
+  "MR4": [
+    {
+      "src": "images/rooms/marshak/MR4-1.jpg",
+      "alt": "Tiered aisle stairs with white anti-slip strips beside rows of wood-top desks and blue swivel seats in Marshak Lecture Hall 4",
+      "caption": "Seating and aisle stairs in Marshak Lecture Hall 4 (2014 renovation)",
+      "credit": "CCNY Campus Planning & Facilities",
+      "source": "https://www.ccny.cuny.edu/sites/default/files/facilities/upload/-342620670-Summer-14-Classroom-renovations-sep-2-1.pdf"
+    }
   ]
 }

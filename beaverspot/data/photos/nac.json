@@ -82,5 +82,75 @@
       "credit": "CCNY Division of Humanities & the Arts",
       "source": "https://www.ccny.cuny.edu/humanities/blog/ha-teams-architecture-students-transform-vacant-room-flexible-student-centered-hub"
     }
+  ],
+  "1214": [
+    {
+      "src": "images/rooms/nac/1214-1.jpg",
+      "alt": "View from the stage of the Aronow Theater: rows of red seats rising toward the back, filled with a large audience of students",
+      "caption": "Aronow Theater, packed for a student event",
+      "credit": "CCNY Club Relations & Reservations",
+      "source": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/"
+    }
+  ],
+  "1209": [
+    {
+      "src": "images/rooms/nac/1209-1.jpg",
+      "alt": "Small conference room with a long dark table, black mesh chairs, a pull-down projection screen and a wall clock",
+      "caption": "NAC 1/209 student conference room",
+      "credit": "CCNY Club Relations & Reservations",
+      "source": "https://groups.ccny.cuny.edu/clubreg/club-spaces-diagrams/"
+    }
+  ],
+  "1211": [
+    {
+      "src": "images/rooms/nac/1211-1.jpg",
+      "alt": "Doorway marked 1/211 InterFaith Space with a shoe rack outside and green prayer rugs on a light wood floor inside, behind black partitions",
+      "caption": "Entrance to the Interfaith & Meditation Space",
+      "credit": "The Paper / Abel Lockhart",
+      "source": "https://www.thepaperccny.online/post/the-closure-and-revamping-of-the-interfaith-meditation-space-in-the-north-academic-center"
+    }
+  ],
+  "1511": [
+    {
+      "src": "images/rooms/nac/1511-1.jpg",
+      "alt": "Door sign reading Computer Lab, Artino Mathematics Tutoring Center, Mathematics Dept., with students working at computers in the room behind it",
+      "caption": "Artino Mathematics Tutoring Center",
+      "credit": "The Paper / Rex Kwon",
+      "source": "https://www.thepaperccny.online/post/more-than-numbers-a-look-into-the-artino-mathematics-tutoring-center-at-ccny"
+    }
+  ],
+  "1101B": [
+    {
+      "src": "images/rooms/nac/1101B-1.jpg",
+      "alt": "Staff member in an orange sweater at the LGBTQ+ Student Center front desk, under a sign with the Progress Pride flag, beside a monthly events calendar and flyers",
+      "caption": "Front desk of the LGBTQ+ Student Center",
+      "credit": "Harlem View / Elizabeth Reich",
+      "source": "https://harlemview.com/city-college/2023/11/lgbtq-student-center-provides-safe-haven/"
+    }
+  ],
+  "6316": [
+    {
+      "src": "images/rooms/nac/6316-1.jpg",
+      "alt": "Black-and-white photo of wooden bookshelves topped with plants and a wire globe, chairs in front, and a wall plaque reading The Simon H. Rifkind Center for the Humanities",
+      "caption": "Bookshelves and dedication plaque in the Rifkind Center",
+      "credit": "The Rifkind Center for the Humanities and Arts, CCNY",
+      "source": "https://rifkindcenter.org/"
+    },
+    {
+      "src": "images/rooms/nac/6316-2.jpg",
+      "alt": "Black-and-white photo of an empty seminar room with long joined tables, rows of chairs, a ceiling projector and a screen, and windows looking out over treetops",
+      "caption": "Rifkind Center seminar room",
+      "credit": "The Rifkind Center for the Humanities and Arts, CCNY",
+      "source": "https://rifkindcenter.org/"
+    }
+  ],
+  "5304-5331": [
+    {
+      "src": "images/rooms/nac/5304-5331-1.jpg",
+      "alt": "A narrow aisle with a red carpet running between tall shelves full of colorful book spines, under a strip of fluorescent lights",
+      "caption": "Book stacks in Cohen Library",
+      "credit": "Wikimedia Commons / Paul Lowry (CC BY 2.0)",
+      "source": "https://commons.wikimedia.org/wiki/File:Library_shelves,_City_College_of_New_York,_February_2008.jpg"
+    }
   ]
 }
