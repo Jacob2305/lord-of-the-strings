@@ -87,46 +87,72 @@
   }
 
   /* ---------------- amenities (same fields as the floor page) ---------------- */
-  const LEVELS = {
-    outlets: { none: "None", few: "A few", some: "Some", many: "Many", "every-seat": "At every seat" },
-    wifi: { none: "None", weak: "Weak", ok: "OK", good: "Good", excellent: "Excellent" },
-    noise: { silent: "Silent", quiet: "Quiet", moderate: "Moderate", loud: "Loud" },
-  };
-  const AMENITY_FIELDS = [
-    { key: "capacity",     label: "Seats",         show: (v) => (Number.isInteger(v) && v >= 0 ? String(v) : null) },
-    { key: "outlets",      label: "Outlets",       show: (v) => LEVELS.outlets[v] || null },
-    { key: "wifi",         label: "Wi-Fi",         show: (v) => LEVELS.wifi[v] || null },
-    { key: "noise",        label: "Noise",         show: (v) => LEVELS.noise[v] || null },
-    { key: "hours",        label: "Hours",         show: (v) => (typeof v === "string" && v.trim()) || null },
-  ];
-  // file values averaged with students' saved updates (API.mergeAmenities)
+  // What shows = the floor's amenities file averaged with every student's
+  // saved report (API.mergeAmenities), plus this visitor's unsaved changes
+  // from the review form (amenDraft), which save with "Post review".
+  const AMENITY_FIELDS = window.BeaverAmenities.FIELDS;
+  let amenFile = null;      // this room's entry in the amenities file
+  let amenReports = [];     // students' saved reports, oldest first
+  let amenDraft = {};       // { field: value or null } changed in the form, not saved yet
+  let amenEditor = null;    // the controls in the review form, once built
   function loadAmenities() {
     const fromFile = room.floor.amenities
       ? S.fetchJson(room.floor.amenities).then((json) => (json.rooms || {})[room.id] || null)
         .catch((err) => { console.warn("Could not load amenities: " + err.message); return null; })
       : Promise.resolve(null);
     const fromUsers = API && API.configured ? API.amenityReportsFor(room.building.id, room.id) : Promise.resolve([]);
-    Promise.all([fromFile, fromUsers]).then(([file, reps]) => {
-      const merged = API && API.mergeAmenities ? API.mergeAmenities(file, reps) : { info: file, reportCount: 0 };
-      const info = merged.info;
-      if (!info) return;
-      const list = $("rm-amen");
-      list.replaceChildren(...AMENITY_FIELDS.map((f) => {
-        const v = info[f.key];
-        const text = v === undefined || v === null ? null : (f.show(v) || String(v));
-        return h("div", { class: text === null ? "is-unknown" : null }, [
-          h("dt", { text: f.label }), h("dd", { text: text === null ? "Not checked" : text })]);
-      }));
-      list.hidden = false;
-      $("rm-amen-empty").hidden = true;
-      const bits = [info.notes, info.checked ? "Checked " + info.checked + "." : ""].filter(Boolean);
-      if (merged.reportCount) {
-        bits.push("Updated by " + merged.reportCount + (merged.reportCount === 1 ? " student" : " students") +
-          ", last on " + API.formatDate(merged.lastReport) + ".");
-      }
-      $("rm-amen-extra").textContent = bits.join(" ");
-      $("rm-amen-extra").hidden = !bits.length;
+    return Promise.all([fromFile, fromUsers]).then(([file, reps]) => {
+      amenFile = file;
+      amenReports = reps;
+      renderAmenities();
+      if (amenEditor) amenEditor.show(amenView().info || {});
     });
+  }
+  function amenView() {
+    const merged = API && API.mergeAmenities ? API.mergeAmenities(amenFile, amenReports)
+      : { info: amenFile, reportCount: 0 };
+    const info = Object.assign({}, merged.info || {});
+    Object.keys(amenDraft).forEach((k) => {
+      if (amenDraft[k] === null) delete info[k];
+      else info[k] = amenDraft[k];
+    });
+    return { info: Object.keys(info).length ? info : null, merged };
+  }
+  function renderAmenities() {
+    const { info, merged } = amenView();
+    const list = $("rm-amen");
+    list.hidden = !info;
+    $("rm-amen-empty").hidden = !!info;
+    if (!info) { list.replaceChildren(); $("rm-amen-extra").hidden = true; return; }
+    list.replaceChildren(...AMENITY_FIELDS.map((f) => {
+      const v = info[f.key];
+      const text = v === undefined || v === null ? null : (f.show(v) || String(v));
+      return h("div", { class: text === null ? "is-unknown" : null }, [
+        h("dt", { text: f.label }), h("dd", { text: text === null ? "Not checked" : text })]);
+    }));
+    const bits = [info.notes, info.checked ? "Checked " + info.checked + "." : ""].filter(Boolean);
+    if (merged.reportCount) {
+      bits.push("Updated by " + merged.reportCount + (merged.reportCount === 1 ? " student" : " students") +
+        ", last on " + API.formatDate(merged.lastReport) + ".");
+    }
+    if (Object.keys(amenDraft).length) bits.push("Your changes save when you post your review.");
+    $("rm-amen-extra").textContent = bits.join(" ");
+    $("rm-amen-extra").hidden = !bits.length;
+  }
+  // save the draft as this student's report (replacing their earlier one);
+  // resolves true when something was saved
+  function saveAmenities() {
+    if (!Object.keys(amenDraft).length) return Promise.resolve(false);
+    const mineRep = amenReports.find((x) => auth.user && x.user_id === auth.user.id);
+    const data = Object.assign({}, mineRep ? mineRep.data : {});
+    Object.keys(amenDraft).forEach((k) => {
+      if (amenDraft[k] === null) delete data[k];
+      else data[k] = amenDraft[k];
+    });
+    return API.saveAmenityReport(room.building.id, room.id, data).then(() => {
+      amenDraft = {};
+      return loadAmenities();
+    }).then(() => true);
   }
 
   /* ---------------- reviews + photos ---------------- */
@@ -277,6 +303,7 @@
     form.append(
       h("h3", { class: "rm-form__title", text: own ? "Your review" : "Rate this room" }),
       h("fieldset", { class: "star-rating" }, [h("legend", { text: "Rating" }), stars]),
+      amenityFieldset(),
       h("div", { class: "field" }, [h("label", { for: "rm-comment", text: "Comment (optional)" }), text]),
       h("div", { class: "rm-row" }, [save, del]),
       status);
@@ -287,9 +314,14 @@
       if (!picked) return say(status, "Pick a star rating.", "error");
       save.disabled = true;
       say(status, "Saving…");
+      let posted = false;
       API.saveReview(room.building.id, room.id, Number(picked.value), text.value.trim())
-        .then(() => refreshReviews("Thanks! Your review is posted."))
-        .catch((err) => { say(status, err.message, "error"); save.disabled = false; });
+        .then(() => { posted = true; return saveAmenities(); })
+        .then((amen) => refreshReviews(amen ? "Thanks! Your review and amenity updates are posted." : "Thanks! Your review is posted."))
+        .catch((err) => {
+          if (!posted) { say(status, err.message, "error"); save.disabled = false; return; }
+          refreshReviews("Your review is posted, but the amenities did not save: " + err.message + " Post again to retry.");
+        });
     });
     if (del) del.addEventListener("click", () => {
       if (!window.confirm("Delete your review of " + roomLabel(room) + "?")) return;
@@ -299,6 +331,21 @@
         .catch((err) => { say(status, err.message, "error"); del.disabled = false; });
     });
     return form;
+  }
+
+  // amenity controls inside the review form (js/amenity-editor.js)
+  function amenityFieldset() {
+    const rows = h("div", { class: "fp-edit-rows" });
+    const ed = amenEditor = window.BeaverAmenities.build(rows, {
+      idPrefix: "rm-edit-",
+      onChange: (key, value) => { amenDraft[key] = value; renderAmenities(); },
+    });
+    ed.show(amenView().info || {});
+    return h("fieldset", { class: "fp-edit rm-edit" }, [
+      h("legend", {}, ["Amenities ", h("span", { class: "fp-edit-opt", text: "(optional)" })]),
+      h("p", { class: "fp-edit-note", text: "Slide or click to set what you saw. Leave it on N/A if you are not sure." }),
+      rows,
+    ]);
   }
 
   function refreshReviews(message) {

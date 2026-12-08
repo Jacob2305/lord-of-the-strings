@@ -10,6 +10,7 @@
   <!-- site.css: shared header + breadcrumb; floor.css: this page -->
   <link rel="stylesheet" href="css/site.css" />
   <link rel="stylesheet" href="css/floor.css" />
+  <link rel="stylesheet" href="css/amenity-editor.css" />
 </head>
 <!-- data-theme-toggle: js/site.js adds the light/dark switch to the header (dark styles are in floor.css) -->
 <body class="themed" data-page="floor" data-theme-toggle>
@@ -118,7 +119,7 @@
           <section class="fp-photos" id="fp-photos" aria-labelledby="fp-photos-title">
             <h3 id="fp-photos-title">Photos</h3>
             <div class="fp-photos-strip" id="fp-photos-strip">
-              <p class="fp-photos-empty">No photos yet. Add one from the room profile.</p>
+              <p class="fp-photos-empty">No photos yet. Be the first to add one.</p>
             </div>
           </section>
 
@@ -142,7 +143,7 @@
 
             <!-- shown instead of the form when accounts are on but nobody is signed in -->
             <p class="fp-review-signin" id="fp-review-signin" hidden>
-              <a id="fp-review-signin-link" href="account.html">Sign in</a> to leave a review.
+              <a id="fp-review-signin-link" href="account.html">Sign in</a> to leave a review or add photos.
             </p>
 
             <details class="fp-add-review" id="fp-add-review">
@@ -177,6 +178,22 @@
                 <p class="fp-review-status" id="fp-review-status" aria-live="polite"></p>
               </form>
             </details>
+
+            <!-- photo upload: js/reviews.js (Supabase Storage, sign-in needed).
+                 The new photo shows in the Photos strip above right away. -->
+            <details class="fp-add-review fp-add-photo" id="fp-add-photo" hidden>
+              <summary>Add a Photo</summary>
+              <form class="fp-review-form fp-photo-form" id="fp-photo-form">
+                <label for="fp-photo-file">Photo</label>
+                <input type="file" id="fp-photo-file" accept="image/jpeg,image/png,image/webp" required />
+                <img class="fp-photo-preview" id="fp-photo-preview" alt="Preview of the photo you picked" hidden />
+                <label for="fp-photo-caption">Caption <span class="fp-edit-opt">(optional)</span></label>
+                <input type="text" id="fp-photo-caption" maxlength="200" placeholder="What does it show?" />
+                <button type="submit" id="fp-photo-submit">Upload Photo</button>
+                <p class="fp-photo-note">Photos are resized before upload. Please don’t include people’s faces without asking.</p>
+                <p class="fp-review-status" id="fp-photo-status" aria-live="polite"></p>
+              </form>
+            </details>
           </section>
 
         </div>
@@ -202,6 +219,7 @@
   <script src="js/places.js"></script>
   <script src="js/backend.js"></script>
   <script src="js/route.js"></script>
+  <script src="js/amenity-editor.js"></script>
   <script src="js/floor.js"></script>
   <script src="js/reviews.js"></script>
 </body>

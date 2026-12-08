@@ -32,6 +32,13 @@
   const signIn = $("fp-review-signin");
   const signInLink = $("fp-review-signin-link");
   const roomLink = $("fp-room-link");
+  const photoAdder = $("fp-add-photo");
+  const photoForm = $("fp-photo-form");
+  const photoFile = $("fp-photo-file");
+  const photoCaption = $("fp-photo-caption");
+  const photoPreview = $("fp-photo-preview");
+  const photoStatus = $("fp-photo-status");
+  const photoBtn = $("fp-photo-submit");
   const EMPTY_TEXT = empty.textContent;
 
   let floor = null;   // { building, floor, roomIds }
@@ -158,6 +165,7 @@
     if (!remote) { adder.hidden = false; signIn.hidden = true; return; }
     const st = auth ? auth.status : "loading";
     adder.hidden = st !== "signed-in";
+    photoAdder.hidden = st !== "signed-in";   // uploads need Supabase and a sign-in
     signIn.hidden = st !== "signed-out";
     if (st === "off") showMessage("Reviews can’t load right now: the accounts service is unreachable.");
     // come back to this floor and room after signing in
@@ -244,6 +252,48 @@
       .finally(() => { deleteBtn.disabled = false; });
   });
 
+  /* ---------------- add a photo (Supabase Storage) ---------------- */
+  let previewUrl = null;
+  function clearPhotoForm() {
+    photoForm.reset();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    photoPreview.hidden = true;
+    photoPreview.removeAttribute("src");
+  }
+  photoFile.addEventListener("change", () => {
+    const f = photoFile.files && photoFile.files[0];
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    photoPreview.hidden = true;
+    photoStatus.textContent = "";
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { photoStatus.textContent = "That isn’t an image file."; return; }
+    previewUrl = URL.createObjectURL(f);
+    photoPreview.src = previewUrl;
+    photoPreview.hidden = false;
+  });
+  photoForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!remote || !room || !room.roomId) return;
+    const f = photoFile.files && photoFile.files[0];
+    if (!f) { photoStatus.textContent = "Choose a photo first."; return; }
+    if (!/^image\//.test(f.type)) { photoStatus.textContent = "That isn’t an image file."; return; }
+    const forRoom = room;
+    photoBtn.disabled = true;
+    photoStatus.textContent = "Shrinking and uploading…";
+    API.uploadPhoto(forRoom.building, forRoom.roomId, f, photoCaption.value.trim())
+      .then(() => {
+        if (room !== forRoom) return;
+        clearPhotoForm();
+        photoStatus.textContent = "Photo added. Thanks!";
+        const fl = window.BeaverFloor;
+        if (fl && fl.refreshPhotos) fl.refreshPhotos();
+      })
+      .catch((err) => { photoStatus.textContent = "Could not upload: " + err.message; })
+      .finally(() => { photoBtn.disabled = false; });
+  });
+
   /* ---------------- follow floor.js and sign-in ---------------- */
   function onFloor(f) {
     floor = f;
@@ -253,6 +303,8 @@
   function onRoom(r) {
     room = r;
     status.textContent = "";
+    clearPhotoForm();
+    photoStatus.textContent = "";
     showRoom();
   }
 
