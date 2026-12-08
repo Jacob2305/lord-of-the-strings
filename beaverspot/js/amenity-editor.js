@@ -3,7 +3,7 @@
    profile (js/room.js): one control per field, each starting at "N/A".
      outlets, wifi, noise: slider (N/A, then the scale's steps)
      capacity: number box; hours: text box
-   window.BeaverAmenities = { LEVELS, FIELDS, build(rowsEl, opts) }
+   window.BeaverAmenities = { LEVELS, FIELDS, build(rowsEl, opts), summary(data) }
      build() fills rowsEl and returns { show(info) } to load a room's values;
      opts.onChange(key, value) runs on every change (value null = N/A);
      opts.idPrefix keeps element ids unique on the page.
@@ -154,5 +154,27 @@ window.BeaverAmenities = (function () {
     return { show: (info) => editors.forEach((ed, key) => ed.show((info || {})[key])) };
   }
 
-  return { LEVELS, FIELDS, build };
+  // A student's report -> a small list of what they set, e.g. "Noise: Quiet",
+  // for showing under their review. Returns null when they set nothing.
+  function summary(data) {
+    if (!data) return null;
+    const items = FIELDS.map((f) => {
+      const v = data[f.key];
+      if (v === undefined || v === null) return null;
+      const li = document.createElement("li");
+      const k = document.createElement("span");
+      k.className = "review-amen__k";
+      k.textContent = f.label;
+      li.append(k, " " + (f.show(v) || String(v)));
+      return li;
+    }).filter(Boolean);
+    if (!items.length) return null;
+    const ul = document.createElement("ul");
+    ul.className = "review-amen";
+    ul.setAttribute("aria-label", "Amenities this student reported");
+    ul.append(...items);
+    return ul;
+  }
+
+  return { LEVELS, FIELDS, build, summary };
 })();

@@ -104,6 +104,9 @@
       body.textContent = r.comment;   // textContent, never innerHTML: comments are user input
       li.append(body);
     }
+    // the amenities this student reported for the room (amenity_reports)
+    const amen = window.BeaverAmenities && window.BeaverAmenities.summary(r.amenities);
+    if (amen) li.append(amen);
     return li;
   }
 
@@ -141,7 +144,9 @@
     own = null;
     fillForm();
     showMessage("Loading reviews…");
-    API.listReviews(room.building, id).then((rows) => {
+    const reportsP = API.amenityReportsFor(room.building, id).catch(() => []);
+    Promise.all([API.listReviews(room.building, id), reportsP]).then(([rows, reports]) => {
+      const byUser = new Map(reports.map((x) => [x.user_id, x.data]));
       if (mine !== request) return;
       const uid = auth && auth.user ? auth.user.id : null;
       own = rows.find((r) => r.user_id === uid) || null;
@@ -154,6 +159,7 @@
         author: (r.author && r.author.display_name) || "Student",
         date: API.formatDate(r.updated_at || r.created_at),
         mine: r === own,
+        amenities: byUser.get(r.user_id) || null,
       })));
     }).catch((err) => {
       if (mine === request) showMessage("Could not load reviews: " + err.message);

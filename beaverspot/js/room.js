@@ -106,6 +106,7 @@
       amenReports = reps;
       renderAmenities();
       if (amenEditor) amenEditor.show(amenView().info || {});
+      if (loaded) renderReviewList();
     });
   }
   function amenView() {
@@ -220,7 +221,11 @@
       return h("li", {}, [btn]);
     }));
 
-    // reviews
+    renderReviewList();
+    renderForms();
+  }
+
+  function renderReviewList() {
     const list = $("rm-reviews");
     $("rm-review-count").textContent = reviews.length ? String(reviews.length) : "";
     const empty = $("rm-reviews-empty");
@@ -229,7 +234,6 @@
     // your own review first
     const sorted = reviews.slice().sort((a, b) => (mine(b) ? 1 : 0) - (mine(a) ? 1 : 0));
     list.replaceChildren(...sorted.map(reviewCard));
-    renderForms();
   }
 
   function reviewCard(r) {
@@ -245,6 +249,8 @@
         h("span", { class: "rm-stars", text: API.stars(r.rating), "aria-label": r.rating + " out of 5 stars", role: "img" }),
       ]),
       r.comment ? h("p", { class: "rm-review__text", text: r.comment }) : null,
+      // the amenities this student reported for the room (amenity_reports)
+      window.BeaverAmenities.summary((amenReports.find((x) => x.user_id === r.user_id) || {}).data),
     ]);
   }
 
