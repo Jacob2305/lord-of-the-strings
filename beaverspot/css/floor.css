@@ -347,13 +347,11 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-amenities-empty[hidden] { display: none; }
 
 /* ---------- "Update amenities" editor (saved via Supabase) ---------- */
-.fp-edit { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
-.fp-edit summary {
-  cursor: pointer; width: fit-content; padding: 0.45rem 0.1rem;
-  font-weight: 600; color: var(--brand); border-radius: 5px;
-}
-.fp-edit summary:hover { text-decoration: underline; }
-.fp-edit-rows { display: grid; gap: 1.1rem; margin-top: 0.75rem; }
+.fp-edit { margin: 0.25rem 0 0; padding: 0.9rem 0 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }
+.fp-edit legend { padding: 0 0.5rem 0 0; font-weight: 600; font-size: 0.92rem; }
+.fp-edit-opt { font-weight: 400; color: var(--muted); }
+.fp-edit .fp-edit-note { margin: 0.2rem 0 0; }
+.fp-edit-rows { display: grid; gap: 1.1rem 2.5rem; margin-top: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
 .fp-edit-row { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.75rem; }
 .fp-edit-label { font-weight: 600; font-size: 0.95rem; }
 .fp-edit-row output {
@@ -423,21 +421,6 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-edit-text input:focus { border-color: var(--brand); }
 
 .fp-edit-note { margin: 1rem 0 0; font-size: 0.85rem; color: var(--muted); }
-.fp-edit-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
-.fp-edit-save {
-  flex: 1 1 auto; text-align: center; text-decoration: none;
-  border: 0; border-radius: 999px; padding: 0.6rem 1.1rem;
-  font: inherit; font-size: 0.95rem; font-weight: 700; background: var(--brand); color: var(--fp-on-brand, #fff); cursor: pointer;
-}
-.fp-edit-save:hover { background: var(--brand-dark); }
-.fp-edit-save:disabled { background: var(--border-strong); color: var(--muted); cursor: default; }
-.fp-edit-save[hidden] { display: none; }
-.fp-edit-reset {
-  flex: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.55rem 0.9rem;
-  font: inherit; font-size: 0.85rem; background: var(--card); color: var(--text); cursor: pointer;
-}
-.fp-edit-reset:hover { border-color: var(--brand); color: var(--brand); }
-.fp-edit-reset[hidden] { display: none; }
 .fp-details-close {
   position: absolute; top: 0.6rem; right: 0.6rem;
   width: 40px; height: 40px; border: 0; border-radius: 50%;
@@ -617,14 +600,11 @@ body[data-theme="dark"] .fp-list button:not([aria-current="true"]):not(:hover) {
 .fp-list button:focus-visible,
 .fp-series button:focus-visible,
 .fp-filters button:focus-visible,
-.fp-edit summary:focus-visible,
 .fp-edit-level input:focus-visible,
 .fp-edit-steps button:focus-visible,
-.fp-edit-save:focus-visible,
 .fp-edit-pair button:focus-visible,
 .fp-edit-number input:focus-visible,
 .fp-edit-text input:focus-visible,
-.fp-edit-reset:focus-visible,
 .fp-filter-clear:focus-visible,
 .topbar a:focus-visible {
   outline: 3px solid var(--accent);
@@ -745,7 +725,7 @@ body[data-theme="dark"] .fp-list button:not([aria-current="true"]):not(:hover) {
   font: inherit;
 }
 
-.fp-review-form button {
+.fp-review-form > button {
   background: var(--brand);
   color: var(--fp-on-brand);
   padding: 0.8rem;
@@ -756,7 +736,7 @@ body[data-theme="dark"] .fp-list button:not([aria-current="true"]):not(:hover) {
   margin-top: 0.5rem;
 }
 
-.fp-review-form button:hover {
+.fp-review-form > button:hover {
   background: var(--brand-dark);
 }
 
@@ -814,7 +794,7 @@ body, .fp-side, .fp-stage, .fp-details, .review-card {
 }
 
 body[data-theme="dark"] .fp-floor-note { background-color: #3d2f1a; color: var(--text); }
-body[data-theme="dark"] .fp-review-form button:hover { background: #dcc4f3; }
+body[data-theme="dark"] .fp-review-form > button:hover { background: #dcc4f3; }
 body[data-theme="dark"] .star-rating label { color: #5a4b56; }
 body[data-theme="dark"] .fp-side { box-shadow: 2px 0 14px rgba(0, 0, 0, 0.3); }
 
@@ -855,7 +835,7 @@ body[data-theme="dark"] .fp-side { box-shadow: 2px 0 14px rgba(0, 0, 0, 0.3); }
 }
 .fp-review-form .fp-review-delete:hover { background: #b42318; color: #fff; }
 .fp-review-form .fp-review-delete[hidden] { display: none; }
-.fp-review-form button[disabled] { opacity: 0.6; cursor: progress; }
+.fp-review-form > button[disabled] { opacity: 0.6; cursor: progress; }
 
 /* ---------- directions: route line, start points, end pin ---------- */
 .fp-route path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }

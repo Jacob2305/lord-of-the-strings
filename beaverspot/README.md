@@ -109,26 +109,26 @@ entry show "No amenity info for this room yet."
 
 ```json
 "rooms": {
-  "6313": { "capacity": 30, "outlets": "some", "microwave": false, "wifi": "good",
-            "noise": "quiet", "naturalLight": true, "hours": "Mon–Fri 8am–10pm",
-            "checked": "2026-10-17" }
+  "6313": { "capacity": 30, "outlets": "some", "wifi": "good",
+            "noise": "quiet", "hours": "Mon–Fri 8am–10pm", "checked": "2026-10-17" }
 }
 ```
 
 A misspelled value (say `"noise": "lowd"`) still shows on the page as typed, and
 the browser console logs a warning naming the room, so typos are easy to spot.
 The **Filter by amenity** buttons on the floor page (Quiet, Outlets, Good Wi-Fi,
-Natural light, Microwave, 6+ seats) use this file: rooms matching every chosen
+6+ seats) use this file: rooms matching every chosen
 filter are highlighted on the map and listed in the sidebar. A room only matches
 if its entry has the field the filter checks, so unfilled rooms never show up.
 The filter rules are `FILTERS` in `js/floor.js`.
 
-**Update amenities** (in a room's details panel) lets anyone change that room's
-amenities on the page: sliders for outlets, Wi-Fi and noise, Yes/No for microwave
-and natural light, and boxes for seats and hours. Changes show at once in the
-amenity boxes and the filters, but this is front end only: nothing is saved, and
-reloading the page brings back what's in `amenities-6.json`. "Reset room" undoes
-a room's changes. Saving edits is planned for the final.
+**Amenities in "Leave a Review"**: the review form in a room's details panel
+also has amenity controls: sliders for outlets, Wi-Fi and noise, and boxes for
+seats and hours, each starting at N/A. Changes show at once in the amenity boxes
+and the filters; **Submit Review** posts the review and then saves them in
+Supabase (`amenity_reports`, one per student per room). For each field the
+newest saved report wins over the amenities file. Microwave and natural light
+are no longer shown, even if a file still has them.
 
 For another floor, add an `amenities-<floor>.json` and point that floor's
 `"amenities"` entry in `data/buildings.json` at it.
@@ -147,7 +147,7 @@ account pages saying accounts are not set up yet.
    `supabase/schema.sql`, *Run*. This makes the tables, the security rules (Row
    Level Security), the `room-photos` and `avatars` storage buckets and their
    upload rules. It is safe to run again after changes (run it again after pulling
-   a change to it, e.g. the `amenity_reports` table that saves "Update amenities").
+   a change to it, e.g. the `amenity_reports` table that saves the amenities in "Leave a Review").
 3. **Load the rooms.** Same place: paste `supabase/seed.sql`, *Run*. Reviews and
    photos can only point at rooms in this table. When a floor is added, run
    `node supabase/seed-rooms.mjs` from the repo root to regenerate `seed.sql`,

@@ -129,21 +129,6 @@
             <p class="fp-amenities-extra" id="fp-amenities-extra" hidden></p>
             <p class="fp-amenities-empty" id="fp-amenities-empty">No amenity info for this room yet.</p>
 
-            <!-- editor: one control per amenity, built by js/floor.js (buildEditor).
-                 Changes show at once; "Save" stores them in Supabase (amenity_reports),
-                 sign-in needed. -->
-            <details class="fp-edit" id="fp-edit">
-              <summary>Update amenities</summary>
-              <form class="fp-edit-form" id="fp-edit-form" aria-label="Update amenities">
-                <div class="fp-edit-rows" id="fp-edit-rows"></div>
-                <p class="fp-edit-note" id="fp-edit-status" aria-live="polite"></p>
-                <div class="fp-edit-foot">
-                  <button type="submit" class="fp-edit-save" id="fp-edit-save" hidden>Save amenities</button>
-                  <a class="fp-edit-save" id="fp-edit-signin" href="account.html" hidden>Sign in to save</a>
-                  <button type="button" class="fp-edit-reset" id="fp-edit-reset" hidden>Undo changes</button>
-                </div>
-              </form>
-            </details>
           </section>
 
           <!-- ============ USER FEEDBACK & RATINGS: js/reviews.js ============
@@ -173,6 +158,15 @@
                     <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><span class="visually-hidden">2 stars</span><span aria-hidden="true">★</span></label>
                     <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><span class="visually-hidden">1 star</span><span aria-hidden="true">★</span></label>
                   </div>
+                </fieldset>
+
+                <!-- amenities, saved with the review: one control per amenity, built by
+                     js/floor.js (buildEditor). Changes show at once in the Amenities boxes;
+                     "Submit Review" stores them in Supabase (amenity_reports). -->
+                <fieldset class="fp-edit" id="fp-edit">
+                  <legend>Amenities <span class="fp-edit-opt">(optional)</span></legend>
+                  <p class="fp-edit-note" id="fp-edit-status" aria-live="polite"></p>
+                  <div class="fp-edit-rows" id="fp-edit-rows"></div>
                 </fieldset>
 
                 <label for="review-text">Comments</label>

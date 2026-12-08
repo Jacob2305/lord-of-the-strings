@@ -203,9 +203,21 @@
     if (remote) {
       submitBtn.disabled = true;
       status.textContent = "Saving…";
+      // the review first, then the amenities set in the same form (js/floor.js)
+      const saveAmenities = (window.BeaverFloor && window.BeaverFloor.saveAmenities) || (() => Promise.resolve(false));
+      let posted = false;
       API.saveReview(room.building, room.roomId, Number(picked.value), comment)
-        .then(() => { status.textContent = "Thanks! Your review is posted."; showRoom(); highlight(); })
-        .catch((err) => { status.textContent = err.message; })
+        .then(() => { posted = true; return saveAmenities(); })
+        .then((amen) => {
+          status.textContent = amen ? "Thanks! Your review and amenity updates are posted." : "Thanks! Your review is posted.";
+          showRoom(); highlight();
+        })
+        .catch((err) => {
+          if (!posted) { status.textContent = err.message; return; }
+          status.textContent = "Your review is posted, but the amenities did not save: " +
+            err.message + " Submit again to retry.";
+          showRoom(); highlight();
+        })
         .finally(() => { submitBtn.disabled = false; });
       return;
     }

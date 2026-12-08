@@ -92,14 +92,11 @@
     wifi: { none: "None", weak: "Weak", ok: "OK", good: "Good", excellent: "Excellent" },
     noise: { silent: "Silent", quiet: "Quiet", moderate: "Moderate", loud: "Loud" },
   };
-  const yesNo = (v) => (v === true ? "Yes" : v === false ? "No" : null);
   const AMENITY_FIELDS = [
     { key: "capacity",     label: "Seats",         show: (v) => (Number.isInteger(v) && v >= 0 ? String(v) : null) },
     { key: "outlets",      label: "Outlets",       show: (v) => LEVELS.outlets[v] || null },
-    { key: "microwave",    label: "Microwave",     show: yesNo },
     { key: "wifi",         label: "Wi-Fi",         show: (v) => LEVELS.wifi[v] || null },
     { key: "noise",        label: "Noise",         show: (v) => LEVELS.noise[v] || null },
-    { key: "naturalLight", label: "Natural light", show: yesNo },
     { key: "hours",        label: "Hours",         show: (v) => (typeof v === "string" && v.trim()) || null },
   ];
   // file values, then students' saved updates on top (newest wins per field)

@@ -825,14 +825,11 @@
     wifi: { none: "None", weak: "Weak", ok: "OK", good: "Good", excellent: "Excellent" },
     noise: { silent: "Silent", quiet: "Quiet", moderate: "Moderate", loud: "Loud" },
   };
-  const yesNo = (v) => (v === true ? "Yes" : v === false ? "No" : null);
   const AMENITY_FIELDS = [
     { key: "capacity",     label: "Seats",         show: (v) => (Number.isInteger(v) && v >= 0 ? String(v) : null) },
     { key: "outlets",      label: "Outlets",       show: (v) => LEVELS.outlets[v] || null },
-    { key: "microwave",    label: "Microwave",     show: yesNo },
     { key: "wifi",         label: "Wi-Fi",         show: (v) => LEVELS.wifi[v] || null },
     { key: "noise",        label: "Noise",         show: (v) => LEVELS.noise[v] || null },
-    { key: "naturalLight", label: "Natural light", show: yesNo },
     { key: "hours",        label: "Hours",         show: (v) => (typeof v === "string" && v.trim()) || null },
   ];
 
@@ -872,21 +869,21 @@
       bits.push("Updated by " + reps.length + (reps.length === 1 ? " student" : " students") +
         ", last on " + API.formatDate(reps[reps.length - 1].updated_at) + ".");
     }
-    if (drafts.has(r.id)) bits.push("You have unsaved changes.");
+    if (drafts.has(r.id)) bits.push(canSave ? "Your changes save when you submit a review." : "Your changes are not saved.");
     extra.textContent = bits.join(" ");
     extra.hidden = !bits.length;
   }
 
   /* ---------------- amenity editor ---------------- */
-  // "Update amenities" under the amenity boxes: one control per field in
-  // AMENITY_FIELDS, each starting at "N/A" when the room has no value for it.
-  // Changes show at once (boxes and map filters) as a draft; "Save" stores them
-  // in Supabase as the student's own report for the room (one per student per
+  // Part of the "Leave a Review" form: one control per field in AMENITY_FIELDS,
+  // each starting at "N/A" when the room has no value for it. Changes show at
+  // once (boxes and map filters) as a draft; "Submit Review" (js/reviews.js)
+  // saves the review, then calls shared.saveAmenities() to store the draft in
+  // Supabase as the student's own report for the room (one per student per
   // room, like reviews; see amenity_reports in supabase/schema.sql). For each
   // field the newest saved report wins over the amenities file.
   const EDIT_KIND = {
-    capacity: "number", outlets: "level", microwave: "yesno", wifi: "level",
-    noise: "level", naturalLight: "yesno", hours: "text",
+    capacity: "number", outlets: "level", wifi: "level", noise: "level", hours: "text",
   };
   const NA = "N/A";
   const editors = new Map();      // field key -> { show(value) } that puts a value into its control
@@ -1031,7 +1028,9 @@
   function buildEditor() {
     const rows = $("fp-edit-rows");
     rows.replaceChildren();
-    AMENITY_FIELDS.forEach((f) => {
+    // sliders first (one row on a wide panel), then the seats and hours boxes
+    const order = (f) => (EDIT_KIND[f.key] === "level" ? 0 : 1);
+    AMENITY_FIELDS.slice().sort((a, b) => order(a) - order(b)).forEach((f) => {
       const kind = EDIT_KIND[f.key];
       const ed = kind === "level" ? levelEditor(f)
         : kind === "yesno" ? yesNoEditor(f)
@@ -1039,17 +1038,12 @@
       rows.appendChild(ed.row);
       editors.set(f.key, ed);
     });
-    $("fp-edit-form").addEventListener("submit", (e) => { e.preventDefault(); saveDraft(); });
-    $("fp-edit-reset").addEventListener("click", () => {
-      if (!selected) return;
-      const r = selected;
-      drafts.delete(r.id);
-      rebuildRoom(r.id);
-      showAmenities(r);
-      loadEditor(r);
-      if (activeFilters.size) applyFilters();
-      $("fp-edit-status").textContent = "Changes undone.";
+    // reviews.js resets the form after posting or when a room opens; a reset
+    // moves sliders back to the middle, so put this room's values back after it
+    $("fp-review-form").addEventListener("reset", () => {
+      setTimeout(() => { if (selected) loadEditor(selected); }, 0);
     });
+    shared.saveAmenities = saveDraft;
     if (canSave) API.onAuth(() => { if (selected) updateFoot(selected); });
   }
 
@@ -1060,22 +1054,21 @@
     return (reports.get(id) || []).find((x) => x.user_id === st.user.id) || null;
   }
 
+  // Save the open room's draft as the signed-in student's report. Resolves with
+  // true when something was saved, false when there was nothing to save;
+  // rejects with the error when saving failed (the draft is kept).
   function saveDraft() {
-    if (!selected || !canSave) return;
+    if (!selected || !canSave) return Promise.resolve(false);
     const r = selected;
     const draft = drafts.get(r.id);
-    if (!draft) return;
+    if (!draft) return Promise.resolve(false);
     const mine = myReport(r.id);
     const data = Object.assign({}, mine ? mine.data : {});
     Object.keys(draft).forEach((k) => {
       if (draft[k] === null) delete data[k];
       else data[k] = draft[k];
     });
-    const btn = $("fp-edit-save");
-    const status = $("fp-edit-status");
-    btn.disabled = true;
-    status.textContent = "Saving…";
-    API.saveAmenityReport(want.building, r.id, data).then((row) => {
+    return API.saveAmenityReport(want.building, r.id, data).then((row) => {
       const list = (reports.get(r.id) || []).filter((x) => x !== mine);
       if (row) list.push({ room: r.id, user_id: row.user_id, data: row.data || {}, updated_at: row.updated_at });
       if (list.length) reports.set(r.id, list);
@@ -1084,34 +1077,19 @@
       rebuildRoom(r.id);
       if (selected === r) { showAmenities(r); loadEditor(r); }
       if (activeFilters.size) applyFilters();
-      status.textContent = "Saved. Thanks for updating this room!";
-    }).catch((err) => {
-      status.textContent = "Could not save: " + err.message;
-    }).then(() => { btn.disabled = false; });
+      return true;
+    });
   }
 
-  // Save button / sign-in link / note under the editor, for room r
+  // hint above the amenity controls, for room r
   function updateFoot(r) {
-    const dirty = drafts.has(r.id);
-    const save = $("fp-edit-save");
-    const signin = $("fp-edit-signin");
     const status = $("fp-edit-status");
-    $("fp-edit-reset").hidden = !dirty;
-    if (!canSave) {
-      save.hidden = true;
-      signin.hidden = true;
-      status.textContent = dirty ? "Changes show on this page only: saving is not set up on this site."
-        : "Slide or click to set a value. Leave it on N/A if you are not sure.";
-      return;
+    if (drafts.has(r.id)) {
+      status.textContent = canSave ? "Your changes save when you submit your review."
+        : "Changes show on this page only: saving is not set up on this site.";
+    } else {
+      status.textContent = "Slide or click to set what you saw. Leave it on N/A if you are not sure.";
     }
-    const st = API.current();
-    const signedIn = st.status === "signed-in";
-    save.hidden = !signedIn;
-    save.disabled = !dirty;
-    signin.hidden = signedIn || st.status === "loading";
-    signin.href = API.signInHref();
-    if (dirty) status.textContent = signedIn ? "Not saved yet." : "Sign in to save your changes.";
-    else status.textContent = "Slide or click to set a value. Leave it on N/A if you are not sure.";
   }
 
   function loadEditor(r) {
@@ -1289,8 +1267,6 @@
     { key: "quiet",     label: "Quiet",         test: (a) => a.noise === "silent" || a.noise === "quiet" },
     { key: "outlets",   label: "Outlets",       test: (a) => ["some", "many", "every-seat"].includes(a.outlets) },
     { key: "wifi",      label: "Good Wi-Fi",    test: (a) => a.wifi === "good" || a.wifi === "excellent" },
-    { key: "light",     label: "Natural light", test: (a) => a.naturalLight === true },
-    { key: "microwave", label: "Microwave",     test: (a) => a.microwave === true },
     { key: "group",     label: "6+ seats",      test: (a) => Number.isInteger(a.capacity) && a.capacity >= 6 },
   ];
   const activeFilters = new Set();
