@@ -62,6 +62,8 @@
     const m = (err && (err.message || err.error_description)) || String(err);
     if (/row-level security|permission denied/i.test(m)) return "You can only change your own posts. Try signing in again.";
     if (/foreign key/i.test(m)) return "This room is not in the database yet (run supabase/seed.sql).";
+    if (/amenity_reports_shape/i.test(m)) return "One of those amenity values is not allowed. Check the seats number and hours.";
+    if (/relation .*amenity_reports.* does not exist|Could not find the table/i.test(m)) return "Saving amenities is not set up yet (run supabase/schema.sql again).";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Could not reach the server. Check your connection and try again.";
     return m;
   }
@@ -218,6 +220,50 @@
       if (!sb || !state.user) return [];
       return sb.from("reviews").select("id, room_id, rating, comment, updated_at")
         .eq("user_id", state.user.id).order("updated_at", { ascending: false }).then(unwrap);
+    });
+  }
+
+  /* ---------------- amenity reports ---------------- */
+  // Students' amenity updates, one row per user per room (see amenity_reports in
+  // supabase/schema.sql). data holds only the fields that student filled in.
+
+  // Every report for one building's rooms, oldest first:
+  // [{ room (id without the building), user_id, data, updated_at }]
+  function amenityReportsFor(building, room) {
+    return ready().then((sb) => {
+      if (!sb) return [];
+      const prefix = String(building).toLowerCase() + "-";
+      let q = sb.from("amenity_reports").select("room_id, user_id, data, updated_at");
+      q = room === undefined ? q.like("room_id", prefix + "%") : q.eq("room_id", roomKey(building, room));
+      return q.order("updated_at", { ascending: true }).limit(5000).then(unwrap)
+        .then((rows) => rows.map((r) => ({ room: r.room_id.slice(prefix.length), user_id: r.user_id,
+          data: r.data || {}, updated_at: r.updated_at })));
+    }).catch((err) => { console.warn("Could not load amenity reports: " + err.message); return []; });
+  }
+
+  // File amenities for one room + that room's reports (oldest first) -> what to show.
+  // For each field the newest report that has it wins over the file.
+  // Returns { info, reportCount, lastReport } (info is null when there is nothing at all).
+  function mergeAmenities(fileInfo, reports) {
+    const info = Object.assign({}, fileInfo || {});
+    reports.forEach((r) => Object.assign(info, r.data));
+    const last = reports.length ? reports[reports.length - 1].updated_at : null;
+    return { info: Object.keys(info).length ? info : null, reportCount: reports.length, lastReport: last };
+  }
+
+  // Save the signed-in user's report for a room (replaces their earlier one).
+  // An empty data object deletes their report.
+  function saveAmenityReport(building, room, data) {
+    return need().then((sb) => {
+      if (!state.user) throw new Error("Sign in to save amenities.");
+      const key = roomKey(building, room);
+      if (!Object.keys(data).length) {
+        return sb.from("amenity_reports").delete().eq("room_id", key).eq("user_id", state.user.id).then(unwrap)
+          .then(() => null);
+      }
+      return sb.from("amenity_reports")
+        .upsert({ room_id: key, user_id: state.user.id, data }, { onConflict: "room_id,user_id" })
+        .select("room_id, user_id, data, updated_at").single().then(unwrap);
     });
   }
 
@@ -384,6 +430,7 @@
     signUp, signIn, signInWithGoogle, signOut, sendPasswordReset, updatePassword,
     updateProfile, uploadAvatar, refreshProfile,
     ratingsFor, listReviews, saveReview, deleteReview, myReviews,
+    amenityReportsFor, mergeAmenities, saveAmenityReport,
     listPhotos, uploadPhoto, deletePhoto, shrinkImage,
     avatar, stars, formatDate, signInHref, safeNext, googleAuth: !!cfg.googleAuth,
   };

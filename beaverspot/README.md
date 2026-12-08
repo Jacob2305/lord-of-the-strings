@@ -146,7 +146,8 @@ account pages saying accounts are not set up yet.
 2. **Make the tables.** In the project: *SQL Editor* > *New query*, paste all of
    `supabase/schema.sql`, *Run*. This makes the tables, the security rules (Row
    Level Security), the `room-photos` and `avatars` storage buckets and their
-   upload rules. It is safe to run again after changes.
+   upload rules. It is safe to run again after changes (run it again after pulling
+   a change to it, e.g. the `amenity_reports` table that saves "Update amenities").
 3. **Load the rooms.** Same place: paste `supabase/seed.sql`, *Run*. Reviews and
    photos can only point at rooms in this table. When a floor is added, run
    `node supabase/seed-rooms.mjs` from the repo root to regenerate `seed.sql`,

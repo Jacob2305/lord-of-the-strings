@@ -7,8 +7,8 @@
 --
 -- Security model (Row Level Security is on for every table):
 --   * anyone, signed in or not, can read profiles, rooms, reviews, photos and ratings
---   * only signed-in users can add reviews and photos, always as themselves
---   * users can change or delete only their own profile, reviews and photos
+--   * only signed-in users can add reviews, photos and amenity reports, always as themselves
+--   * users can change or delete only their own profile, reviews, photos and amenity reports
 --   * rooms are read-only from the website; they come from seed.sql
 -- ==========================================================
 
@@ -100,6 +100,37 @@ create table if not exists public.room_photos (
 create index if not exists room_photos_room_idx on public.room_photos (room_id, created_at desc);
 create index if not exists room_photos_user_idx on public.room_photos (user_id);
 
+-- ---------------- amenity_reports: what each student says a room has ----------------
+-- One row per user per room, editable (like reviews). data holds only the fields
+-- the student filled in, e.g. {"noise": "quiet", "outlets": "many", "microwave": false}.
+-- The site shows, for each field, the newest report that has it, over the
+-- amenities file. Allowed keys and values match AMENITY_FIELDS in js/floor.js.
+create table if not exists public.amenity_reports (
+  id         bigint generated always as identity primary key,
+  room_id    text not null references public.rooms (id) on delete cascade,
+  user_id    uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (room_id, user_id),
+  constraint amenity_reports_shape check (
+    jsonb_typeof(data) = 'object'
+    and (data - array['capacity', 'outlets', 'microwave', 'wifi', 'noise', 'naturalLight', 'hours']) = '{}'::jsonb
+    and (not data ? 'capacity'     or (jsonb_typeof(data -> 'capacity') = 'number'
+                                       and (data ->> 'capacity')::numeric between 0 and 999
+                                       and (data ->> 'capacity')::numeric = floor((data ->> 'capacity')::numeric)))
+    and (not data ? 'outlets'      or data ->> 'outlets' in ('none', 'few', 'some', 'many', 'every-seat'))
+    and (not data ? 'wifi'         or data ->> 'wifi'    in ('none', 'weak', 'ok', 'good', 'excellent'))
+    and (not data ? 'noise'        or data ->> 'noise'   in ('silent', 'quiet', 'moderate', 'loud'))
+    and (not data ? 'microwave'    or jsonb_typeof(data -> 'microwave') = 'boolean')
+    and (not data ? 'naturalLight' or jsonb_typeof(data -> 'naturalLight') = 'boolean')
+    and (not data ? 'hours'        or (jsonb_typeof(data -> 'hours') = 'string'
+                                       and char_length(data ->> 'hours') between 1 and 60))
+  )
+);
+create index if not exists amenity_reports_room_idx on public.amenity_reports (room_id);
+create index if not exists amenity_reports_user_idx on public.amenity_reports (user_id);
+
 -- ---------------- server-set columns ----------------
 -- Timestamps are always set here, and an update can never move a row to
 -- another user or room, whatever the browser sends.
@@ -111,13 +142,13 @@ as $$
 begin
   if tg_op = 'INSERT' then
     new.created_at := now();
-    if tg_table_name in ('reviews', 'profiles') then new.updated_at := now(); end if;
+    if tg_table_name in ('reviews', 'profiles', 'amenity_reports') then new.updated_at := now(); end if;
   else
     new.created_at := old.created_at;
     if tg_table_name = 'profiles' then
       new.id := old.id;
       new.updated_at := now();
-    elsif tg_table_name = 'reviews' then
+    elsif tg_table_name in ('reviews', 'amenity_reports') then
       new.user_id := old.user_id;
       new.room_id := old.room_id;
       new.updated_at := now();
@@ -141,6 +172,10 @@ drop trigger if exists stamp_room_photos on public.room_photos;
 create trigger stamp_room_photos before insert or update on public.room_photos
   for each row execute function public.stamp_row();
 
+drop trigger if exists stamp_amenity_reports on public.amenity_reports;
+create trigger stamp_amenity_reports before insert or update on public.amenity_reports
+  for each row execute function public.stamp_row();
+
 -- ---------------- average rating per room ----------------
 -- security_invoker: the view reads reviews with the caller's rights (RLS applies).
 create or replace view public.room_ratings
@@ -156,6 +191,7 @@ alter table public.profiles    enable row level security;
 alter table public.rooms       enable row level security;
 alter table public.reviews     enable row level security;
 alter table public.room_photos enable row level security;
+alter table public.amenity_reports enable row level security;
 
 -- profiles
 drop policy if exists "profiles are public" on public.profiles;
@@ -201,13 +237,27 @@ drop policy if exists "users delete their own photos" on public.room_photos;
 create policy "users delete their own photos" on public.room_photos
   for delete to authenticated using ((select auth.uid()) = user_id);
 
+-- amenity_reports
+drop policy if exists "amenity reports are public" on public.amenity_reports;
+create policy "amenity reports are public" on public.amenity_reports
+  for select to anon, authenticated using (true);
+drop policy if exists "users add their own amenity reports" on public.amenity_reports;
+create policy "users add their own amenity reports" on public.amenity_reports
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "users edit their own amenity reports" on public.amenity_reports;
+create policy "users edit their own amenity reports" on public.amenity_reports
+  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "users delete their own amenity reports" on public.amenity_reports;
+create policy "users delete their own amenity reports" on public.amenity_reports
+  for delete to authenticated using ((select auth.uid()) = user_id);
+
 -- Table rights on top of RLS: the website (anon / authenticated) can never write rooms.
 grant usage on schema public to anon, authenticated;
-grant select on public.profiles, public.rooms, public.reviews, public.room_photos, public.room_ratings to anon, authenticated;
+grant select on public.profiles, public.rooms, public.reviews, public.room_photos, public.amenity_reports, public.room_ratings to anon, authenticated;
 revoke insert, update, delete, truncate on public.rooms from anon, authenticated;
-revoke insert, update, delete, truncate on public.profiles, public.reviews, public.room_photos from anon;
+revoke insert, update, delete, truncate on public.profiles, public.reviews, public.room_photos, public.amenity_reports from anon;
 grant insert, update on public.profiles to authenticated;
-grant insert, update, delete on public.reviews, public.room_photos to authenticated;
+grant insert, update, delete on public.reviews, public.room_photos, public.amenity_reports to authenticated;
 
 -- ---------------- storage buckets ----------------
 -- Public read (anyone can view the pictures); uploads limited by size and type.
