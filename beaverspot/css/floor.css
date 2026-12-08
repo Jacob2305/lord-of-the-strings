@@ -1,20 +1,123 @@
 /* ==========================================================
    Floor plan page (floor.html). Colors come from css/site.css
    (--brand, --accent, --bg ...); the plan-specific ones are below.
-   Flat SVG look: one neutral fill for rooms, gray for building core.
+   Plain white rooms; each kind of space (restroom, stairs, escalator,
+   elevator ...) and each room category (library, office ...) has its
+   own fill. Dark mode swaps every token at the end of the block.
    ========================================================== */
+/* Map colors: a warm sand floor, ivory rooms and warm-brown walls; every room
+   category and every kind of space keeps its own distinct tint. */
 :root {
-  --fp-hall: #ececf1;          /* floor / corridors */
-  --fp-wall: #4a4256;          /* room outlines */
-  --fp-room: #ffffff;          /* every room, same fill (no types yet) */
-  --fp-room-hover: #f1eaf9;
-  --fp-room-sel: #fdf0dc;
+  --fp-hall: #eadcc6;          /* floor / corridors: warm sand */
+  --fp-wall: #4a2f3e;          /* room outlines: deep plum-brown */
+  --fp-room: #fffaf1;          /* ordinary rooms and classrooms */
+  --fp-room-hover: #f3e9fa;
+  --fp-room-sel: #fde7b9;
   --fp-room-match: #ddd0ef;    /* rooms matching the amenity filters */
-  --fp-core: #d9d9de;          /* stairs, elevators, escalators, restrooms */
-  --fp-closet: #e5e4ea;
-  --fp-void: #b9b4c2;
-  --fp-label: #1f1b24;
-  --fp-label-muted: #5c556a;
+  --fp-match-hover: #cdb8e8;
+
+  /* spaces: restrooms cool teal; vertical circulation in the warm accent family */
+  --fp-restroom: #c3e4ee;
+  --fp-stair: #f4c869;         /* amber */
+  --fp-escalator: #f4b893;     /* apricot: a warmer sibling of the stairs */
+  --fp-elevator: #9cbff5;      /* clear blue: apart from the amber stairs and the pale library tint */
+  --fp-entrance: #c3e5c8;
+  --fp-core: #c9bcae;          /* anything else in the core: darker stone than the hall */
+  --fp-closet: #dcd4cc;        /* cool grey-stone: apart from the sand hall */
+  --fp-closet-line: #9e8f84;
+  --fp-void: #a8998c;
+  --fp-hatch-bg: #f5efe6;
+  --fp-hatch-line: #cdbfae;
+
+  /* special rooms (room.category in the floor data): light tints */
+  --fp-c-library: #d6e6fb;
+  --fp-c-study: #dbf0de;
+  --fp-c-lab: #e3dbfb;
+  --fp-c-theater: #fbd7d8;
+  --fp-c-dining: #eeedbb;
+  --fp-c-service: #f6d6ee;
+  --fp-c-office: #f7d6a6;      /* biscuit: more golden than the sand hall */
+  --fp-c-lounge: #fddcc6;
+  --fp-c-other: #f3edfb;
+  --fp-c-athletics: #a9d8f5;
+
+  --fp-label: #2a2028;
+  --fp-label-muted: #5a4c54;
+  --fp-label-name: #4e3f58;
+  --fp-halo: rgba(255, 250, 241, 0.88);
+  --fp-legend-bg: rgba(255, 249, 238, 0.95);
+  --fp-stage: transparent;     /* around the map and details once a room is picked (page parchment shows) */
+  --fp-tint: #f2e5f4;          /* hover backgrounds of controls */
+  --fp-on-brand: #fff;         /* text on --brand buttons */
+  /* the map's backdrop: light parchment with a faint dot grid */
+  --fp-map-bg: #fbf4e7;
+  --fp-map-dot: rgba(122, 82, 46, 0.13);
+  --fp-map-glow: rgba(255, 255, 255, 0.35);
+  /* room panel (sidebar) */
+  --fp-side-bg: linear-gradient(180deg, #f9eedc 0%, #f1dfc2 100%);
+  --fp-chip: #fff7ea;
+  --fp-chip-border: #e3cba6;
+  --fp-seg-bg: #e9d6b6;
+  --fp-seg-ink: #4a3540;
+  --fp-gold-hover: #fde9bf;
+  --fp-brand-grad: linear-gradient(135deg, #6c35a0 0%, #4b2172 100%);
+  --fp-head-band: linear-gradient(180deg, #f3e6f5 0%, rgba(243, 230, 245, 0.55) 4.5rem, rgba(255, 250, 242, 0) 8.5rem);
+  --fp-place-bg: #fdf0d8;
+  --fp-place-border: #efd3a0;
+}
+body[data-theme="dark"] {
+  --fp-hall: #33283a;
+  --fp-wall: #b6a1b2;
+  --fp-room: #453a47;
+  --fp-room-hover: #4d3a5e;
+  --fp-room-sel: #5c4522;
+  --fp-room-match: #4f3c74;
+  --fp-match-hover: #5f4a8a;
+
+  --fp-restroom: #1f5160;
+  --fp-stair: #76571c;
+  --fp-escalator: #7f4429;
+  --fp-elevator: #2457a8;
+  --fp-entrance: #2a5139;
+  --fp-core: #574a52;
+  --fp-closet: #2a2229;
+  --fp-closet-line: #6a5c66;
+  --fp-void: #7a6b74;
+  --fp-hatch-bg: #221a22;
+  --fp-hatch-line: #3e333d;
+
+  --fp-c-library: #25436d;
+  --fp-c-study: #254a31;
+  --fp-c-lab: #40367a;
+  --fp-c-theater: #663036;
+  --fp-c-dining: #4c4920;
+  --fp-c-service: #5b2d58;
+  --fp-c-office: #514530;
+  --fp-c-lounge: #633d27;
+  --fp-c-other: #463a5e;
+  --fp-c-athletics: #1d4f6e;
+
+  --fp-label: #f6eee9;
+  --fp-label-muted: #cfc2c8;
+  --fp-label-name: #e3d3ef;
+  --fp-halo: rgba(27, 20, 28, 0.82);
+  --fp-legend-bg: rgba(38, 28, 40, 0.94);
+  --fp-stage: transparent;
+  --fp-tint: #3d2c4b;
+  --fp-on-brand: #22162c;
+  --fp-map-bg: #211823;
+  --fp-map-dot: rgba(201, 169, 236, 0.09);
+  --fp-map-glow: rgba(140, 90, 190, 0.08);
+  --fp-side-bg: linear-gradient(180deg, #2a1f2d 0%, #211823 100%);
+  --fp-chip: #32263a;
+  --fp-chip-border: #4c3c55;
+  --fp-seg-bg: #1b141d;
+  --fp-seg-ink: #e6d9e2;
+  --fp-gold-hover: #45361f;
+  --fp-brand-grad: linear-gradient(135deg, #d8bdf3 0%, #b98fe4 100%);
+  --fp-head-band: linear-gradient(180deg, #382746 0%, rgba(56, 39, 70, 0.5) 4.5rem, rgba(40, 30, 40, 0) 8.5rem);
+  --fp-place-bg: #33281c;
+  --fp-place-border: #6b4e22;
 }
 
 /* full-height app: header, breadcrumb, then the map + sidebar fill the rest */
@@ -48,7 +151,7 @@ body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     0.75rem
     minmax(0, var(--fp-details-fr, 45fr));
   padding: 0.75rem;
-  background: #ebe7f1;
+  background: var(--fp-stage);
 }
 
 /* the handle fills the strip between map and details; a short bar marks it */
@@ -59,20 +162,23 @@ body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 }
 .fp-split::before {
   content: ""; width: 48px; height: 4px; border-radius: 2px;
-  background: #b3abbf; transition: background 0.12s, width 0.12s;
+  background: var(--border-strong); transition: background 0.12s, width 0.12s;
 }
 .fp-split:hover::before,
 .fp-split.is-dragging::before { background: var(--brand); width: 72px; }
 .fp-split:focus-visible::before { background: var(--accent); width: 72px; height: 6px; }
 body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: none; }
-.fp-stage.has-room .fp-map { border-radius: var(--radius); border: 1px solid var(--border); }
+.fp-stage.has-room .fp-map { border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
 
 .fp-map {
   position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at center, var(--fp-map-dot) 1px, transparent 1.6px) 0 0 / 18px 18px,
+    radial-gradient(120% 90% at 50% 40%, var(--fp-map-glow) 0%, rgba(255, 255, 255, 0) 70%),
+    var(--fp-map-bg);
   touch-action: none;           /* we handle pinch / pan ourselves */
   user-select: none;
   -webkit-user-select: none;
@@ -88,11 +194,16 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 
 .fp-floor path { fill: var(--fp-hall); stroke: var(--fp-wall); stroke-width: 1.6; stroke-linejoin: round; }
 
-.fp-space path { stroke: var(--fp-wall); stroke-width: 0.8; stroke-linejoin: round; }
-.fp-space.t-core path,
-.fp-space.t-restroom path { fill: var(--fp-core); }
-.fp-space.t-closet path { fill: var(--fp-closet); stroke: #a7a1b2; stroke-width: 0.6; }
-.fp-space.t-void path { fill: url(#fp-hatch); stroke: var(--fp-void); stroke-width: 1; stroke-dasharray: 4 3; }
+.fp-space path { stroke: var(--fp-wall); stroke-width: 0.8; stroke-linejoin: round; fill: var(--fp-core); }
+.fp-space.k-restroom path { fill: var(--fp-restroom); }
+.fp-space.k-stair path { fill: var(--fp-stair); }
+.fp-space.k-escalator path { fill: var(--fp-escalator); }
+.fp-space.k-elevator path { fill: var(--fp-elevator); }
+.fp-space.k-entrance path { fill: var(--fp-entrance); }
+.fp-space.k-closet path { fill: var(--fp-closet); stroke: var(--fp-closet-line); stroke-width: 0.6; }
+.fp-space.k-void path { fill: url(#fp-hatch); stroke: var(--fp-void); stroke-width: 1; stroke-dasharray: 4 3; }
+.fp-hatch-bg { fill: var(--fp-hatch-bg); }
+.fp-hatch-line { stroke: var(--fp-hatch-line); }
 
 .fp-room { cursor: pointer; outline: none; }
 .fp-room path {
@@ -102,6 +213,17 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   stroke-linejoin: round;
   transition: fill 0.12s;
 }
+/* special rooms (room.category) */
+.fp-room.c-library path { fill: var(--fp-c-library); }
+.fp-room.c-study path { fill: var(--fp-c-study); }
+.fp-room.c-lab path { fill: var(--fp-c-lab); }
+.fp-room.c-theater path { fill: var(--fp-c-theater); }
+.fp-room.c-dining path { fill: var(--fp-c-dining); }
+.fp-room.c-service path { fill: var(--fp-c-service); }
+.fp-room.c-office path { fill: var(--fp-c-office); }
+.fp-room.c-lounge path { fill: var(--fp-c-lounge); }
+.fp-room.c-other path { fill: var(--fp-c-other); }
+.fp-room.c-athletics path { fill: var(--fp-c-athletics); }
 .fp-room:hover path { fill: var(--fp-room-hover); }
 .fp-room.is-selected path { fill: var(--fp-room-sel); }
 
@@ -110,7 +232,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-map.is-filtering .fp-room.is-match,
 .fp-map.is-filtering .fp-room.is-selected { opacity: 1; }
 .fp-map.is-filtering .fp-room.is-match path { fill: var(--fp-room-match); stroke: var(--brand); stroke-width: 1.6; }
-.fp-map.is-filtering .fp-room.is-match:hover path { fill: #cdb8e8; }
+.fp-map.is-filtering .fp-room.is-match:hover path { fill: var(--fp-match-hover); }
 .fp-map.is-filtering .fp-room.is-match.is-selected path { fill: var(--fp-room-sel); }
 .fp-labels text.is-faded { opacity: 0.35; }
 
@@ -119,6 +241,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-top path { fill: none; pointer-events: none; stroke-linejoin: round; }
 .fp-top .fp-sel path { stroke: var(--accent); stroke-width: 3.5; }
 .fp-top .fp-focus path { stroke: var(--brand); stroke-width: 3; stroke-dasharray: 6 3; }
+.fp-top .fp-from-room path { stroke: var(--brand); stroke-width: 2.5; stroke-dasharray: 5 3; }
 
 /* labels: font-size is set in map units by floor.js so it stays the same on screen */
 .fp-labels { pointer-events: none; }
@@ -129,12 +252,22 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   fill: var(--fp-label);
   font-weight: 600;
   paint-order: stroke;
-  stroke: rgba(255, 255, 255, 0.85);
+  stroke: var(--fp-halo);
   stroke-width: 0.12em;
   stroke-linejoin: round;
 }
 .fp-labels text.is-minor { fill: var(--fp-label-muted); font-weight: 500; stroke: none; }
+.fp-labels .fp-label-name { font-size: 0.85em; font-weight: 500; fill: var(--fp-label-name); }
 .fp-labels text[hidden] { display: none; }
+/* plain map text outside the rooms (floor 3's "Open campus ground") */
+.fp-areas { pointer-events: none; }
+.fp-areas text {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--fp-label-muted);
+  font-style: italic;
+}
 
 /* ---------- zoom buttons ---------- */
 .fp-zoom {
@@ -142,33 +275,35 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   display: flex; flex-direction: column;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(31, 27, 36, 0.12);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 .fp-zoom button {
-  width: 38px; height: 38px;
+  width: 40px; height: 40px;
   border: 0; background: transparent; color: var(--text);
   font-size: 1.35rem; line-height: 1; cursor: pointer;
   display: grid; place-items: center;
 }
 .fp-zoom button + button { border-top: 1px solid var(--border); }
-.fp-zoom button:hover { background: #f1eaf9; color: var(--brand); }
+.fp-zoom button:hover { background: var(--fp-tint); color: var(--brand); }
 .fp-zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* ---------- room details (under the map) ---------- */
 .fp-details {
   position: relative;
   min-height: 0; overflow-y: auto;
-  background: var(--card);
+  background: var(--fp-head-band), var(--card);
+  background-attachment: local, scroll;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   border-top: 4px solid var(--accent);
+  box-shadow: var(--shadow-md);
   padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1rem, 3vw, 2rem);
 }
 .fp-details[hidden] { display: none; }
 .fp-details-where {
-  margin: 0; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  margin: 0; padding-right: 2.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand);
 }
 .fp-details h2 { margin: 0.15rem 0 0; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--brand-dark); outline: none; }
 .fp-details-note { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
@@ -185,23 +320,23 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   border-radius: 8px;
   background:
     repeating-linear-gradient(135deg, transparent 0 12px, rgba(91, 42, 134, 0.05) 12px 13px),
-    #f1edf6;
-  border: 1px dashed #c9c1d6;
-  color: #6f6880; font-size: 0.85rem;
+    var(--surface);
+  border: 1px dashed var(--border-strong);
+  color: var(--muted); font-size: 0.85rem;
 }
-.fp-soon--photo svg { width: 56px; height: 42px; fill: none; stroke: #9a8fab; stroke-width: 1.6; stroke-linejoin: round; }
+.fp-soon--photo svg { width: 56px; height: 42px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
 .fp-soon h3 { margin: 0.2rem 0 0.4rem; font-size: 1.2rem; }
 .fp-soon p { margin: 0; color: var(--muted); max-width: 46ch; }
 
 /* ---------- amenities (from data/amenities-6.json) ---------- */
 .fp-amenities { min-width: 0; }
-.fp-amenities h3 { margin: 0.2rem 0 0.6rem; font-size: 1.2rem; }
+.fp-amenities h3 { margin: 0.2rem 0 0.6rem; font-size: 1.2rem; color: var(--brand-dark); }
 .fp-amenities-list {
   margin: 0; display: grid; gap: 0.5rem;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 }
 .fp-amenities-list[hidden] { display: none; }
-.fp-amenities-list div { padding: 0.45rem 0.65rem; border-radius: 8px; background: var(--bg); }
+.fp-amenities-list div { padding: 0.45rem 0.65rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset; }
 .fp-amenities-list dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .fp-amenities-list dd { margin: 0.1rem 0 0; font-weight: 600; color: var(--text); }
 .fp-amenities-list .is-unknown dd { font-weight: 500; font-style: italic; color: var(--muted); }
@@ -214,7 +349,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 /* ---------- "Update amenities" editor (front end only) ---------- */
 .fp-edit { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
 .fp-edit summary {
-  cursor: pointer; width: fit-content; padding: 0.2rem 0.1rem;
+  cursor: pointer; width: fit-content; padding: 0.45rem 0.1rem;
   font-weight: 600; color: var(--brand); border-radius: 5px;
 }
 .fp-edit summary:hover { text-decoration: underline; }
@@ -237,7 +372,7 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-edit-level input {
   --fill: 50%; --tint: var(--brand);
   -webkit-appearance: none; appearance: none;
-  width: 100%; height: 22px; margin: 0.2rem 0 0; background: none; cursor: pointer;
+  width: 100%; height: 28px; margin: 0.2rem 0 0; background: none; cursor: pointer;
 }
 .fp-edit-level input::-webkit-slider-runnable-track {
   height: 6px; border-radius: 3px;
@@ -253,21 +388,21 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-edit-level input::-moz-range-thumb {
   width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 3px solid var(--tint);
 }
-.fp-edit-level input[data-set="false"] { --tint: #b3abbf; }
+.fp-edit-level input[data-set="false"] { --tint: var(--border-strong); }
 .fp-edit-level input[data-set="false"]::-moz-range-progress { background: none; }
 
-.fp-edit-pair { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; background: var(--bg); }
+.fp-edit-pair { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px; background: var(--surface); }
 .fp-edit-pair button {
-  min-width: 52px; min-height: 32px; border: 0; border-radius: 6px;
+  min-width: 52px; min-height: 36px; border: 0; border-radius: 8px;
   font: inherit; font-size: 0.9rem; font-weight: 600; background: transparent; color: var(--text); cursor: pointer;
 }
 .fp-edit-pair button:hover { color: var(--brand); }
-.fp-edit-pair button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.fp-edit-pair button[aria-pressed="true"] { background: var(--brand); color: var(--fp-on-brand); }
 
 .fp-edit-number input,
 .fp-edit-text input {
-  font: inherit; font-size: 0.95rem; padding: 0.35rem 0.55rem;
-  border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text);
+  font: inherit; font-size: 0.95rem; padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text);
 }
 .fp-edit-number input { width: 6.5rem; }
 .fp-edit-text input { width: min(14rem, 100%); }
@@ -277,40 +412,69 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-edit-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; }
 .fp-edit-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .fp-edit-reset {
-  flex: none; border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.7rem;
+  flex: none; border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.8rem;
   font: inherit; font-size: 0.85rem; background: var(--card); color: var(--text); cursor: pointer;
 }
 .fp-edit-reset:hover { border-color: var(--brand); color: var(--brand); }
 .fp-edit-reset[hidden] { display: none; }
 .fp-details-close {
   position: absolute; top: 0.6rem; right: 0.6rem;
-  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
   background: transparent; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--muted);
 }
-.fp-details-close:hover { background: var(--bg); color: var(--text); }
+.fp-details-close:hover { background: var(--tint); color: var(--text); }
 
 /* ---------- legend + status ---------- */
 .fp-legend {
-  position: absolute; left: 0.75rem; bottom: 0.6rem;
-  display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem;
-  margin: 0; padding: 0.3rem 0.6rem; list-style: none;
-  font-size: 0.75rem; color: var(--muted);
-  background: rgba(255, 255, 255, 0.85); border-radius: 6px;
+  position: absolute; left: 0.75rem; bottom: 0.6rem; right: 4rem;
+  display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; width: fit-content;
+  margin: 0; padding: 0.35rem 0.65rem; list-style: none;
+  font-size: 0.75rem; color: var(--text);
+  background: var(--fp-legend-bg); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow-md); backdrop-filter: blur(3px);
   pointer-events: none;
 }
-.fp-legend li { display: inline-flex; align-items: center; gap: 0.3rem; }
-.fp-legend i { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--fp-wall); display: inline-block; }
-.fp-legend .sw-room { background: var(--fp-room); }
-.fp-legend .sw-core,
-.fp-legend .sw-restroom { background: var(--fp-core); }
-.fp-legend .sw-restroom { border-style: dotted; }
-.fp-legend .sw-closet { background: var(--fp-closet); border-color: #a7a1b2; }
-.fp-legend li[hidden] { display: none; }
-.fp-legend .sw-match { background: var(--fp-room-match); border-color: var(--brand); }
-.fp-legend .sw-void {
-  border: 1px dashed var(--fp-void);
-  background: repeating-linear-gradient(45deg, transparent 0 3px, var(--fp-void) 3px 4px);
+.fp-legend li { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+/* "Map key" button: folds the key away (js/floor.js syncLegend) */
+.fp-legend-toggle {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 0.35rem;
+  margin: 0; padding: 0.3rem 0.15rem; border: 0; border-radius: 4px; background: none;
+  font: inherit; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.68rem;
+  color: var(--brand); cursor: pointer;
 }
+.fp-legend-toggle::after {
+  content: ""; width: 5px; height: 5px; margin-left: 0.1rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-1px) rotate(45deg); transition: transform 0.15s;
+}
+.fp-legend-toggle:hover { color: var(--brand); }
+.fp-legend.is-closed { padding: 0.25rem 0.5rem; }
+.fp-legend.is-closed .fp-legend-toggle::after { transform: translateY(1px) rotate(-135deg); }
+.fp-legend.is-closed li:not(.fp-legend-head):not(#fp-legend-match) { display: none; }
+.fp-legend .sw { width: 12px; height: 12px; flex: none; border-radius: 3px; border: 1px solid var(--fp-wall); display: inline-block; }
+.fp-legend li[hidden] { display: none; }
+.fp-legend .k-room { background: var(--fp-room); }
+.fp-legend .k-restroom { background: var(--fp-restroom); }
+.fp-legend .k-stair { background: var(--fp-stair); }
+.fp-legend .k-escalator { background: var(--fp-escalator); }
+.fp-legend .k-elevator { background: var(--fp-elevator); }
+.fp-legend .k-entrance { background: var(--fp-entrance); }
+.fp-legend .k-closet { background: var(--fp-closet); border-color: var(--fp-closet-line); }
+.fp-legend .k-void {
+  border: 1px dashed var(--fp-void);
+  background: repeating-linear-gradient(45deg, var(--fp-hatch-bg) 0 3px, var(--fp-void) 3px 4px);
+}
+.fp-legend .c-library { background: var(--fp-c-library); }
+.fp-legend .c-study { background: var(--fp-c-study); }
+.fp-legend .c-lab { background: var(--fp-c-lab); }
+.fp-legend .c-theater { background: var(--fp-c-theater); }
+.fp-legend .c-dining { background: var(--fp-c-dining); }
+.fp-legend .c-service { background: var(--fp-c-service); }
+.fp-legend .c-office { background: var(--fp-c-office); }
+.fp-legend .c-lounge { background: var(--fp-c-lounge); }
+.fp-legend .c-other { background: var(--fp-c-other); }
+.fp-legend .c-athletics { background: var(--fp-c-athletics); }
+.fp-legend .sw-match { background: var(--fp-room-match); border-color: var(--brand); }
 .fp-status {
   position: absolute; top: 0.75rem; left: 0.75rem; margin: 0;
   font-size: 0.85rem; color: var(--muted);
@@ -321,13 +485,50 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-side {
   display: flex; flex-direction: column;
   min-height: 0;
-  background: var(--card);
+  background: var(--fp-side-bg);
   border-right: 1px solid var(--border);
+  box-shadow: 2px 0 12px rgba(92, 56, 24, 0.06);
   padding: 1rem;
+  position: relative; z-index: 1;
 }
-.fp-title { margin: 0 0 0.75rem; font-size: 1.15rem; color: var(--brand-dark); }
-.fp-pick-title { margin: 0 0 0.5rem; font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; color: var(--muted); outline: none; }
-.fp-count { margin: 0.6rem 0 0.4rem; font-size: 0.8rem; color: var(--muted); }
+.fp-title { margin: 0 0 0.9rem; font-size: 1.2rem; color: var(--brand-dark); }
+/* "Floor 1" box in the title: opens the list of mapped floors */
+.fp-floor-pick { position: relative; display: inline-block; }
+.fp-floor-btn {
+  font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid var(--fp-chip-border); border-radius: 8px; background: var(--card);
+  padding: 0.1rem 0.5rem; min-height: 34px; box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.fp-floor-btn:hover { border-color: var(--brand); background: var(--tint); }
+.fp-floor-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.fp-floor-menu {
+  position: absolute; left: 0; top: calc(100% + 4px); z-index: 20;
+  min-width: 100%; margin: 0; padding: 4px; list-style: none;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+  box-shadow: var(--shadow-md);
+  font-size: 0.95rem;
+}
+.fp-floor-menu[hidden] { display: none; }
+.fp-floor-menu a {
+  display: block; padding: 0.45rem 0.65rem; border-radius: 6px; white-space: nowrap;
+  color: var(--text); text-decoration: none;
+}
+.fp-floor-menu a:hover, .fp-floor-menu a:focus-visible { background: color-mix(in srgb, var(--brand) 12%, transparent); outline: none; }
+.fp-floor-menu a[aria-current="page"] { font-weight: 700; color: var(--brand); }
+/* floor notice (e.g. floor 4: halves not connected) */
+.fp-floor-note {
+  margin: -0.25rem 0 0.9rem; padding: 0.55rem 0.7rem;
+  font-size: 0.85rem; line-height: 1.4; color: var(--text);
+  background: var(--fp-place-bg); border-left: 3px solid var(--accent); border-radius: 8px;
+}
+.fp-pick-title {
+  display: flex; align-items: center; gap: 0.45rem;
+  margin: 0 0 0.55rem; font-family: var(--font-body); font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--brand); outline: none;
+}
+.fp-pick-title::before { content: ""; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); }
+.fp-count { margin: 0.7rem 0 0.45rem; font-size: 0.8rem; color: var(--muted); }
 
 /* amenity filters: toggle chips above the picker */
 .fp-filter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
@@ -335,32 +536,37 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   border: 0; background: none; padding: 0.1rem 0.3rem; border-radius: 5px;
   font: inherit; font-size: 0.8rem; color: var(--brand); text-decoration: underline; cursor: pointer;
 }
-.fp-filter-clear:hover { background: var(--bg); }
+.fp-filter-clear:hover { background: var(--tint); }
 .fp-filter-clear[hidden] { display: none; }
 .fp-filters { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1rem; }
 .fp-filters button {
-  min-height: 34px; padding: 0.3rem 0.7rem;
+  min-height: 36px; padding: 0.3rem 0.8rem;
   font: inherit; font-size: 0.85rem; font-weight: 500;
-  border: 1px solid var(--border); border-radius: 999px;
-  background: var(--card); color: var(--text); cursor: pointer;
+  border: 1px solid var(--fp-chip-border); border-radius: 999px;
+  background: var(--fp-chip); color: var(--text); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(92, 56, 24, 0.08);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
-.fp-filters button:hover { border-color: var(--brand); color: var(--brand); }
-.fp-filters button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fp-filters button:hover { border-color: var(--accent); color: var(--brand-dark); background: var(--fp-gold-hover); }
+.fp-filters button[aria-pressed="true"] { background: var(--fp-brand-grad); border-color: transparent; color: var(--fp-on-brand); box-shadow: 0 2px 6px rgba(91, 42, 134, 0.3), inset 0 -2px 0 var(--accent); }
 .fp-filters button[aria-pressed="true"]::before { content: "✓ "; }
 .fp-series[hidden] { display: none; }
 
 /* step 1: which hundred (6100s / 6200s / 6300s) */
 .fp-series {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px;
+  background: var(--fp-seg-bg); border: 1px solid var(--fp-chip-border); border-radius: 12px; padding: 4px; gap: 3px;
+  box-shadow: inset 0 1px 3px rgba(92, 56, 24, 0.14);
 }
 .fp-series button {
   min-height: 40px; padding: 0.35rem 0.25rem;
   font: inherit; font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums;
-  border: 0; border-radius: 7px; background: transparent; color: var(--text); cursor: pointer;
+  border: 0; border-radius: 9px; background: transparent; color: var(--fp-seg-ink); cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
 }
-.fp-series button:hover { background: #ece4f6; color: var(--brand); }
-.fp-series button[aria-pressed="true"] { background: var(--brand); color: #fff; box-shadow: 0 1px 3px rgba(31, 27, 36, 0.25); }
+.fp-series button:hover { background: rgba(255, 250, 241, 0.6); color: var(--brand-dark); }
+.fp-series button[aria-pressed="true"] { background: var(--fp-brand-grad); color: var(--fp-on-brand); box-shadow: 0 2px 6px rgba(52, 22, 79, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+body[data-theme="dark"] .fp-series button:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* step 2: the last digits of every room in that hundred */
 .fp-list {
@@ -372,11 +578,14 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-list button {
   width: 100%; min-height: 40px; padding: 0.4rem 0.2rem;
   font: inherit; font-size: 1rem; font-weight: 500; font-variant-numeric: tabular-nums;
-  border: 1px solid var(--border); border-radius: 6px;
-  background: var(--card); color: var(--text); cursor: pointer;
+  border: 1px solid var(--fp-chip-border); border-radius: 10px;
+  background: var(--fp-room); color: var(--text); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(92, 56, 24, 0.08);
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease, transform 0.12s ease;
 }
-.fp-list button:hover { border-color: var(--brand); color: var(--brand); }
-.fp-list button[aria-current="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fp-list button:hover { border-color: var(--accent); color: var(--brand-dark); background: var(--fp-gold-hover); transform: translateY(-1px); }
+.fp-list button[aria-current="true"] { background: var(--fp-brand-grad); border-color: transparent; color: var(--fp-on-brand); font-weight: 700; box-shadow: 0 3px 8px rgba(91, 42, 134, 0.32), inset 0 -2px 0 var(--accent); }
+body[data-theme="dark"] .fp-list button:not([aria-current="true"]):not(:hover) { background: var(--fp-chip); }
 .fp-list li.is-wide { grid-column: span 2; }
 .fp-list .fp-range { font-size: 0.85rem; }
 
@@ -400,6 +609,14 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   outline-offset: 2px;
 }
 
+/* ---------- tablets: a slimmer room panel leaves the map more room ---------- */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .fp-layout { grid-template-columns: 252px minmax(0, 1fr); }
+  .fp-side { padding: 0.9rem 0.85rem; }
+  .fp-list { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  .fp-stage.has-room { padding: 0.6rem; }
+}
+
 /* ---------- mobile: map (+ details) first, room panel below ---------- */
 @media (max-width: 760px) {
   body { overflow: auto; height: auto; min-height: 100vh; }
@@ -410,9 +627,19 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
   .fp-details { overflow: visible; }
   .fp-details-body { grid-template-columns: 1fr; }
   .fp-soon--photo { aspect-ratio: 16 / 7; }
-  .fp-side { border-right: 0; border-top: 1px solid var(--border); }
-  .fp-list { max-height: 45vh; }
-  .fp-legend { display: none; }
+  .fp-side { border-right: 0; border-top: 1px solid var(--border); padding: 1.1rem var(--gutter) 1.5rem; }
+  .fp-list { max-height: 45vh; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 0.45rem; }
+  .fp-list button { min-height: 46px; }
+  .fp-series button { min-height: 46px; }
+  .fp-filters { gap: 0.45rem; }
+  .fp-filters button { min-height: 42px; padding-inline: 0.9rem; }
+  .fp-floor-btn { min-height: 40px; }
+  .fp-zoom button { width: 44px; height: 44px; }
+  .fp-details-close { width: 44px; height: 44px; top: 0.4rem; right: 0.4rem; }
+  .fp-legend { right: 3.75rem; }
+  .fp-legend-toggle { min-height: 32px; }
+  .fp-stage.has-room .fp-map { border-radius: 14px; }
+  .fp-details { border-radius: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -423,14 +650,14 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 /* ============ USER REVIEWS & RATINGS ============ */
 .fp-reviews {
   margin-top: 2rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border);
   padding-top: 1.5rem;
 }
 
 .fp-reviews h3 {
   font-size: 1.3rem;
   margin-bottom: 1rem;
-  color: #1e293b;
+  color: var(--text);
 }
 
 .fp-reviews-list {
@@ -443,11 +670,11 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 }
 
 .review-card {
-  background: #ffffff;
+  background: var(--card);
   padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .review-header {
@@ -459,8 +686,8 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 }
 
 .review-rating {
-  color: #4f46e5;
-  background: #e0e7ff;
+  color: var(--brand-dark);
+  background: var(--tint);
   padding: 0.2rem 0.6rem;
   border-radius: 12px;
   font-size: 0.8rem;
@@ -469,14 +696,15 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .review-text {
   margin: 0;
   font-size: 0.95rem;
-  color: #475569;
+  color: var(--muted);
 }
 
 .fp-add-review summary {
   font-weight: bold;
   cursor: pointer;
   margin-bottom: 1rem;
-  color: #4f46e5;
+  padding-block: 0.4rem;
+  color: var(--brand);
 }
 
 .fp-review-form {
@@ -488,53 +716,74 @@ body.is-splitting { cursor: row-resize; user-select: none; -webkit-user-select: 
 .fp-review-form select,
 .fp-review-form textarea {
   padding: 0.6rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  font-family: inherit;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
 }
 
 .fp-review-form button {
-  background: #4f46e5;
-  color: white;
+  background: var(--brand);
+  color: var(--fp-on-brand);
   padding: 0.8rem;
   border: none;
-  border-radius: 4px;
+  border-radius: 999px;
   cursor: pointer;
   font-weight: bold;
   margin-top: 0.5rem;
 }
 
 .fp-review-form button:hover {
-  background: #4338ca;
+  background: var(--brand-dark);
 }
 
 
 /* ============ 5-STAR RATING SYSTEM ============ */
 
-.star-rating {
+.star-rating { border: 0; margin: 0; padding: 0; min-width: 0; }
+.star-rating legend { padding: 0; font-weight: 600; }
+
+/* the stars are in the HTML as 5..1; row-reverse shows them 1..5, and
+   "~ label" lights the picked star plus every one to its left */
+.star-rating__stars {
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;
   gap: 0.2rem;
-  margin-bottom: 0.8rem;
+  position: relative;
 }
 
+/* hidden from view but still focusable, so the stars work with a keyboard */
 .star-rating input {
-  display: none; 
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
 }
 
 .star-rating label {
   font-size: 2rem;
-  color: #cbd5e1; 
+  line-height: 1.2;
+  min-width: 44px;
+  text-align: center;
+  color: #d9cbb8;
   cursor: pointer;
+  border-radius: 4px;
   transition: color 0.2s ease-in-out;
 }
 
 .star-rating label:hover,
 .star-rating label:hover ~ label,
 .star-rating input:checked ~ label {
-  color: #fbbf24; 
+  color: #fbbf24;
 }
+.star-rating input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.fp-reviews-empty,
+.fp-review-status { margin: 0 0 1rem; font-size: 0.9rem; color: var(--muted); }
+.fp-review-status:empty { display: none; }
+.fp-reviews-list[hidden], .fp-reviews-empty[hidden] { display: none; }
 
 /* ============ DARK MODE OVERRIDES ============ */
 
@@ -542,292 +791,325 @@ body, .fp-side, .fp-stage, .fp-details, .review-card {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-body[data-theme="dark"] {
-  background-color: #0f172a;
-  color: #f8fafc;
+body[data-theme="dark"] .fp-floor-note { background-color: #3d2f1a; color: var(--text); }
+body[data-theme="dark"] .fp-review-form button:hover { background: #dcc4f3; }
+body[data-theme="dark"] .star-rating label { color: #5a4b56; }
+body[data-theme="dark"] .fp-side { box-shadow: 2px 0 14px rgba(0, 0, 0, 0.3); }
+
+/* ============ ROOMS WITH REVIEWS (class set by js/reviews.js) ============ */
+/* a warm tint and a slow pulsing outline; selection and filter matches still win */
+.fp-room.has-reviews:not(.is-selected) path {
+  fill: #fef3c7;
+  stroke: #f59e0b;
+  stroke-width: 2;
+  animation: fp-review-pulse 1.5s infinite alternate;
 }
 
-body[data-theme="dark"] .fp-side,
-body[data-theme="dark"] .fp-details,
-body[data-theme="dark"] .review-card {
-  background-color: #1e293b;
-  border-color: #334155;
-  color: #e2e8f0;
+@keyframes fp-review-pulse {
+  from { stroke-opacity: 0.45; }
+  to { stroke-opacity: 1; }
 }
 
-body[data-theme="dark"] .fp-reviews h3,
-body[data-theme="dark"] .review-text {
-  color: #cbd5e1;
+#fp-list li.has-reviews button { box-shadow: inset 0 -3px 0 #f59e0b; }
+
+/* ============ ROOM PROFILE LINK + ACCOUNT BITS (js/reviews.js) ============ */
+.fp-room-link {
+  display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.6rem;
+  font-weight: 600; font-size: 0.92rem; text-decoration: none;
+}
+.fp-room-link:hover { text-decoration: underline; }
+.fp-room-link[hidden] { display: none; }
+.fp-reviews-avg { margin: -0.5rem 0 1rem; color: var(--muted); font-size: 0.9rem; }
+.fp-reviews-avg[hidden] { display: none; }
+.fp-review-signin {
+  margin: 0 0 1rem; padding: 0.75rem 1rem; border-radius: 8px;
+  background: var(--surface); border: 1px dashed var(--border-strong);
+}
+.fp-review-signin a { font-weight: 700; }
+.fp-review-signin[hidden], .fp-add-review[hidden] { display: none; }
+.review-card.is-mine { border-color: var(--brand); box-shadow: inset 3px 0 0 #f59e0b; }
+.fp-review-form .fp-review-delete {
+  background: transparent; color: #b42318; border: 1.5px solid #e4b4ae; margin-top: 0;
+}
+.fp-review-form .fp-review-delete:hover { background: #b42318; color: #fff; }
+.fp-review-form .fp-review-delete[hidden] { display: none; }
+.fp-review-form button[disabled] { opacity: 0.6; cursor: progress; }
+
+/* ---------- directions: route line, start points, end pin ---------- */
+.fp-route path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fp-route .fp-route-casing { stroke: #fffaf1; stroke-width: 10; }
+.fp-route .fp-route-line { stroke: var(--brand); stroke-width: 5.5; animation: fp-route-in 0.35s ease-out; }
+@keyframes fp-route-in { from { opacity: 0; } to { opacity: 1; } }
+
+.fp-start { cursor: pointer; outline: none; }
+.fp-start .fp-start-hit { fill: transparent; stroke: none; }
+.fp-start text {
+  font: 700 12px var(--font-body, system-ui, sans-serif);
+  fill: var(--brand); text-anchor: middle; dominant-baseline: central; pointer-events: none;
+}
+.fp-start.is-on text { font-size: 13px; }
+.fp-start:focus-visible .fp-start-dot { stroke: var(--accent); stroke-width: 4; }
+
+.fp-route-end { pointer-events: none; }
+.fp-route-end path { fill: var(--brand); stroke: #fff; stroke-width: 2; }
+.fp-route-end circle { fill: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .fp-route .fp-route-line { animation: none; } }
+
+body[data-theme="dark"] .fp-route .fp-route-line { stroke: #b48ce0; }
+body[data-theme="dark"] .fp-route .fp-route-casing { stroke: #1b1519; }
+
+/* dark: rooms with reviews keep their amber outline but a dark fill, so white labels stay readable */
+body[data-theme="dark"] .fp-room.has-reviews:not(.is-selected) path { fill: #4d3b16; }
+
+/* ---------- about this place (data/places.json, filled by js/places.js) ---------- */
+.fp-place {
+  margin-top: 0.85rem; padding: 0.85rem 1rem 0.85rem 1.1rem; max-width: 62ch;
+  background: var(--fp-place-bg); border: 1px solid var(--fp-place-border); border-left: 4px solid var(--accent);
+  border-radius: 12px; font-size: 0.95rem; box-shadow: 0 2px 8px rgba(138, 83, 0, 0.08);
+}
+.fp-place[hidden] { display: none; }
+
+/* ?place=<id>: a place with no exact spot on this floor */
+.fp-place-note {
+  position: relative; display: flex; gap: 0.6rem; align-items: flex-start;
+  margin: -0.25rem 0 0.9rem; padding: 0.65rem 2rem 0.65rem 0.7rem;
+  background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--brand);
+  border-radius: 10px; font-size: 0.85rem; line-height: 1.4; box-shadow: var(--shadow-sm);
+}
+.fp-place-note p { margin: 0.15rem 0 0.25rem; color: var(--muted); }
+.fp-place-note a { font-weight: 600; }
+.fp-place-note .cat-icon { width: 1.75rem; height: 1.75rem; }
+.fp-place-note__close {
+  position: absolute; top: 0.2rem; right: 0.2rem; width: 2.2rem; height: 2.2rem;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.fp-place-note__close:hover { background: var(--tint); }
+
+/* ---------- directions: "Get directions" button in the room panel ---------- */
+.fp-details-titlerow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding-right: 2.5rem;                 /* clear of the panel's close button */
+}
+.fp-details-titlerow h2 { min-width: 0; }
+.fp-dir-btn {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.75rem;
+  border: 0; border-radius: 999px;
+  background: var(--fp-brand-grad); color: var(--fp-on-brand);
+  font: inherit; font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+  min-height: 40px; box-shadow: 0 3px 10px rgba(91, 42, 134, 0.32), 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+  cursor: pointer; transition: filter 0.12s, transform 0.12s, box-shadow 0.12s;
+}
+.fp-dir-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(91, 42, 134, 0.36); }
+.fp-dir-btn svg { color: #f6c46c; }
+.fp-dir-btn:active { transform: translateY(1px); }
+.fp-dir-btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.fp-dir-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+body[data-theme="dark"] .fp-dir-btn { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+body[data-theme="dark"] .fp-dir-btn svg { color: #5b2a86; }
+
+/* ---------- room photos slot (top of the panel body, full width) ---------- */
+.fp-photos { grid-column: 1 / -1; min-width: 0; }
+.fp-photos h3 { margin: 0 0 0.5rem; font-size: 1.2rem; color: var(--brand-dark); }
+.fp-photos h3::after, .fp-amenities h3::after {
+  content: ""; display: block; width: 32px; height: 3px; margin-top: 0.3rem; border-radius: 2px; background: var(--accent);
+}
+.fp-photos-strip {
+  display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  min-height: 96px;
+}
+.fp-photos-strip img { height: 120px; width: auto; border-radius: 10px; object-fit: cover; scroll-snap-align: start; }
+.fp-photo { margin: 0; flex: none; scroll-snap-align: start; }
+.fp-photo__open { display: block; padding: 0; border: 0; background: none; border-radius: 10px; overflow: hidden; cursor: zoom-in; box-shadow: var(--shadow-sm); }
+.fp-photo__open:focus-visible { outline: 3px solid var(--focus, #7c3aed); outline-offset: 2px; }
+.fp-photo img { display: block; max-width: 260px; transition: transform 0.15s ease; }
+.fp-photo__open:hover img { transform: scale(1.02); }
+
+/* ---------- full-size photo overlay (#fp-viewer) ---------- */
+.fp-viewer {
+  width: min(1000px, 100% - 2rem); max-height: calc(100% - 2rem); padding: 0; border: 0; border-radius: 14px;
+  background: var(--card, #fff); color: var(--text, #1f1b24); overflow: auto;
+}
+.fp-viewer::backdrop { background: rgba(22, 12, 18, 0.84); backdrop-filter: blur(2px); }
+.fp-viewer img { display: block; width: 100%; max-height: 75vh; object-fit: contain; background: #000; }
+.fp-viewer__meta { padding: 0.8rem 1.1rem 1rem; }
+.fp-viewer__meta p { margin: 0 0 0.3rem; overflow-wrap: anywhere; }
+.fp-viewer__credit { font-size: 0.85rem; color: var(--muted, #6b6475); }
+.fp-viewer__close, .fp-viewer__nav {
+  position: absolute; z-index: 1; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(0, 0, 0, 0.6); color: #fff; line-height: 1;
+}
+.fp-viewer__close { top: 0.5rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; font-size: 1.6rem; }
+.fp-viewer__nav { top: calc(min(75vh, 560px) / 2); width: 2.75rem; height: 2.75rem; font-size: 2rem; transform: translateY(-50%); }
+.fp-viewer__prev { left: 0.5rem; }
+.fp-viewer__next { right: 0.5rem; }
+.fp-viewer__nav[hidden] { display: none; }
+.fp-viewer__close:hover, .fp-viewer__nav:hover { background: rgba(0, 0, 0, 0.8); }
+@media (max-width: 600px) {
+  /* edge to edge; the photo gets a fixed letterboxed frame so the arrows sit at its middle */
+  .fp-viewer { width: 100%; max-width: none; max-height: 100%; border-radius: 0; }
+  .fp-viewer img { height: min(62vh, 80vw); max-height: none; }
+  .fp-viewer__nav { top: calc(min(62vh, 80vw) / 2); }
+}
+.fp-photo figcaption { margin-top: 0.2rem; font-size: 0.72rem; color: var(--muted); max-width: 260px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-photos-empty {
+  flex: 1; margin: 0; display: flex; align-items: center; justify-content: center;
+  min-height: 96px; padding: 0.75rem; text-align: center;
+  border: 1px dashed var(--border-strong); border-radius: 10px;
+  background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(91, 42, 134, 0.05) 12px 13px), var(--surface);
+  color: var(--muted); font-size: 0.9rem;
 }
 
-body[data-theme="dark"] .fp-review-form select,
-body[data-theme="dark"] .fp-review-form textarea {
-  background-color: #0f172a;
-  color: #f8fafc;
-  border-color: #475569;
-}
+/* ---------- directions mode: map only ---------- */
+/* the sidebar and the room panel step aside; js/floor.js re-measures the map */
+body.is-directing .fp-layout { grid-template-columns: minmax(0, 1fr); }
+body.is-directing .fp-side { display: none; }
 
-body[data-theme="dark"] .fp-details-close {
-  color: #f8fafc;
-}
-
-body[data-theme="dark"] #site-header {
-  background-color: #1e293b;
-  border-bottom: 1px solid #334155;
-}
-
-/* ============ LIVE ACTIVITY PULSE ============ */
-.has-active-reviews {
-  fill: #fde047 !important; 
-  stroke: #f59e0b !important;
-  stroke-width: 2px !important;
-  animation: map-pulse 1.5s infinite alternate !important;
-  z-index: 10; 
-}
-
-@keyframes map-pulse {
-  from { opacity: 0.5; filter: drop-shadow(0 0 2px #f59e0b); }
-  to { opacity: 1; filter: drop-shadow(0 0 8px #f59e0b); }
-}
-
-.list-has-reviews {
-  border-left: 4px solid #f59e0b !important;
-  background-color: rgba(245, 158, 11, 0.1) !important;
-  padding-left: 0.5rem;
-}
-
-/* Room Navigation Feature */
-
-.fp-directions {
-  margin: 20px 0;
-  padding: 18px;
-  background: #f5f8f6;
-  border: 1px solid #dce6df;
-  border-radius: 12px;
-}
-
-.fp-directions h3 {
-  margin: 0 0 8px;
-  color: #244c3a;
-  font-size: 1.2rem;
-}
-
-.fp-directions p {
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-#fp-get-directions {
-  background: #244c3a;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-#fp-get-directions:hover {
-  background: #356b51;
-}
-
-#fp-directions-result {
-  margin-top: 16px;
-  padding: 14px;
-  background: white;
-  border-radius: 8px;
-}
-
-#fp-directions-result[hidden] {
-  display: none;
-}
-
-#fp-directions-steps {
-  padding-left: 22px;
-  line-height: 1.8;
-}
-
-#fp-directions-steps li {
-  margin-bottom: 8px;
-}
-
-#fp-directions-note {
-  color: #666;
-  font-size: 12px;
-}
-
-/* Interactive Room Navigation */
-
-.fp-directions {
-  background: var(--card, #fff);
-  color: var(--text, #24212b);
-  border: 1px solid var(--border, #ddd);
+/* the floating card on the map */
+.fp-dir {
+  position: absolute; z-index: 6;
+  top: 0.75rem; left: 0.75rem;
+  width: min(360px, calc(100% - 5rem));
+  max-height: calc(100% - 4.5rem);
+  display: flex; flex-direction: column;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-top: 4px solid var(--accent);
   border-radius: 14px;
-  padding: 20px;
-  margin: 20px 0;
+  box-shadow: 0 12px 32px rgba(60, 34, 20, 0.18), 0 2px 6px rgba(60, 34, 20, 0.08);
+  overflow: hidden;
+  animation: fp-dir-in 0.22s ease-out;
+}
+.fp-dir[hidden] { display: none; }
+@keyframes fp-dir-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.fp-dir-head {
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  padding: 0.8rem 0.6rem 0.4rem 1rem;
+}
+.fp-dir-headtext { flex: 1; min-width: 0; }
+.fp-dir-kicker {
+  margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.fp-dir h2 {
+  margin: 0.1rem 0 0; font-size: 1.25rem; line-height: 1.2; color: var(--brand-dark); outline: none;
+  overflow-wrap: anywhere;
+}
+.fp-dir-close {
+  flex: none; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.fp-dir-close:hover { background: var(--tint); color: var(--text); }
+.fp-dir-pick, .fp-dir-route { padding: 0 1rem 0.9rem; overflow-y: auto; min-height: 0; }
+.fp-dir-pick[hidden], .fp-dir-route[hidden] { display: none; }
+.fp-dir-ask { margin: 0.2rem 0 0.7rem; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+.fp-dir-ask strong { display: block; color: var(--text); font-size: 0.98rem; }
+
+/* start points as buttons (keyboard / screen reader way to pick, closest first) */
+.fp-dir-starts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.fp-dir-start {
+  width: 100%; display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.5rem 0.65rem; min-height: 44px; text-align: left;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--card); color: var(--text); font: inherit; font-size: 0.88rem; cursor: pointer;
+}
+.fp-dir-start:hover { background: var(--fp-tint); border-color: var(--brand); }
+.fp-dir-start span { flex: 1; min-width: 0; }
+.fp-dir-start small {
+  flex: none; padding: 0.1rem 0.45rem; border-radius: 999px;
+  background: var(--fp-tint); color: var(--brand); font-size: 0.72rem; font-weight: 700;
+}
+.fp-dir-sw {
+  flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  font-style: normal; font-size: 0.68rem; font-weight: 700; color: var(--fp-label);
+  background: var(--fp-core); border: 1.5px solid var(--fp-wall);
+}
+.k-elevator .fp-dir-sw { background: var(--fp-elevator); }
+.k-stairs .fp-dir-sw { background: var(--fp-stair); }
+.k-escalator .fp-dir-sw { background: var(--fp-escalator); }
+.k-entrance .fp-dir-sw { background: var(--fp-entrance); }
+.fp-dir-none { font-size: 0.88rem; color: var(--muted); }
+
+/* step 2: the route */
+.fp-dir-from { margin: 0.2rem 0 0.5rem; font-size: 0.9rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; }
+.fp-dir-from span { font-weight: 600; }
+.fp-dir-change {
+  padding: 0; border: 0; background: none; font: inherit; font-size: 0.85rem; font-weight: 600;
+  color: var(--brand); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.fp-dir-steps { border-top: 1px solid var(--border); padding-top: 0.5rem; }
+.fp-dir-steps summary {
+  cursor: pointer; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  padding: 0.15rem 0;
+}
+.fp-dir-steps ol { margin: 0.4rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; font-size: 0.9rem; line-height: 1.4; }
+.fp-dir-steps li::marker { color: var(--brand); font-weight: 700; }
+.fp-dir-note { margin: 0.7rem 0 0; font-size: 0.75rem; color: var(--muted); }
+.fp-dir-btn:focus-visible, .fp-dir-close:focus-visible, .fp-dir-start:focus-visible,
+.fp-dir-change:focus-visible, .fp-dir-steps summary:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
 }
 
-.fp-directions-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+/* picking a start: stairs / elevators / escalators stand out and can be tapped */
+.fp-map.is-picking .fp-space.k-stair,
+.fp-map.is-picking .fp-space.k-elevator,
+.fp-map.is-picking .fp-space.k-escalator,
+.fp-map.is-picking .fp-space.k-entrance { cursor: pointer; }
+.fp-map.is-picking .fp-space.k-stair path,
+.fp-map.is-picking .fp-space.k-elevator path,
+.fp-map.is-picking .fp-space.k-escalator path,
+.fp-map.is-picking .fp-space.k-entrance path { stroke: var(--brand); stroke-width: 1.8; }
+.fp-map.is-picking .fp-space.k-closet path,
+.fp-map.is-picking .fp-space.k-restroom path { opacity: 0.7; }
+.fp-map.is-picking .fp-room { cursor: crosshair; }
+
+/* start markers take the color of their kind; they pulse while choosing */
+.fp-start .fp-start-dot { fill: #fffdf8; stroke: var(--brand); stroke-width: 2.5; filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.35)); }
+.fp-start.k-elevator .fp-start-dot { fill: var(--fp-elevator); }
+.fp-start.k-stairs .fp-start-dot { fill: var(--fp-stair); }
+.fp-start.k-escalator .fp-start-dot { fill: var(--fp-escalator); }
+.fp-start.k-entrance .fp-start-dot { fill: var(--fp-entrance); }
+.fp-start text { fill: var(--fp-label) !important; }
+.fp-start:hover .fp-start-dot { stroke-width: 3.5; }
+.fp-start.is-on .fp-start-dot { stroke: var(--accent); stroke-width: 4; }
+.fp-start-pulse {
+  fill: none; stroke: var(--brand); stroke-width: 2;
+  transform-box: fill-box; transform-origin: center;
+  animation: fp-pulse 1.6s ease-out infinite; pointer-events: none;
+}
+@keyframes fp-pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.1); opacity: 0; } }
+.fp-route-from { pointer-events: none; }
+.fp-route-from circle { fill: #fffdf8; stroke: var(--brand); stroke-width: 3; }
+body[data-theme="dark"] .fp-start-pulse { stroke: #c9a9ec; }
+body[data-theme="dark"] .fp-start .fp-start-dot { stroke: #c9a9ec; }
+body[data-theme="dark"] .fp-route-from circle { fill: #1b1519; stroke: #b48ce0; }
+body[data-theme="dark"] .fp-top .fp-from-room path { stroke: #b48ce0; }
+body[data-theme="dark"] .fp-dir { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+body[data-theme="dark"] .fp-dir h2 { color: #e4d4f7; }
+body[data-theme="dark"] .fp-dir-change { color: #c4a5ec; }
+body[data-theme="dark"] .fp-dir-start small { color: #e4d4f7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-dir { animation: none; }
+  .fp-start-pulse { animation: none; display: none; }
 }
 
-.fp-directions-heading h3 {
-  margin: 0;
-  color: var(--brand, #5b2a86);
-}
-
-.fp-directions-heading p {
-  color: var(--muted, #777);
-  margin: 5px 0 15px;
-}
-
-.fp-nav-badge {
-  background: #efe6fa;
-  color: #5b2a86;
-  padding: 6px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.fp-nav-destination {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: var(--bg, #f7f5fa);
-  border: 1px solid var(--border, #ddd);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 18px;
-}
-
-.fp-nav-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted, #777);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-#fp-nav-room {
-  font-size: 22px;
-  color: var(--brand, #5b2a86);
-}
-
-#fp-nav-location {
-  font-size: 13px;
-  color: var(--muted, #777);
-}
-
-.fp-nav-modes {
-  display: flex;
-  gap: 10px;
-  margin: 10px 0 16px;
-}
-
-.fp-nav-modes button {
-  flex: 1;
-  padding: 12px 8px;
-  border-radius: 10px;
-  border: 1px solid var(--border, #ddd);
-  background: var(--bg, #fafafa);
-  color: var(--text, #333);
-  font: inherit;
-  cursor: pointer;
-}
-
-.fp-nav-modes button.is-active {
-  background: var(--brand, #5b2a86);
-  color: white;
-  border-color: var(--brand, #5b2a86);
-}
-
-#fp-get-directions {
-  width: 100%;
-  padding: 13px;
-  border: none;
-  border-radius: 10px;
-  background: var(--brand, #5b2a86);
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-#fp-directions-result {
-  margin-top: 16px;
-  padding: 16px;
-  background: var(--bg, #f8f7fb);
-  color: var(--text, #333);
-  border: 1px solid var(--border, #ddd);
-  border-radius: 12px;
-}
-
-#fp-directions-result[hidden] {
-  display: none;
-}
-
-#fp-directions-steps {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0;
-}
-
-#fp-directions-steps li {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border, #ddd);
-}
-
-#fp-directions-steps label {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  cursor: pointer;
-}
-
-#fp-directions-steps input {
-  margin-top: 4px;
-  accent-color: var(--brand, #5b2a86);
-}
-
-#fp-directions-steps .is-complete span {
-  text-decoration: line-through;
-  opacity: 0.5;
-}
-
-#fp-directions-progress {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--brand, #5b2a86);
-}
-
-#fp-directions-progress.is-finished::after {
-  content: " ✓";
-}
-
-#fp-nav-focus {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--brand, #5b2a86);
-  border-radius: 9px;
-  color: var(--brand, #5b2a86);
-  background: transparent;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#fp-directions-note {
-  font-size: 12px;
-  color: var(--muted, #777);
-  margin-top: 12px;
-}
-
-.fp-directions button:focus-visible,
-.fp-directions input:focus-visible {
-  outline: 3px solid var(--accent, #a78bfa);
-  outline-offset: 2px;
+/* phones: the map takes the screen; the card sits along the bottom of it */
+@media (max-width: 760px) {
+  body.is-directing .fp-stage { grid-template-rows: calc(100dvh - 7.5rem); }
+  .fp-dir {
+    top: auto; bottom: 0.5rem; left: 0.5rem; right: 0.5rem; width: auto;
+    max-height: 46%;
+    border-radius: 14px;
+    animation-name: fp-dir-up;
+  }
+  @keyframes fp-dir-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .fp-dir-head { padding-top: 0.6rem; }
+  .fp-dir h2 { font-size: 1.1rem; }
+  .fp-dir-ask { margin-bottom: 0.5rem; }
+  .fp-dir-starts { grid-auto-flow: column; grid-auto-columns: minmax(62%, 1fr); overflow-x: auto; padding-bottom: 0.2rem; scroll-snap-type: x mandatory; }
+  .fp-dir-starts li { scroll-snap-align: start; }
+  body.is-directing .fp-legend { display: none; }
+  .fp-details-titlerow { padding-right: 2.25rem; }
 }

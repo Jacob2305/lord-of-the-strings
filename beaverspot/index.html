@@ -22,7 +22,9 @@
         <p class="hero__eyebrow" id="campus-name">City College of New York</p>
         <h1 id="hero-title">Welcome to BeaverSpot</h1>
         <p class="hero__sub">Where is your next destination?</p>
-        <a class="btn btn--light" href="#buildings">Choose a building</a>
+        <!-- search box: js/places.js -->
+        <div class="hero__search" data-search="hero"></div>
+        <p class="hero__or">or <a href="#buildings">choose a building</a> · <a href="search.html">browse all places</a></p>
       </div>
     </section>
 
@@ -46,7 +48,10 @@
     </section>
   </main>
 
+  <script src="js/supabase-config.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/places.js"></script>
+  <script src="js/backend.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,254 @@
+{
+ "floor": "1",
+ "building": "Wingate",
+ "units": "Schematic draft, not to scale: abstract units, x right, y down.",
+ "note": "Draft layout; room positions are guesses for review. The stairs in the middle lead up to the Fitness Center (gym) on the 2nd floor.",
+ "viewBox": [
+  -100,
+  -100,
+  2600,
+  1600
+ ],
+ "outline": [
+  "M0 0 L2400 0 L2400 1400 L0 1400 Z"
+ ],
+ "areas": [
+  {
+   "label": "Main hallway",
+   "at": [
+    450,
+    700
+   ]
+  },
+  {
+   "label": "Stairs up to the gym (Fitness Center, 2nd floor)",
+   "at": [
+    1200,
+    700
+   ]
+  },
+  {
+   "label": "Lobby",
+   "at": [
+    1200,
+    1000
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "109",
+   "label": "109",
+   "type": "room",
+   "shapes": [
+    "M0 0 L750 0 L750 600 L0 600 Z"
+   ],
+   "labelAt": [
+    375,
+    300
+   ],
+   "confidence": "low",
+   "name": "Grad Student Council",
+   "category": "lounge"
+  },
+  {
+   "id": "114-120",
+   "label": "114-120",
+   "type": "room",
+   "shapes": [
+    "M750 0 L1125 0 L1125 600 L750 600 Z"
+   ],
+   "labelAt": [
+    937,
+    300
+   ],
+   "confidence": "low",
+   "name": "Club Offices",
+   "category": "lounge"
+  },
+  {
+   "id": "stair-a",
+   "label": "Stair",
+   "type": "core",
+   "shapes": [
+    "M1125 0 L1275 0 L1275 300 L1125 300 Z"
+   ],
+   "labelAt": [
+    1200,
+    150
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "elev",
+   "label": "Elev",
+   "type": "core",
+   "shapes": [
+    "M1125 300 L1275 300 L1275 600 L1125 600 Z"
+   ],
+   "labelAt": [
+    1200,
+    450
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "111",
+   "label": "111",
+   "type": "room",
+   "shapes": [
+    "M1275 0 L1800 0 L1800 600 L1275 600 Z"
+   ],
+   "labelAt": [
+    1537,
+    300
+   ],
+   "confidence": "low",
+   "name": "Study Rooms",
+   "category": "study"
+  },
+  {
+   "id": "112",
+   "label": "112",
+   "type": "room",
+   "shapes": [
+    "M1800 0 L2400 0 L2400 600 L1800 600 Z"
+   ],
+   "labelAt": [
+    2100,
+    300
+   ],
+   "confidence": "low",
+   "name": "Student Government",
+   "category": "office"
+  },
+  {
+   "id": "rr-m",
+   "label": "Men",
+   "type": "restroom",
+   "shapes": [
+    "M1500 600 L1630 600 L1630 710 L1500 710 Z"
+   ],
+   "labelAt": [
+    1565,
+    655
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "rr-w",
+   "label": "Women",
+   "type": "restroom",
+   "shapes": [
+    "M2035 600 L2165 600 L2165 710 L2035 710 Z"
+   ],
+   "labelAt": [
+    2100,
+    655
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "stair-w",
+   "label": "Stair",
+   "type": "core",
+   "shapes": [
+    "M0 600 L120 600 L120 800 L0 800 Z"
+   ],
+   "labelAt": [
+    60,
+    700
+   ],
+   "confidence": "low",
+   "emergency": true
+  },
+  {
+   "id": "stair-e",
+   "label": "Stair",
+   "type": "core",
+   "shapes": [
+    "M2280 600 L2400 600 L2400 800 L2280 800 Z"
+   ],
+   "labelAt": [
+    2340,
+    700
+   ],
+   "confidence": "low",
+   "emergency": true
+  },
+  {
+   "id": "101",
+   "label": "101",
+   "type": "room",
+   "shapes": [
+    "M0 800 L600 800 L600 1400 L0 1400 Z"
+   ],
+   "labelAt": [
+    300,
+    1100
+   ],
+   "confidence": "low",
+   "name": "Cafeteria",
+   "category": "dining"
+  },
+  {
+   "id": "107",
+   "label": "107",
+   "type": "room",
+   "shapes": [
+    "M600 800 L1100 800 L1100 1400 L600 1400 Z"
+   ],
+   "labelAt": [
+    850,
+    1100
+   ],
+   "confidence": "low",
+   "name": "Veterans Affairs",
+   "category": "service"
+  },
+  {
+   "id": "entrance",
+   "label": "Entrance",
+   "type": "core",
+   "shapes": [
+    "M1125 1320 L1275 1320 L1275 1400 L1125 1400 Z"
+   ],
+   "labelAt": [
+    1200,
+    1360
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "105",
+   "label": "105",
+   "type": "room",
+   "shapes": [
+    "M1300 800 L1850 800 L1850 1400 L1300 1400 Z"
+   ],
+   "labelAt": [
+    1575,
+    1100
+   ],
+   "confidence": "low",
+   "name": "Student Lounge",
+   "category": "lounge"
+  },
+  {
+   "id": "103",
+   "label": "103",
+   "type": "room",
+   "shapes": [
+    "M1850 800 L2400 800 L2400 1400 L1850 1400 Z"
+   ],
+   "labelAt": [
+    2125,
+    1100
+   ],
+   "confidence": "low",
+   "name": "Game Room",
+   "category": "lounge"
+  }
+ ],
+ "lowNote": "Draft Wingate layout: this room's spot (and any number marked as a guess) is a placeholder until checked."
+}

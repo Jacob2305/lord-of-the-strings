@@ -1,0 +1,60 @@
+{
+ "floor": "2",
+ "building": "Wingate",
+ "units": "Schematic draft, not to scale: abstract units, x right, y down.",
+ "note": "Draft layout. The Fitness Center takes up this whole floor, with locker rooms in two corners. Take the middle stairs up from the main floor.",
+ "viewBox": [
+  -100,
+  -100,
+  2600,
+  1600
+ ],
+ "outline": [
+  "M0 0 L2400 0 L2400 1400 L0 1400 Z"
+ ],
+ "areas": [],
+ "rooms": [
+  {
+   "id": "lockers-w",
+   "label": "Women's Lockers",
+   "type": "restroom",
+   "shapes": [
+    "M0 0 L450 0 L450 350 L0 350 Z"
+   ],
+   "labelAt": [
+    225,
+    175
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "lockers-m",
+   "label": "Men's Lockers",
+   "type": "restroom",
+   "shapes": [
+    "M1950 1050 L2400 1050 L2400 1400 L1950 1400 Z"
+   ],
+   "labelAt": [
+    2175,
+    1225
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "201",
+   "label": "201",
+   "type": "room",
+   "shapes": [
+    "M450 0 L2400 0 L2400 1050 L1950 1050 L1950 1400 L0 1400 L0 350 L450 350 Z"
+   ],
+   "labelAt": [
+    1200,
+    700
+   ],
+   "confidence": "low",
+   "name": "Fitness Center",
+   "category": "athletics"
+  }
+ ],
+ "lowNote": "Draft Wingate layout: the gym's room number is a placeholder until checked. Older sources put it on the 3rd floor."
+}

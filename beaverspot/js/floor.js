@@ -1,19 +1,25 @@
 /* ==========================================================
-   BeaverSpot floor plan (floor.html)
-   Draws one floor as a flat SVG from data/floor-6.json. Nothing about the
-   rooms is hard-coded here: shapes, labels and positions all come from the
-   JSON, which tools/extract_rooms.py generates from the sign photos.
+   BeaverSpot floor plan (floor.html?building=nac&floor=6[&room=6313])
+   Draws one floor as a flat SVG from its data/floor-<n>.json, found through
+   data/buildings.json. Nothing about the rooms is hard-coded here: shapes,
+   labels and positions all come from the JSON, which tools/extract_rooms.py
+   generates from the sign photos.
 
    Map coordinates ("units") are pixels of the straightened, stitched photo
    (see "units" in the JSON). The view is { cx, cy, s }: the map point at
    the center of the screen and the zoom in screen px per map unit.
+
+   Other scripts can follow along through events on document:
+     "beaverspot:floorready"  detail { building, floor, roomIds }
+     "beaverspot:roomchange"  detail { building, floor, roomId, name } (roomId null = none)
+   The latest of each is also kept on window.BeaverFloor, for scripts that
+   start listening late.
    ========================================================== */
 (function () {
   "use strict";
 
+  const S = window.BeaverSite;
   const CONFIG = {
-    dataUrl: "data/floor-6.json",
-    amenitiesUrl: "data/amenities-6.json",
     labelPx: 13,          // room numbers, constant size on screen
     minorPx: 11,          // "Stair", "Men" ... labels
     labelPad: 3,          // px of air between a label and the walls around it
@@ -22,6 +28,7 @@
     animMs: 450,
     wheelSpeed: 0.0015,
   };
+  const NAME_EM = 0.85;   // a room's name line, relative to its number
 
   const NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
@@ -32,12 +39,13 @@
 
   let data = null;
   let rooms = [];               // every entry in the JSON, with parsed geometry
-  let amenities = {};           // room id -> amenities, from data/amenities-6.json (+ edits made on the page)
+  let amenities = {};           // room id -> amenities, from the floor's amenities file (+ edits made on the page)
   let amenitiesFromFile = {};   // the file as loaded, never edited
   const editedRooms = new Set();  // rooms changed with "Update amenities" since the page loaded
   const byId = new Map();
   let selected = null;
   let bounds = null;            // floor bounding box in map units
+  let labelNeedScale = 0;       // zoom at which every room number fits (set by prepareLabels)
   const view = { cx: 0, cy: 0, s: 1 };
   let fitScale = 1, minScale = 0.1, maxScale = 10;
   let viewW = 1, viewH = 1;
@@ -58,6 +66,8 @@
     for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
     return pts;
   }
+
+  const deepCopy = (o) => JSON.parse(JSON.stringify(o));
 
   function bboxOf(polys) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -127,70 +137,117 @@
     // strips are stored as "6225-6265": show a real range dash
     return r.id.replace(/^(\d+)-(\d+)$/, "$1–$2");
   }
+  // "Room 6313", or "Rooms 6225–6265" for a strip of small rooms
+  const roomName = (r) => (r.id.includes("-") ? "Rooms " : "Room ") + displayName(r);
+  // "Aronow Theater (Room 1101)" when the room has a name, else "Room 1101"
+  const fullName = (r) => (r.name ? r.name + " (" + roomName(r) + ")" : roomName(r));
+
+  /* ---------------- kinds and categories (drive the map colors) ----------------
+     Non-room spaces: data "type" is room / core / restroom / closet / void. A
+     "core" space is split by its label into stair / elevator / escalator /
+     entrance, so each gets its own color (css/floor.css, .k-*).
+     Rooms may carry an optional "category" (one of CATEGORIES) and "name";
+     a category tints the room (.c-*) and adds a legend entry on floors that
+     have one. Unknown categories fall back to "other". */
+  const CATEGORIES = {
+    library: "Library",
+    study: "Study space",
+    lab: "Computer lab",
+    theater: "Theater, auditorium",
+    dining: "Food, café",
+    service: "Student services",
+    office: "Office, department",
+    lounge: "Lounge, club space",
+    athletics: "Pool, athletics",
+    other: "Other place",
+  };
+  function kindOf(r) {
+    if (r.type !== "core") return r.type;
+    const t = ((r.label || "") + " " + r.id).toLowerCase();
+    if (/\besc|escalator/.test(t)) return "escalator";
+    if (/\belev/.test(t)) return "elevator";
+    if (/\bstair/.test(t)) return "stair";
+    if (/entrance|\bentry/.test(t)) return "entrance";
+    return "core";
+  }
+  function categoryOf(r) {
+    if (r.type !== "room" || !r.category) return null;
+    const c = String(r.category).toLowerCase();
+    return Object.prototype.hasOwnProperty.call(CATEGORIES, c) ? c : "other";
+  }
 
   /* ---------------- load ---------------- */
   // URL: floor.html?building=nac&floor=6[&room=6313]. Without params it shows
   // NAC floor 6. The floor's data file is looked up in data/buildings.json.
-  const urlParams = new URLSearchParams(location.search);
+  const urlParams = S.params();
   const want = {
     building: (urlParams.get("building") || "nac").toLowerCase(),
     floor: urlParams.get("floor") || "6",
     room: urlParams.get("room"),
   };
 
-  function resolveDataUrl() {
-    return fetch("data/buildings.json")
-      .then((res) => (res.ok ? res.json() : null))
-      .catch(() => null)
-      .then((site) => {
-        // no building list: fall back to the one floor we have
-        if (!site) return { data: CONFIG.dataUrl, amenities: CONFIG.amenitiesUrl };
-        const b = site.buildings.find((x) => x.id === want.building);
-        const f = b && b.status === "live" &&
-          (b.floors || []).find((x) => x.floor === want.floor && x.status === "live" && x.data);
-        if (!f) { const e = new Error("not mapped"); e.notMapped = true; throw e; }
-        return f;
-      });
+  let otherFloors = [];         // this building's mapped floors, for the floor menu in the title
+
+  class NotMapped extends Error {
+    constructor(building) { super("not mapped"); this.building = building; }
+  }
+
+  function resolveFloor() {
+    return S.loadSite().then((site) => {
+      const b = S.findBuilding(site, want.building);
+      const live = (b && b.status === "live" ? b.floors || [] : []).filter((x) => x.status === "live" && x.data);
+      const f = live.find((x) => x.floor === want.floor);
+      if (!f) throw new NotMapped(b);
+      otherFloors = live.filter((x) => x.page).sort((p, q) => parseFloat(p.floor) - parseFloat(q.floor));
+      return f;
+    });
   }
 
   // The amenities file is optional: if it is missing or broken the map still
   // loads and every room just shows "no amenity info yet".
   function loadAmenities(url) {
     if (!url) return Promise.resolve({});
-    return fetch(url)
-      .then((res) => { if (!res.ok) throw new Error(res.status + " " + res.statusText); return res.json(); })
+    return S.fetchJson(url)
       .then((json) => json.rooms || {})
-      .catch((err) => { console.warn("Could not load " + url + ": " + err.message); return {}; });
+      .catch((err) => { console.warn("Could not load amenities: " + err.message); return {}; });
+  }
+
+  function showLoadError(err) {
+    if (err instanceof NotMapped) {
+      const b = err.building;
+      const a = document.createElement("a");
+      a.href = b ? "building.html?building=" + encodeURIComponent(b.id) : "index.html";
+      a.textContent = b ? "See " + b.short + "'s mapped floors" : "Back to home";
+      statusEl.replaceChildren("This floor is not mapped yet. ", a);
+      return;
+    }
+    console.error(err);
+    statusEl.textContent = "Could not load this floor plan (" + err.message +
+      "). Open this page through a local server, for example VS Code Live Server.";
   }
 
   statusEl.textContent = "Loading floor plan…";
-  let dataUrl = CONFIG.dataUrl;
-  resolveDataUrl()
-    .then((f) => {
-      dataUrl = f.data;
-      const floor = fetch(f.data)
-        .then((res) => { if (!res.ok) throw new Error(res.status + " " + res.statusText); return res.json(); });
-      return Promise.all([floor, loadAmenities(f.amenities)]);
-    })
+  resolveFloor()
+    .then((f) => Promise.all([S.fetchJson(f.data), loadAmenities(f.amenities)]))
     .then(([json, info]) => {
       amenities = info;
-      amenitiesFromFile = JSON.parse(JSON.stringify(info));   // untouched copy for "Reset room"
+      amenitiesFromFile = deepCopy(info);   // untouched copy for "Reset room"
       statusEl.textContent = "";
       init(json);
       openRoomFromUrl();
     })
-    .catch((err) => {
-      if (err.notMapped) {
-        statusEl.replaceChildren("This floor is not mapped yet. ");
-        const a = document.createElement("a");
-        a.href = "index.html";
-        a.textContent = "Back to home";
-        statusEl.append(a);
-        return;
-      }
-      statusEl.textContent = "Could not load " + dataUrl + " (" + err.message +
-        "). Open this page through a local server, for example VS Code Live Server.";
-    });
+    .catch(showLoadError);
+
+  /* ---------------- events for other scripts (js/reviews.js) ---------------- */
+  const shared = window.BeaverFloor = { ready: null, room: null };
+  function announce(type, detail) {
+    shared[type === "floorready" ? "ready" : "room"] = detail;
+    document.dispatchEvent(new CustomEvent("beaverspot:" + type, { detail }));
+  }
+  function announceRoom(r) {
+    announce("roomchange", { building: want.building, floor: String(data.floor),
+      roomId: r ? r.id : null, name: r ? roomName(r) : "" });
+  }
 
   // ?room=6313 (or a lettered office like 6295B): open with it selected and zoomed
   function openRoomFromUrl() {
@@ -202,15 +259,79 @@
     else statusEl.textContent = "Room " + want.room + " is not on this floor plan.";
   }
 
+  // "Floor 1" in the title is a button: it opens the list of mapped floors
+  // of this building, and picking one opens that floor's page.
+  function buildFloorMenu() {
+    if (otherFloors.length < 2) return;
+    const h = $("fp-title");
+    h.replaceChildren(data.building + " · ");
+    const wrap = document.createElement("span");
+    wrap.className = "fp-floor-pick";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fp-floor-btn";
+    btn.setAttribute("aria-haspopup", "true");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "fp-floor-menu");
+    btn.setAttribute("aria-label", "Floor " + data.floor + ", change floor");
+    const caret = document.createElement("span");
+    caret.setAttribute("aria-hidden", "true");
+    caret.textContent = "▾";
+    btn.append("Floor " + data.floor + " ", caret);
+    const menu = document.createElement("ul");
+    menu.id = "fp-floor-menu";
+    menu.className = "fp-floor-menu";
+    menu.hidden = true;
+    otherFloors.forEach((f) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = f.page;
+      a.textContent = "Floor " + f.floor;
+      if (f.floor === String(data.floor)) a.setAttribute("aria-current", "page");
+      li.appendChild(a);
+      menu.appendChild(li);
+    });
+    wrap.append(btn, menu);
+    h.appendChild(wrap);
+
+    const links = () => [...menu.querySelectorAll("a")];
+    function open(show) {
+      menu.hidden = !show;
+      btn.setAttribute("aria-expanded", String(show));
+      if (show) (menu.querySelector("[aria-current]") || links()[0]).focus();
+    }
+    btn.addEventListener("click", () => open(menu.hidden));
+    document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) open(false); });
+    wrap.addEventListener("keydown", (e) => {
+      if (menu.hidden) return;
+      const all = links(), i = all.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.stopPropagation(); open(false); btn.focus(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); all[(i + 1) % all.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); all[(i - 1 + all.length) % all.length].focus(); }
+    });
+  }
+
   function init(json) {
     data = json;
     const title = data.building + " · Floor " + data.floor;
     $("fp-title").textContent = title;
     document.title = title + " | BeaverSpot";
+    buildFloorMenu();
+
+    // floor-specific notice from the data file (floor 4: the two halves are not connected)
+    if (data.note) {
+      const note = document.createElement("p");
+      note.className = "fp-floor-note";
+      note.setAttribute("role", "note");
+      note.textContent = data.note;
+      $("fp-title").after(note);
+    }
 
     rooms = data.rooms.map((r) => {
       const polys = r.shapes.map(parsePath);
       const room = Object.assign({}, r, { polys, bbox: bboxOf(polys), clickable: r.type === "room" });
+      room.kind = kindOf(r);
+      room.cat = categoryOf(r);
       byId.set(r.id, room);
       return room;
     });
@@ -218,6 +339,7 @@
     bounds = { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh, w: vw, h: vh };
 
     buildSvg();
+    buildLegend();
     prepareLabels();
     buildList();
     buildFilters();
@@ -229,6 +351,9 @@
     const ro = new ResizeObserver(() => onResize());
     ro.observe(map);
     onResize(true);
+
+    announce("floorready", { building: want.building, floor: String(data.floor),
+      roomIds: rooms.filter((r) => r.clickable).map((r) => r.id) });
   }
 
   /* ---------------- drawing ---------------- */
@@ -238,17 +363,24 @@
     const defs = el("defs", {}, svg);
     const hatch = el("pattern", { id: "fp-hatch", patternUnits: "userSpaceOnUse", width: 14, height: 14,
       patternTransform: "rotate(45)" }, defs);
-    el("rect", { width: 14, height: 14, fill: "#f3f2f6" }, hatch);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 14, stroke: "#cbc6d3", "stroke-width": 4 }, hatch);
+    el("rect", { width: 14, height: 14, class: "fp-hatch-bg" }, hatch);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 14, class: "fp-hatch-line", "stroke-width": 4 }, hatch);
 
     layers.floor = el("g", { class: "fp-floor", "aria-hidden": "true" }, svg);
     (data.outline || []).forEach((d) => el("path", { d }, layers.floor));
+    // plain text on the map outside the rooms (floor 3: the campus between the two buildings)
+    layers.areas = el("g", { class: "fp-areas", "aria-hidden": "true" }, svg);
+    (data.areas || []).forEach((a) => {
+      el("text", { x: a.at[0], y: a.at[1] }, layers.areas).textContent = a.label;
+    });
 
     layers.spaces = el("g", { class: "fp-spaces", "aria-hidden": "true" }, svg);
     layers.rooms = el("g", { class: "fp-rooms" }, svg);
     layers.top = el("g", { class: "fp-top", "aria-hidden": "true" }, svg);
+    layers.route = el("g", { class: "fp-route", "aria-hidden": "true" }, svg);     // directions line
     layers.labelsMinor = el("g", { class: "fp-labels", "aria-hidden": "true" }, svg);
     layers.labels = el("g", { class: "fp-labels", "aria-hidden": "true" }, svg);
+    layers.starts = el("g", { class: "fp-starts" }, svg);                           // start points + end pin
 
     // keyboard order follows the plan: rows top to bottom, then left to right
     const ordered = rooms.slice().sort((a, b) =>
@@ -257,20 +389,28 @@
     ordered.forEach((r) => {
       const g = el("g", { "data-room": r.id }, r.clickable ? layers.rooms : layers.spaces);
       if (r.clickable) {
-        g.setAttribute("class", "fp-room");
+        g.setAttribute("class", "fp-room" + (r.cat ? " c-" + r.cat : ""));
         g.setAttribute("tabindex", "0");
         g.setAttribute("role", "button");
         g.setAttribute("aria-pressed", "false");
-        g.setAttribute("aria-label", (r.id.includes("-") ? "Rooms " : "Room ") + displayName(r));
+        g.setAttribute("aria-label", fullName(r));
       } else {
-        g.setAttribute("class", "fp-space t-" + r.type);
+        g.setAttribute("class", "fp-space t-" + r.type + " k-" + r.kind);
       }
       r.shapes.forEach((d) => el("path", { d }, g));
       r.g = g;
     });
+    // A big utility space can hold smaller ones (floor 7's 73MR3 holds two
+    // stairs): draw the bigger shapes first so the smaller ones stay on top.
+    const area = (g) => { const b = g.getBBox(); return b.width * b.height; };
+    [...layers.spaces.children]
+      .map((g) => [g, area(g)])
+      .sort((a, b) => b[1] - a[1])
+      .forEach(([g]) => layers.spaces.appendChild(g));
   }
 
   function prepareLabels() {
+    const area = (poly) => { const b = bboxOf([poly]); return b.w * b.h; };
     let need = 0;
     rooms.forEach((r) => {
       if (!r.label) return;
@@ -279,8 +419,9 @@
       const w = textWidth(r.label, px, minor ? 500 : 600) + 2 * CONFIG.labelPad;
       const h = px * 0.9 + 2 * CONFIG.labelPad;
       const [cx, cy] = r.labelAt;
+      // the shape holding the label point, else the biggest one
       const poly = r.polys.find((p) => inside(p, cx, cy)) ||
-        r.polys.reduce((a, b) => (bboxOf([b]).w * bboxOf([b]).h > bboxOf([a]).w * bboxOf([a]).h ? b : a));
+        r.polys.reduce((a, b) => (area(b) > area(a) ? b : a));
       const kH = maxFit(poly, cx, cy, w, h);
       // turn the label on its side only in clearly tall, narrow rooms (as the
       // sign does for 6116-6120); square rooms just wait until it fits flat
@@ -296,25 +437,144 @@
       t.textContent = r.label;
       r.text = t;
       r.labelMode = null;
+      // named rooms: the name goes under the number once both fit flat
+      r.minName = Infinity;
+      if (r.name && !minor) {
+        const nameText = r.name.length > 34 ? r.name.slice(0, 32).trimEnd() + "…" : r.name;
+        const nw = Math.max(w, textWidth(nameText, CONFIG.labelPx * NAME_EM, 500) + 2 * CONFIG.labelPad);
+        const nh = px * 0.9 * (1 + NAME_EM * 1.15) + 2 * CONFIG.labelPad;
+        const kN = maxFit(poly, cx, cy, nw, nh);
+        if (kN > 0) {
+          r.minName = 1 / kN;
+          t.textContent = "";
+          r.numSpan = el("tspan", { x: cx, dy: "0" }, t);
+          r.numSpan.textContent = r.label;
+          r.nameSpan = el("tspan", { x: cx, class: "fp-label-name" }, t);
+          r.nameSpan.textContent = nameText;
+        }
+      }
     });
-    rooms.needScale = need;
+    labelNeedScale = need;
+    prepareSubLabels();
+  }
+
+  // A room drawn as several boxes (403 with 403A and 403B) can name each box:
+  // shapeLabels[i] is the label for shapes[i] ("" or null = none). The main
+  // label already sits in its box, so a box holding labelAt is skipped. Each
+  // extra label is small and shows once it fits inside its own box.
+  function prepareSubLabels() {
+    rooms.forEach((r) => {
+      r.subs = [];
+      if (!Array.isArray(r.shapeLabels)) return;
+      r.polys.forEach((poly, i) => {
+        const text = r.shapeLabels[i];
+        if (!text || text === r.label || inside(poly, r.labelAt[0], r.labelAt[1])) return;
+        const b = bboxOf([poly]);
+        const cx = b.x0 + b.w / 2, cy = b.y0 + b.h / 2;
+        const w = textWidth(text, CONFIG.minorPx, 500) + 2 * CONFIG.labelPad;
+        const h = CONFIG.minorPx * 0.9 + 2 * CONFIG.labelPad;
+        const kH = maxFit(poly, cx, cy, w, h);
+        const kV = b.h >= 1.5 * b.w ? maxFit(poly, cx, cy, h, w) : 0;
+        const t = el("text", { x: cx, y: cy, hidden: "", class: "is-minor fp-sublabel" }, layers.labelsMinor);
+        t.textContent = text;
+        r.subs.push({ t, cx, cy, minH: kH > 0 ? 1 / kH : Infinity, minV: kV > 0 ? 1 / kV : Infinity, mode: null });
+      });
+    });
+  }
+
+  function updateSubLabels(s) {
+    rooms.forEach((r) => (r.subs || []).forEach((u) => {
+      const mode = s >= u.minH ? "h" : s >= u.minV ? "v" : null;
+      if (mode === u.mode) return;
+      u.mode = mode;
+      if (!mode) { u.t.setAttribute("hidden", ""); return; }
+      u.t.removeAttribute("hidden");
+      if (mode === "v") u.t.setAttribute("transform", "rotate(-90 " + u.cx + " " + u.cy + ")");
+      else u.t.removeAttribute("transform");
+    }));
   }
 
   function updateLabels() {
     const s = view.s;
     layers.labels.setAttribute("font-size", (CONFIG.labelPx / s).toFixed(4));
     layers.labelsMinor.setAttribute("font-size", (CONFIG.minorPx / s).toFixed(4));
+    layers.areas.setAttribute("font-size", (CONFIG.minorPx / s).toFixed(4));
+    updateSubLabels(s);
     rooms.forEach((r) => {
       if (!r.text) return;
-      // flat if it fits; on its side only if that fits and flat does not
-      const mode = s >= r.minH ? "h" : s >= r.minV ? "v" : null;
+      // flat if it fits; on its side only if that fits and flat does not;
+      // "n" = flat with the room's name on a second line
+      const mode = s >= r.minName ? "n" : s >= r.minH ? "h" : s >= r.minV ? "v" : null;
       if (mode === r.labelMode) return;
       r.labelMode = mode;
       if (!mode) { r.text.setAttribute("hidden", ""); return; }
       r.text.removeAttribute("hidden");
       if (mode === "v") r.text.setAttribute("transform", "rotate(-90 " + r.labelAt[0] + " " + r.labelAt[1] + ")");
       else r.text.removeAttribute("transform");
+      if (r.nameSpan) {
+        const two = mode === "n";
+        r.nameSpan.style.display = two ? "" : "none";
+        // two lines: lift the number half a line so the pair stays centred
+        r.numSpan.setAttribute("dy", two ? "-0.55em" : "0");
+        r.nameSpan.setAttribute("dy", two ? "1.15em" : "0");
+      }
     });
+  }
+
+  /* ---------------- legend: only what this floor has ---------------- */
+  const LEGEND = [
+    ["k-room", "Room", (r) => r.type === "room" && !r.cat],
+    ["k-restroom", "Restroom", (r) => r.kind === "restroom"],
+    ["k-stair", "Stairs", (r) => r.kind === "stair"],
+    ["k-escalator", "Escalator", (r) => r.kind === "escalator"],
+    ["k-elevator", "Elevator", (r) => r.kind === "elevator"],
+    ["k-entrance", "Entrance", (r) => r.kind === "entrance"],
+    ...Object.keys(CATEGORIES).map((c) => ["c-" + c, CATEGORIES[c], (r) => r.cat === c]),
+    ["k-closet", "Utility", (r) => r.kind === "closet"],
+    ["k-void", "Open shaft", (r) => r.kind === "void"],
+  ];
+  // The key starts open on a wide map and folds to a "Map key" button while a
+  // room's details take half the stage (or on phones); the button overrides that.
+  let legendPref = null;       // null = automatic, else true (open) / false (closed)
+  const narrow = window.matchMedia("(max-width: 760px)");
+  function syncLegend() {
+    const ul = $("fp-legend");
+    if (!ul) return;
+    const open = legendPref !== null ? legendPref
+      : !($("fp-stage").classList.contains("has-room") || narrow.matches);
+    ul.classList.toggle("is-closed", !open);
+    const b = ul.querySelector(".fp-legend-toggle");
+    if (b) b.setAttribute("aria-expanded", String(open));
+  }
+  function buildLegend() {
+    const ul = $("fp-legend");
+    if (!ul) return;
+    ul.querySelectorAll("li[data-auto]").forEach((li) => li.remove());
+    const match = $("fp-legend-match");
+    const head = document.createElement("li");
+    head.dataset.auto = "";
+    head.className = "fp-legend-head";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "fp-legend-toggle";
+    toggle.textContent = "Map key";
+    toggle.addEventListener("click", () => {
+      legendPref = ul.classList.contains("is-closed");
+      syncLegend();
+    });
+    head.appendChild(toggle);
+    ul.prepend(head);
+    LEGEND.forEach(([cls, text, has]) => {
+      if (!rooms.some(has)) return;
+      const li = document.createElement("li");
+      li.dataset.auto = "";
+      const sw = document.createElement("i");
+      sw.className = "sw " + cls;
+      li.append(sw, text);
+      ul.insertBefore(li, match);
+    });
+    narrow.addEventListener("change", syncLegend);
+    syncLegend();
   }
 
   /* ---------------- view / zoom / pan ---------------- */
@@ -324,6 +584,7 @@
     const w = viewW / view.s, h = viewH / view.s;
     svg.setAttribute("viewBox", [view.cx - w / 2, view.cy - h / 2, w, h].map((v) => v.toFixed(2)).join(" "));
     updateLabels();
+    sizeRouteMarkers();
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(render); }
 
@@ -347,7 +608,7 @@
     fitScale = Math.min(viewW / bounds.w, viewH / bounds.h);
     minScale = fitScale * CONFIG.minZoom;
     // make sure that fully zoomed in, every room has its number
-    maxScale = Math.max(fitScale * CONFIG.maxZoom, (rooms.needScale || 0) * 1.05);
+    maxScale = Math.max(fitScale * CONFIG.maxZoom, labelNeedScale * 1.05);
     if (first === true) Object.assign(view, fitView());
     setView(Object.assign({}, view));
     render();
@@ -424,28 +685,26 @@
     layers.top.querySelectorAll(".fp-sel").forEach((n) => n.remove());
     drawCopy(r, "fp-sel");
 
-    $("fp-details-title").textContent = (r.id.includes("-") ? "Rooms " : "Room ") + displayName(r);
-    $("fp-details-where").textContent = data.building + " · Floor " + data.floor;
+    $("fp-details-title").textContent = r.name || roomName(r);
+    $("fp-details-where").textContent = [r.cat && r.cat !== "other" ? CATEGORIES[r.cat] : null,
+      data.building + " · Floor " + data.floor, r.name ? roomName(r) : null].filter(Boolean).join(" · ");
     const notes = [];
     if (r.aliases && r.aliases.length) {
       notes.push(r.id.includes("-") ? r.aliases.length + " small rooms in a row"
         : "Includes " + r.aliases.join(", "));
     }
-    if (r.confidence === "low") notes.push("Room number read from a photo of the floor sign; not checked yet.");
+    // a floor not traced from a sign photo says where its guesses came from (lowNote)
+    if (r.confidence === "low") notes.push(data.lowNote || "Room number read from a photo of the floor sign; not checked yet.");
     const note = $("fp-details-note");
     note.textContent = notes.join(" ");
     note.hidden = !notes.length;
+    fillPhotos(r);
     showAmenities(r);
     loadEditor(r);
-    $("fp-directions-result").hidden = true;
-    $("fp-nav-room").textContent = "Room " + displayName(r);
-    
-    if (bounds) {
-      const x = (r.bbox.cx - bounds.x0) / bounds.w;
-      const side = x < 0.33 ? "Left" : x > 0.67 ? "Right" : "Center";
-      $("fp-nav-location").textContent = side + " side of floor map";
-    }
+    if (nav.active) exitDirections(false);
+    clearRoute();
     showDetails(true);
+    announceRoom(r);
 
     // jump the picker to this room's hundred (while filtering, the list shows matches instead)
     if (!activeFilters.size && seriesOf(r) !== series) showSeries(seriesOf(r));
@@ -459,10 +718,13 @@
     if (!selected) return;
     selected.g.classList.remove("is-selected");
     selected.g.setAttribute("aria-pressed", "false");
+    if (nav.active) exitDirections(false);
     selected = null;
     layers.top.querySelectorAll(".fp-sel").forEach((n) => n.remove());
+    clearRoute();
     showDetails(false);
     listButtons.forEach((b) => b.setAttribute("aria-current", "false"));
+    announceRoom(null);
   }
 
   // Opening/closing the details panel changes the map's size. Measure it right
@@ -473,6 +735,7 @@
     if (stage.classList.contains("has-room") === open) return;
     $("fp-details").hidden = !open;
     stage.classList.toggle("has-room", open);
+    syncLegend();
     onResize();
   }
 
@@ -595,7 +858,7 @@
   // "Update amenities" under the amenity boxes: one control per field in
   // AMENITY_FIELDS. Every change goes straight into `amenities`, so the boxes
   // and the map filters update at once. Nothing is saved: reloading the page
-  // brings back data/amenities-6.json. Each control starts at "Not checked"
+  // brings back the amenities file. Each control starts at "Not checked"
   // when the room has no value for it; clearing a control removes the value.
   const EDIT_KIND = {
     capacity: "number", outlets: "level", microwave: "yesno", wifi: "level",
@@ -737,7 +1000,7 @@
       if (!selected) return;
       const r = selected;
       const orig = amenitiesFromFile[r.id];
-      if (orig) amenities[r.id] = JSON.parse(JSON.stringify(orig));
+      if (orig) amenities[r.id] = deepCopy(orig);
       else delete amenities[r.id];
       editedRooms.delete(r.id);
       showAmenities(r);
@@ -754,19 +1017,121 @@
     $("fp-edit-status").textContent = editedRooms.has(r.id) ? MSG_UNSAVED : "Changes are not saved.";
   }
 
+  /* ---------------- photos strip in the details panel ---------------- */
+  // Published photos of the room (data/photos/<building>.json, via BeaverSite.roomPhotos).
+  // A click opens the photo full size in an overlay on this page (#fp-viewer);
+  // the credit shows under each thumbnail. Student uploads stay on the room page.
+  const PHOTOS_EMPTY = "No photos yet. Add one from the room profile.";
+  let stripPhotos = [], viewIndex = 0;
+  function fillPhotos(r) {
+    const strip = $("fp-photos-strip");
+    const empty = () => {
+      const p = document.createElement("p");
+      p.className = "fp-photos-empty";
+      p.textContent = PHOTOS_EMPTY;
+      strip.replaceChildren(p);
+    };
+    empty();
+    stripPhotos = [];
+    if (!window.BeaverSite || !window.BeaverSite.roomPhotos) return;
+    window.BeaverSite.roomPhotos(want.building, r.id).then((list) => {
+      if (selected !== r || !list.length) return;
+      stripPhotos = list.map((ph) => Object.assign({}, ph, {
+        alt: ph.alt || ph.caption || "Photo of " + (r.name || roomName(r)) }));
+      strip.replaceChildren(...stripPhotos.map((ph, i) => {
+        const fig = document.createElement("figure");
+        fig.className = "fp-photo";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fp-photo__open";
+        btn.setAttribute("aria-label", "Open photo " + (i + 1) + " of " + stripPhotos.length + ": " + ph.alt);
+        const img = document.createElement("img");
+        img.src = ph.src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        btn.appendChild(img);
+        btn.addEventListener("click", () => openViewer(i));
+        const cap = document.createElement("figcaption");
+        cap.textContent = ph.credit ? "Photo: " + ph.credit : "";
+        fig.append(btn, cap);
+        return fig;
+      }));
+    });
+  }
+
+  const viewer = $("fp-viewer");
+  function showViewerPhoto() {
+    const ph = stripPhotos[viewIndex];
+    if (!ph) return;
+    $("fp-viewer-img").src = ph.src;
+    $("fp-viewer-img").alt = ph.alt;
+    $("fp-viewer-caption").textContent = ph.caption || ph.alt;
+    const credit = $("fp-viewer-credit");
+    credit.replaceChildren(ph.credit ? "Photo: " + ph.credit : "");
+    if (ph.source) {
+      const a = document.createElement("a");
+      a.href = ph.source;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "source";
+      credit.append(ph.credit ? " · " : "", a);
+    }
+    const many = stripPhotos.length > 1;
+    $("fp-viewer-prev").hidden = !many;
+    $("fp-viewer-next").hidden = !many;
+  }
+  function openViewer(i) {
+    if (!viewer) return;
+    viewIndex = i;
+    showViewerPhoto();
+    if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");
+  }
+  function stepViewer(d) {
+    if (stripPhotos.length < 2) return;
+    viewIndex = (viewIndex + d + stripPhotos.length) % stripPhotos.length;
+    showViewerPhoto();
+  }
+  if (viewer) {
+    const close = () => (viewer.close ? viewer.close() : viewer.removeAttribute("open"));
+    $("fp-viewer-close").addEventListener("click", close);
+    $("fp-viewer-prev").addEventListener("click", () => stepViewer(-1));
+    $("fp-viewer-next").addEventListener("click", () => stepViewer(1));
+    // a click on the dark backdrop (the dialog itself, outside its content) closes it
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) close(); });
+    viewer.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepViewer(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); stepViewer(1); }
+    });
+  }
+
   /* ---------------- sidebar room picker ---------------- */
-  // Step 1 picks the hundred (6100s / 6200s / 6300s, taken from the first two
-  // digits of the room numbers in the data). Step 2 lists that hundred's rooms
-  // by their last digits: 6313 shows as "13", 6207A as "07A".
+  // Step 1 picks the hundred (6100s / 6200s / 6300s: every digit of the room
+  // number but the last two, so 3-digit buildings give 300s and 1003 gives
+  // 1000s). Step 2 lists that hundred's rooms by their last digits: 6313 shows
+  // as "13", 6207A as "07A", 403B as "03B".
   const listButtons = new Map();
   const seriesButtons = new Map();
   let series = null;
 
-  const seriesOf = (r) => r.id.slice(0, 2);
+  // Only the NAC, with 150+ rooms a floor, needs the hundreds step. Other
+  // buildings list every room at once by its full number, with no group row.
+  const byHundreds = () => want.building === "nac";
+  // rooms without a number (MR1, cafe, pool) share one "Named" group
+  const seriesOf = (r) => {
+    if (!byHundreds()) return "all";
+    const m = r.id.match(/^\d+/);
+    if (!m) return "*";
+    return m[0].length >= 3 ? m[0].slice(0, -2) : r.id.slice(0, 2);
+  };
+  const seriesName = (k) => (k === "all" ? "All rooms" : k === "*" ? "Named" : k + "00s");
   function shortName(r) {
-    // "6313" -> "13", "6207A" -> "07A", "6225-6265" -> "25-65"
-    const m = r.id.match(/^(\d\d)(\d\d\w*)(?:-\d\d(\d\d))?$/);
-    return m ? m[2] + (m[3] ? "–" + m[3] : "") : r.id;
+    if (!byHundreds() || seriesOf(r) === "*") return r.label || r.id;
+    // "6313" -> "13", "6207A" -> "07A", "6225-6265" -> "25-65", "403B" -> "03B"
+    const m = r.id.match(/^(\d+?)(\d\d)-\d+?(\d\d)$/) ||
+              r.id.match(/^(\d+?)(\d\d[A-Za-z]*(?:-[A-Za-z0-9]+)?)$/);
+    if (!m) return r.id;
+    return m[3] ? m[2] + "–" + m[3] : m[2];
   }
 
   function buildList() {
@@ -780,10 +1145,11 @@
       groups.get(k).push(r);
     });
 
-    [...groups.keys()].sort().forEach((k) => {
+    row.hidden = !byHundreds();
+    [...groups.keys()].sort(natural).forEach((k) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = k + "00s";
+      b.textContent = seriesName(k);
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", () => showSeries(k));
       row.appendChild(b);
@@ -795,8 +1161,11 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = shortName(r);
-      b.setAttribute("aria-label", (r.id.includes("-") ? "Rooms " : "Room ") + displayName(r));
+      b.setAttribute("aria-label", fullName(r));
+      if (r.name) b.title = r.name;
+      if (r.cat) b.dataset.cat = r.cat;
       b.setAttribute("aria-current", "false");
+      li.dataset.room = r.id;
       if (r.id.includes("-")) { b.className = "fp-range"; li.className = "is-wide"; }
       b.addEventListener("click", () => select(r, { zoom: true }));
       li.appendChild(b);
@@ -865,7 +1234,7 @@
       const m = on && matchesFilters(r);
       r.g.classList.toggle("is-match", m);
       if (r.text) r.text.classList.toggle("is-faded", on && !m);
-      listButtons.get(r.id).textContent = on ? r.id.replace("-", "–") : shortName(r);
+      listButtons.get(r.id).textContent = on ? displayName(r) : shortName(r);
       if (on) r.li.hidden = !m;
       if (m) n++;
     });
@@ -889,123 +1258,312 @@
       r.li.hidden = seriesOf(r) !== k;
       if (!r.li.hidden) n++;
     });
-    $("fp-count").textContent = k + "00s · " + n + (n === 1 ? " room" : " rooms");
+    $("fp-count").textContent = (byHundreds() ? seriesName(k) + " · " : "") + n + (n === 1 ? " room" : " rooms");
     $("fp-list").scrollTop = 0;
   }
 
-  /* ---------------- Room Directions Feature ---------------- */
+  /* ---------------- directions ---------------- */
+  // "Get directions" (next to the room's name) switches to a map-only
+  // directions mode: the room panel and the sidebar step aside, the floor's
+  // stairs / elevators / escalators light up, and the visitor taps where they
+  // are coming from (a marker, the space itself, or any other room; the card
+  // also lists every start point as a button, closest first). js/route.js
+  // finds the path; the card then shows the steps. Esc or the card's close
+  // button brings the room panel back. Corner stairs marked "emergency" in the
+  // data are never offered.
+  const nav = { grid: null, banks: null, plan: null, start: null, active: false, pickFromMap: () => {} };
+  const START_MARK = { elevator: "E", escalator: "Es", entrance: "In", stairs: "S" };
+  let enterDirections = () => {};
+  let exitDirections = () => {};
 
-  
-function setupDirections() {
-  const button = $("fp-get-directions");
-  const result = $("fp-directions-result");
-  const stepsList = $("fp-directions-steps");
-  const note = $("fp-directions-note");
-  const progress = $("fp-directions-progress");
-  const elevatorBtn = $("fp-nav-elevator");
-  const stairsBtn = $("fp-nav-stairs");
-  const focusBtn = $("fp-nav-focus");
-
-  let travelMode = "elevator";
-
-  function roomLocation(room) {
-    const x = (room.bbox.cx - bounds.x0) / bounds.w;
-    const y = (room.bbox.cy - bounds.y0) / bounds.h;
-
-    const horizontal = x < 0.33 ? "left"
-      : x > 0.67 ? "right" : "center";
-
-    const vertical = y < 0.33 ? "upper"
-      : y > 0.67 ? "lower" : "middle";
-
-    return { horizontal, vertical };
+  function routeReady() {
+    if (!window.BeaverRoute) return false;
+    if (!nav.grid) {
+      nav.grid = BeaverRoute.buildGrid(data, rooms);
+      nav.banks = BeaverRoute.startBanks(data, rooms);
+    }
+    return true;
   }
 
-  function updateMode(mode) {
-    travelMode = mode;
-
-    elevatorBtn.classList.toggle("is-active", mode === "elevator");
-    stairsBtn.classList.toggle("is-active", mode === "stairs");
-
-    elevatorBtn.setAttribute("aria-pressed", String(mode === "elevator"));
-    stairsBtn.setAttribute("aria-pressed", String(mode === "stairs"));
-
-    if (selected && !result.hidden) showDirections();
+  function clearRoute() {
+    if (layers.top) layers.top.querySelectorAll(".fp-from-room").forEach((n) => n.remove());
+    if (layers.route) layers.route.replaceChildren();
+    if (layers.starts) layers.starts.replaceChildren();
+    nav.plan = null; nav.start = null;
   }
 
-  function showDirections() {
-    if (!selected || !bounds) return;
+  // markers stay the same size on screen at every zoom (called from render())
+  // Start markers that would sit on top of each other at this zoom (two banks
+  // side by side, seen from far out) are nudged apart on screen; the offset is
+  // in screen pixels, so they settle back onto their spaces as you zoom in.
+  const MARK_GAP = 34;
+  function sizeRouteMarkers() {
+    if (!layers.starts || !layers.starts.firstChild) return;
+    const k = 1 / view.s;
+    const marks = [];
+    layers.starts.querySelectorAll("[data-at]").forEach((g) => {
+      const [x, y] = g.getAttribute("data-at").split(" ").map(Number);
+      marks.push({ g, x, y, sx: x * view.s, sy: y * view.s, dx: 0, dy: 0, fixed: !g.classList.contains("fp-start") });
+    });
+    for (let it = 0; it < 8; it++) {
+      let moved = false;
+      for (let i = 0; i < marks.length; i++) {
+        for (let j = i + 1; j < marks.length; j++) {
+          const a = marks[i], b = marks[j];
+          if (a.fixed && b.fixed) continue;
+          let vx = (b.sx + b.dx) - (a.sx + a.dx), vy = (b.sy + b.dy) - (a.sy + a.dy);
+          let d = Math.hypot(vx, vy);
+          if (d >= MARK_GAP) continue;
+          if (d < 0.01) { vx = 1; vy = 0; d = 1; }
+          const push = (MARK_GAP - d) / (a.fixed || b.fixed ? 1 : 2);
+          const ux = vx / d, uy = vy / d;
+          if (!a.fixed) { a.dx -= ux * push; a.dy -= uy * push; }
+          if (!b.fixed) { b.dx += ux * push; b.dy += uy * push; }
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    marks.forEach((m) => {
+      const x = m.x + m.dx * k, y = m.y + m.dy * k;
+      m.g.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + k.toFixed(5) + ")");
+    });
+  }
 
-    const room = selected;
-    const number = displayName(room);
-    const location = roomLocation(room);
+  const at = (p) => p[0].toFixed(1) + " " + p[1].toFixed(1);
 
-    $("fp-nav-room").textContent = "Room " + number;
-    $("fp-nav-location").textContent =
-      `${location.horizontal} side · ${location.vertical} section`;
+  // Start markers (pulsing while the visitor is choosing), the route line once
+  // a start is picked, and the pin at the destination. Returns the route points.
+  function drawRoute() {
+    layers.route.replaceChildren();
+    layers.starts.replaceChildren();
+    layers.top.querySelectorAll(".fp-from-room").forEach((n) => n.remove());
+    if (!nav.plan || !selected) return null;
+    if (nav.start && nav.start.kind === "room") drawCopy(nav.start.members[0], "fp-from-room");
+    const picking = !nav.start;
+    nav.plan.banks.forEach((b) => {
+      if (!b.reachable || b.kind === "room") return;
+      const on = nav.start && b.id === nav.start.id;
+      const g = el("g", { class: "fp-start k-" + b.kind + (on ? " is-on" : "") + (picking ? " is-picking" : ""),
+        "data-bank": b.id, "data-at": at([b.x, b.y]), role: "button", tabindex: "0",
+        "aria-label": "Start from " + b.label + (on ? " (current start)" : "") }, layers.starts);
+      el("circle", { r: 19, class: "fp-start-hit" }, g);        // 38px touch target
+      if (picking && !reduceMotion.matches) el("circle", { r: 14, class: "fp-start-pulse" }, g);
+      el("circle", { r: on ? 15 : 14, class: "fp-start-dot" }, g);
+      el("text", { y: 0.5 }, g).textContent = START_MARK[b.kind] || "S";
+    });
+    const pts = nav.start ? nav.plan.pathFrom(nav.start) : null;
+    let end = selected.labelAt;
+    if (pts) {
+      // the line stops where the room meets the hallway (the sign shows no doors,
+      // so a line into the room centre would cut through its wall); a room start
+      // likewise begins at its door, not its middle
+      let drawn = pts.length > 2 ? pts.slice(0, -1) : pts;
+      if (nav.start.kind === "room" && drawn.length > 2) drawn = drawn.slice(1);
+      const d = "M" + drawn.map(at).join(" L");
+      el("path", { d, class: "fp-route-casing" }, layers.route);
+      el("path", { d, class: "fp-route-line" }, layers.route);
+      end = drawn[drawn.length - 1];
+      if (nav.start.kind === "room") {
+        const from = el("g", { class: "fp-route-from", "data-at": at(drawn[0]) }, layers.starts);
+        el("circle", { r: 7 }, from);
+      }
+    }
+    const pin = el("g", { class: "fp-route-end", "data-at": at(end) }, layers.starts);
+    el("path", { d: "M0 0 C-4 -9 -11 -13 -11 -21 A11 11 0 1 1 11 -21 C11 -13 4 -9 0 0 Z" }, pin);
+    el("circle", { cx: 0, cy: -21, r: 4.2 }, pin);
+    sizeRouteMarkers();
+    return pts;
+  }
 
-    const steps = [
-      `Go to the ${data.building} building.`,
-      `Take the ${travelMode} to Floor ${data.floor}.`,
-      `Check the floor map for the ${location.horizontal} side.`,
-      `Find the ${location.vertical} section of the floor map.`,
-      `Locate highlighted Room ${number} and follow the room signs.`
-    ];
+  // zoom so the given map points fit, leaving room for the card over the map
+  // (top-left on wide screens, along the bottom on phones)
+  function fitPoints(pts, pad, cap) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    const card = $("fp-dir").getBoundingClientRect();
+    const phone = narrow.matches;
+    const freeW = phone ? viewW : Math.max(viewW - card.width - 24, viewW * 0.45);
+    const freeH = phone ? Math.max(viewH - card.height - 16, viewH * 0.35) : viewH;
+    const w = Math.max(x1 - x0, 120), h = Math.max(y1 - y0, 120);
+    const s = clamp(Math.min(freeW / (w * pad), freeH / (h * pad), cap || Infinity), minScale, maxScale);
+    // aim the middle of the points at the middle of the area the card leaves free
+    const offX = phone ? 0 : (viewW - freeW) / 2;
+    const offY = phone ? -(viewH - freeH) / 2 : 0;
+    animateTo({ cx: (x0 + x1) / 2 - offX / s, cy: (y0 + y1) / 2 - offY / s, s });
+  }
 
-    stepsList.replaceChildren();
+  // a room used as a starting point, shaped like a start bank for js/route.js
+  function roomStart(r) {
+    return { kind: "room", members: [r], x: r.labelAt[0], y: r.labelAt[1],
+      id: "room-" + r.id, name: roomName(r), near: "", label: fullName(r) };
+  }
 
-    steps.forEach((instruction) => {
-      const li = document.createElement("li");
-      const label = document.createElement("label");
-      const checkbox = document.createElement("input");
-      const text = document.createElement("span");
+  function setupDirections() {
+    const card = $("fp-dir");
+    const openBtn = $("fp-dir-btn");
+    const pickBox = $("fp-dir-pick");
+    const routeBox = $("fp-dir-route");
+    const startsList = $("fp-dir-starts");
+    const stepsWrap = $("fp-dir-steps-wrap");
+    const stepsList = $("fp-dir-steps");
 
-      checkbox.type = "checkbox";
-      text.textContent = instruction;
+    // the plan without any room start (a room start is added only while used)
+    function basePlan() {
+      if (!nav.plan || nav.plan.banks.some((x) => x.kind === "room")) {
+        nav.plan = BeaverRoute.planTo(nav.grid, selected, nav.banks);
+      }
+    }
 
-      checkbox.addEventListener("change", () => {
-        li.classList.toggle("is-complete", checkbox.checked);
-        updateProgress();
+    function fillStarts() {
+      startsList.replaceChildren();
+      const ok = nav.plan.banks.filter((b) => b.reachable && b.kind !== "room").sort((a, b) => a.cost - b.cost);
+      ok.forEach((b, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fp-dir-start k-" + b.kind;
+        btn.dataset.bank = b.id;
+        const sw = document.createElement("i");
+        sw.className = "fp-dir-sw";
+        sw.textContent = START_MARK[b.kind] || "S";
+        sw.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = b.label;
+        btn.append(sw, label);
+        if (i === 0) {
+          const tag = document.createElement("small");
+          tag.textContent = "closest";
+          btn.appendChild(tag);
+        }
+        li.appendChild(btn);
+        startsList.appendChild(li);
       });
+      if (!ok.length) {
+        const li = document.createElement("li");
+        li.className = "fp-dir-none";
+        li.textContent = "No stairs or elevators connect to this room on the floor plan. Tap a room to start from it.";
+        startsList.appendChild(li);
+      }
+    }
 
-      label.append(checkbox, text);
-      li.appendChild(label);
-      stepsList.appendChild(li);
+    function showPick() {
+      basePlan();
+      nav.start = null;
+      map.classList.add("is-picking");
+      pickBox.hidden = false;
+      routeBox.hidden = true;
+      fillStarts();
+      drawRoute();
+      // zoom out to the whole floor so every start point is in view
+      fitPoints([[bounds.x0, bounds.y0], [bounds.x1, bounds.y1]], 1.04);
+    }
+
+    function showRoute() {
+      map.classList.remove("is-picking");
+      pickBox.hidden = true;
+      routeBox.hidden = false;
+      const pts = drawRoute();
+      const name = fullName(selected);
+      let steps;
+      if (!pts) steps = ["No hallway route was found from " + nav.start.label + " to " + name + " on this floor plan."];
+      else {
+        steps = BeaverRoute.steps(pts, nav.start, name, data.floor, data.floor);
+        if (nav.start.kind === "room") steps[0] = "Leave " + nav.start.label + " into the hallway.";
+      }
+      $("fp-dir-from").textContent = "From " + (nav.start.kind === "room" ? nav.start.label
+        : "the " + nav.start.label.charAt(0).toLowerCase() + nav.start.label.slice(1));
+      stepsList.replaceChildren(...steps.map((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        return li;
+      }));
+      $("fp-dir-steps-sum").textContent = steps.length + (steps.length === 1 ? " step" : " steps");
+      stepsWrap.open = !narrow.matches;     // phones: keep the card short, steps one tap away
+      // fit the line and the room, but don't dive in on a short route
+      const rb = selected.bbox;
+      const cap = Math.max(fitScale * 3, (isFinite(selected.labelScale) ? selected.labelScale : 0) * 1.1);
+      if (pts) fitPoints(pts.concat([[rb.x0, rb.y0], [rb.x1, rb.y1]]), 1.3, cap);
+    }
+
+    function pickBank(id) {
+      if (!nav.active) return;
+      basePlan();
+      const b = nav.plan.banks.find((x) => x.id === id && x.reachable);
+      if (!b) return;
+      nav.start = b;
+      showRoute();
+    }
+
+    function pickRoom(r) {
+      if (!nav.active || !r || r === selected) return;
+      const rs = roomStart(r);
+      nav.plan = BeaverRoute.planTo(nav.grid, selected, nav.banks.concat([rs]));
+      nav.start = nav.plan.banks.find((x) => x.id === rs.id);
+      showRoute();
+    }
+
+    // taps on the plan while in directions mode (the click handler in bindEvents sends them here)
+    nav.pickFromMap = (target) => {
+      const g = target.closest && target.closest("[data-room]");
+      if (!g) return;
+      const r = byId.get(g.getAttribute("data-room"));
+      if (!r) return;
+      if (r.clickable) { pickRoom(r); return; }
+      basePlan();
+      const b = nav.plan.banks.find((x) => x.reachable && x.members.some((m) => m.id === r.id));
+      if (b) pickBank(b.id);
+    };
+
+    openBtn.addEventListener("click", () => enterDirections());
+    $("fp-dir-close").addEventListener("click", () => exitDirections(true));
+    $("fp-dir-change").addEventListener("click", () => {
+      showPick();
+      const first = startsList.querySelector("button");
+      if (first) first.focus({ preventScroll: true });
+    });
+    startsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bank]");
+      if (btn) pickBank(btn.dataset.bank);
     });
 
-    note.textContent =
-      "Approximate map guidance only. " +
-      "Actual hallways, entrances, and routes are not verified.";
+    // start markers on the map: click / Enter picks that start
+    layers.starts.addEventListener("click", (e) => {
+      const g = e.target.closest(".fp-start");
+      if (g) { e.stopPropagation(); pickBank(g.getAttribute("data-bank")); }
+    });
+    layers.starts.addEventListener("keydown", (e) => {
+      const g = e.target.closest(".fp-start");
+      if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); pickBank(g.getAttribute("data-bank")); }
+    });
 
-    result.hidden = false;
-    updateProgress();
+    enterDirections = function () {
+      if (!selected || !routeReady()) return;
+      nav.active = true;
+      nav.plan = null;
+      $("fp-dir-title").textContent = fullName(selected);
+      document.body.classList.add("is-directing");
+      card.hidden = false;
+      showDetails(false);     // also re-measures the map, now that the sidebar is gone too
+      onResize();
+      showPick();
+      $("fp-dir-title").focus({ preventScroll: true });
+    };
+    exitDirections = function (restore) {
+      if (!nav.active) return;
+      nav.active = false;
+      document.body.classList.remove("is-directing");
+      map.classList.remove("is-picking");
+      card.hidden = true;
+      clearRoute();
+      if (restore && selected) {
+        showDetails(true);
+        onResize();
+        zoomToRoom(selected, false);
+        openBtn.focus({ preventScroll: true });
+      } else onResize();
+    };
   }
-
-  function updateProgress() {
-    const all = stepsList.querySelectorAll("input[type=checkbox]");
-    const completed = stepsList.querySelectorAll("input:checked");
-
-    progress.textContent =
-      `${completed.length} of ${all.length} steps completed`;
-
-    progress.classList.toggle(
-      "is-finished",
-      all.length > 0 && completed.length === all.length
-    );
-  }
-
-  elevatorBtn.addEventListener("click", () => updateMode("elevator"));
-  stairsBtn.addEventListener("click", () => updateMode("stairs"));
-
-  button.addEventListener("click", () => {
-    showDirections();
-    if (selected) zoomToRoom(selected, false);
-  });
-
-  focusBtn.addEventListener("click", () => {
-    if (selected) zoomToRoom(selected, false);
-  });
-}
 
 
   /* ---------------- events ---------------- */
@@ -1078,6 +1636,8 @@ function setupDirections() {
 
     svg.addEventListener("click", (e) => {
       if (swallowClick) { swallowClick = false; return; }
+      if (e.target.closest(".fp-start, .fp-route-end")) return;   // handled by the directions code
+      if (nav.active) { nav.pickFromMap(e.target); return; }      // directions mode: a tap picks the start
       const g = e.target.closest(".fp-room");
       if (g) select(byId.get(g.getAttribute("data-room")), { zoom: true });
       else clearSelection();
@@ -1109,6 +1669,7 @@ function setupDirections() {
       if (!g) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
+        if (nav.active) { nav.pickFromMap(g); return; }
         select(byId.get(g.getAttribute("data-room")), { zoom: true });
       }
     });
@@ -1126,8 +1687,13 @@ function setupDirections() {
       };
       if (keys[e.key]) { e.preventDefault(); stopAnim(); keys[e.key](); }
     });
+    // Escape closes the room, but not while typing in a form field (review, hours)
+    // (in directions mode it leaves directions and brings the room back)
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && selected) clearSelection();
+      if (e.key !== "Escape" || !selected) return;
+      if (e.target.closest && e.target.closest("input, textarea, select")) return;
+      if (nav.active) { exitDirections(true); return; }
+      clearSelection();
     });
 
     // keyboard focus ring (drawn on top) + keep the focused room on screen

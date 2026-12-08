@@ -1,171 +1,290 @@
+/* ==========================================================
+   Typed copy of js/reviews.js (the page loads the .js file).
+   Keep the two in step; see reviews.js for what this does.
+   ========================================================== */
+
 interface Review {
-    vibe: string;
-    comment: string;
-    author: string;
+  rating: number;     // 1-5, 0 = none
+  comment: string;
+  author: string;
+  date: string;       // "YYYY-MM-DD" (local) or a formatted date (Supabase), "" for old saves
+  mine?: boolean;     // the signed-in user's own review (Supabase only)
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    
-    // ============ USER FEEDBACK & RATING LOGIC ============
-    const reviewForm = document.getElementById("fp-review-form") as HTMLFormElement | null;
-    const reviewList = document.getElementById("fp-reviews-list") as HTMLUListElement | null;
-    const roomTitleElement = document.getElementById("fp-details-title") as HTMLHeadingElement | null;
+interface FloorReady { building: string; floor: string; roomIds: string[]; }
+interface RoomChange { building: string; floor: string; roomId: string | null; name: string; }
 
-    const loadReviews = (roomName: string) => {
-        if (!reviewList) return;
-        reviewList.innerHTML = ""; 
-        
-        const savedReviews: Review[] = JSON.parse(localStorage.getItem(`reviews_${roomName}`) || "[]");
-        
-        if (savedReviews.length === 0) {
-            reviewList.innerHTML = `
-                <li class="review-card">
-                    <div class="review-header">
-                        <span class="review-author">Anonymous Student</span> 
-                        <span class="review-rating">Quiet & Focused</span>
-                    </div>
-                    <p class="review-text">Great spot to study. The outlets actually work and it is usually empty before 10 AM.</p>
-                </li>
-            `;
-        } else {
-            savedReviews.forEach(rev => {
-                const newLi = document.createElement("li");
-                newLi.className = "review-card";
-                newLi.innerHTML = `
-                    <div class="review-header">
-                        <span class="review-author">${rev.author}</span> 
-                        <span class="review-rating">${rev.vibe}</span>
-                    </div>
-                    <p class="review-text">${rev.comment}</p>
-                `;
-                reviewList.appendChild(newLi);
-            });
-        }
-    };
+interface SiteStore {
+  get(key: string): string | null;
+  set(key: string, value: string): boolean;
+  remove(key: string): void;
+}
 
-    if (roomTitleElement) {
-        const observer = new MutationObserver(() => {
-            const currentRoom = roomTitleElement.textContent?.trim() || "";
-            if (currentRoom) loadReviews(currentRoom);
-        });
-        observer.observe(roomTitleElement, { childList: true, characterData: true, subtree: true });
-    }
+// what js/backend.js puts on window.BeaverAPI (only the parts used here)
+interface Profile { display_name: string; avatar_url: string | null; }
+interface AuthState {
+  status: "off" | "loading" | "signed-out" | "signed-in";
+  user: { id: string; email?: string } | null;
+  profile: Profile | null;
+  unreachable?: boolean;
+}
+interface DbReview {
+  id: number;
+  user_id: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+  updated_at: string;
+  author: Profile | null;
+}
+interface BeaverAPI {
+  configured: boolean;
+  current(): AuthState;
+  onAuth(cb: (st: AuthState) => void): () => void;
+  listReviews(building: string, room: string): Promise<DbReview[]>;
+  saveReview(building: string, room: string, rating: number, comment: string): Promise<unknown>;
+  deleteReview(id: number): Promise<unknown>;
+  ratingsFor(building: string): Promise<Map<string, { avg: number; count: number }>>;
+  formatDate(iso: string): string;
+  signInHref(next?: string): string;
+}
 
-    // ============ LIVE ACTIVITY MAP PULSE (ULTIMATE) ============
+declare global {
+  interface Window {
+    BeaverSite: { store: SiteStore };
+    BeaverAPI?: BeaverAPI;
+    BeaverFloor?: { ready: FloorReady | null; room: RoomChange | null };
+  }
+}
 
-    const highlightActiveRooms = () => {
-        const activeRooms: string[] = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith("reviews_")) {
-                const savedReviews: Review[] = JSON.parse(localStorage.getItem(key) || "[]");
-                if (savedReviews.length > 0) {
-                    const match = key.match(/\d+/); 
-                    if (match) activeRooms.push(match[0]);
-                }
-            }
-        }
+(function () {
+  const store = window.BeaverSite.store;
+  const API = window.BeaverAPI;
+  const remote = !!(API && API.configured);
+  const PREFIX = "beaverspot_reviews:";
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const list = $<HTMLUListElement>("fp-reviews-list");
+  const empty = $<HTMLParagraphElement>("fp-reviews-empty");
+  const avgEl = $<HTMLParagraphElement>("fp-reviews-avg");
+  const adder = $<HTMLDetailsElement>("fp-add-review");
+  const form = $<HTMLFormElement>("fp-review-form");
+  const text = $<HTMLTextAreaElement>("review-text");
+  const status = $<HTMLParagraphElement>("fp-review-status");
+  const submitBtn = $<HTMLButtonElement>("fp-review-submit");
+  const deleteBtn = $<HTMLButtonElement>("fp-review-delete");
+  const signIn = $<HTMLParagraphElement>("fp-review-signin");
+  const signInLink = $<HTMLAnchorElement>("fp-review-signin-link");
+  const roomLink = $<HTMLAnchorElement>("fp-room-link");
+  const EMPTY_TEXT = empty.textContent || "";
 
-        if (activeRooms.length === 0) return;
+  let floor: FloorReady | null = null;
+  let room: RoomChange | null = null;
+  let auth: AuthState | null = remote && API ? API.current() : null;
+  let own: DbReview | null = null;
+  let request = 0;
 
-        // 1. Highlight Map Rooms 
-        const svgElements = document.querySelectorAll("#fp-svg [id]");
-        svgElements.forEach(el => {
-            if (activeRooms.some(roomNum => el.id.includes(roomNum))) {
-                if (el.tagName.toLowerCase() === 'g') {
-                    const shapes = el.querySelectorAll('path, rect, polygon');
-                    shapes.forEach(shape => shape.classList.add("has-active-reviews"));
-                } else if (['path', 'rect', 'polygon'].includes(el.tagName.toLowerCase())) {
-                    el.classList.add("has-active-reviews");
-                }
-            }
-        });
+  /* ---------------- localStorage store ---------------- */
+  const keyFor = (building: string, roomId: string): string => PREFIX + building + ":" + roomId;
 
-        // 2. Highlight Sidebar Items 
-        const listItems = document.querySelectorAll("#fp-list li");
-        listItems.forEach(li => {
-            const liText = li.textContent?.trim() || "";
-            if (activeRooms.some(roomNum => roomNum.endsWith(liText) && liText.length >= 2)) {
-                li.classList.add("list-has-reviews");
-            }
-        });
-    };
+  function read(key: string): Review[] {
+    let raw: unknown;
+    try { raw = JSON.parse(store.get(key) || "[]"); } catch (_) { raw = []; }
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((r): r is Record<string, unknown> => !!r && typeof r === "object").map((r) => ({
+      rating: Math.min(5, Math.max(0, parseInt(String(r.rating != null ? r.rating : r.vibe), 10) || 0)),
+      comment: String(r.comment || ""),
+      author: String(r.author || "Student"),
+      date: typeof r.date === "string" ? r.date : "",
+    }));
+  }
 
-    const globalObserver = new MutationObserver(() => {
-        clearTimeout((window as any).pulseTimer);
-        (window as any).pulseTimer = setTimeout(highlightActiveRooms, 150);
+  function migrateOldKeys(f: FloorReady): void {
+    f.roomIds.forEach((id) => {
+      const shown = id.replace(/^(\d+)-(\d+)$/, "$1–$2");
+      const old = "reviews_" + (id.includes("-") ? "Rooms " : "Room ") + shown;
+      const oldReviews = read(old);
+      if (!oldReviews.length) return;
+      const key = keyFor(f.building, id);
+      if (store.set(key, JSON.stringify(read(key).concat(oldReviews)))) store.remove(old);
     });
-    globalObserver.observe(document.body, { childList: true, subtree: true });
-    
-    setTimeout(highlightActiveRooms, 500);
+  }
 
-    // ============ FORM SUBMISSION ============
+  /* ---------------- drawing ---------------- */
+  function stars(n: number): string {
+    const full = Math.round(n);
+    return "★".repeat(full) + "☆".repeat(5 - full);
+  }
 
-    if (reviewForm && roomTitleElement) {
-        reviewForm.addEventListener("submit", (event: Event) => {
-            event.preventDefault();
-            
-            const currentRoom = roomTitleElement.textContent?.trim() || "";
-            if (!currentRoom) return;
+  function card(r: Review): HTMLLIElement {
+    const li = document.createElement("li");
+    li.className = "review-card" + (r.mine ? " is-mine" : "");
+    const head = document.createElement("div");
+    head.className = "review-header";
+    const author = document.createElement("span");
+    author.className = "review-author";
+    author.textContent = r.author + (r.mine ? " (you)" : "") + (r.date ? " · " + r.date : "");
+    const rating = document.createElement("span");
+    rating.className = "review-rating";
+    rating.textContent = r.rating ? stars(r.rating) : "No rating";
+    if (r.rating) rating.setAttribute("aria-label", r.rating + " out of 5 stars");
+    head.append(author, rating);
+    li.append(head);
+    if (r.comment) {
+      const body = document.createElement("p");
+      body.className = "review-text";
+      body.textContent = r.comment;
+      li.append(body);
+    }
+    return li;
+  }
 
-            const ratingInput = document.querySelector('input[name="rating"]:checked') as HTMLInputElement | null;
-            const textInput = document.getElementById("review-text") as HTMLTextAreaElement | null;
-            
-            const newReview: Review = {
-                vibe: ratingInput ? ratingInput.value + " ★" : "No rating",
-                comment: textInput ? textInput.value : "",
-                author: "Current Student"
-            };
-            
-            const savedReviews: Review[] = JSON.parse(localStorage.getItem(`reviews_${currentRoom}`) || "[]");
-            savedReviews.unshift(newReview);
-            localStorage.setItem(`reviews_${currentRoom}`, JSON.stringify(savedReviews));
-            
-            loadReviews(currentRoom);
-            highlightActiveRooms(); 
-            
-            reviewForm.reset();
-            const detailsPanel = document.querySelector(".fp-add-review") as HTMLDetailsElement | null;
-            if (detailsPanel) detailsPanel.open = false;
-        });
+  function showList(reviews: Review[]): void {
+    list.replaceChildren(...reviews.map(card));
+    list.hidden = !reviews.length;
+    empty.hidden = !!reviews.length;
+    empty.textContent = EMPTY_TEXT;
+    const rated = reviews.filter((r) => r.rating);
+    if (rated.length) {
+      const avg = rated.reduce((s, r) => s + r.rating, 0) / rated.length;
+      avgEl.textContent = stars(avg) + " " + avg.toFixed(1) + " average from " + rated.length + (rated.length === 1 ? " review" : " reviews");
+    }
+    avgEl.hidden = !rated.length;
+  }
+
+  function showMessage(message: string): void {
+    list.replaceChildren();
+    list.hidden = true;
+    avgEl.hidden = true;
+    empty.hidden = false;
+    empty.textContent = message;
+  }
+
+  /* ---------------- the open room ---------------- */
+  function showRoom(): void {
+    const id = room && room.roomId;
+    roomLink.hidden = !id;
+    if (room && id) roomLink.href = "room.html?building=" + encodeURIComponent(room.building) + "&room=" + encodeURIComponent(id);
+    if (!room || !id) { showList([]); return; }
+    if (!remote || !API) { showList(read(keyFor(room.building, id))); return; }
+
+    const mine = ++request;
+    if (auth && auth.status === "off") { showForm(); return; }
+    own = null;
+    fillForm();
+    showMessage("Loading reviews…");
+    API.listReviews(room.building, id).then((rows) => {
+      if (mine !== request) return;
+      const uid = auth && auth.user ? auth.user.id : null;
+      own = rows.find((r) => r.user_id === uid) || null;
+      fillForm();
+      rows.sort((a, b) => (b === own ? 1 : 0) - (a === own ? 1 : 0));
+      showList(rows.map((r) => ({
+        rating: r.rating,
+        comment: r.comment,
+        author: (r.author && r.author.display_name) || "Student",
+        date: API.formatDate(r.updated_at || r.created_at),
+        mine: r === own,
+      })));
+    }).catch((err: Error) => {
+      if (mine === request) showMessage("Could not load reviews: " + err.message);
+    });
+  }
+
+  /* ---------------- the form: who can post ---------------- */
+  function showForm(): void {
+    if (!remote || !API) { adder.hidden = false; signIn.hidden = true; return; }
+    const st = auth ? auth.status : "loading";
+    adder.hidden = st !== "signed-in";
+    signIn.hidden = st !== "signed-out";
+    if (st === "off") showMessage("Reviews can’t load right now: the accounts service is unreachable.");
+    signInLink.href = API.signInHref();
+  }
+
+  function fillForm(): void {
+    if (!remote) return;
+    form.reset();
+    if (own) {
+      const star = form.querySelector<HTMLInputElement>('input[name="rating"][value="' + own.rating + '"]');
+      if (star) star.checked = true;
+      text.value = own.comment;
+    }
+    submitBtn.textContent = own ? "Update My Review" : "Submit Review";
+    deleteBtn.hidden = !own;
+  }
+
+  /* ---------------- highlight rooms that have reviews ---------------- */
+  function highlight(): void {
+    if (!floor) return;
+    const f = floor;
+    const apply = (has: (id: string) => boolean) => f.roomIds.forEach((id) => {
+      const sel = '[data-room="' + CSS.escape(id) + '"]';
+      document.querySelectorAll("#fp-svg .fp-room" + sel + ", #fp-list li" + sel)
+        .forEach((n) => n.classList.toggle("has-reviews", has(id)));
+    });
+    if (!remote || !API) { apply((id) => read(keyFor(f.building, id)).length > 0); return; }
+    API.ratingsFor(f.building)
+      .then((ratings) => apply((id) => (ratings.get(id) || { count: 0 }).count > 0))
+      .catch((err: Error) => console.warn("Could not load ratings: " + err.message));
+  }
+
+  /* ---------------- leave a review ---------------- */
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!room || !room.roomId) return;
+    const picked = form.querySelector<HTMLInputElement>('input[name="rating"]:checked');
+    const comment = text.value.trim();
+    if (!picked || !comment) { status.textContent = "Pick a rating and write a comment."; return; }
+
+    if (remote && API) {
+      submitBtn.disabled = true;
+      status.textContent = "Saving…";
+      API.saveReview(room.building, room.roomId, Number(picked.value), comment)
+        .then(() => { status.textContent = "Thanks! Your review is posted."; showRoom(); highlight(); })
+        .catch((err: Error) => { status.textContent = err.message; })
+        .finally(() => { submitBtn.disabled = false; });
+      return;
     }
 
-    // ============ DARK MODE TOGGLE LOGIC ============
-
-    const header = document.getElementById("site-header");
-    let themeToggleBtn = document.getElementById("theme-toggle");
-    
-    if (header && !themeToggleBtn) {
-        themeToggleBtn = document.createElement("button");
-        themeToggleBtn.id = "theme-toggle";
-        themeToggleBtn.setAttribute("aria-label", "Toggle Dark Mode");
-        themeToggleBtn.style.cssText = "background: none; border: none; font-size: 1.5rem; cursor: pointer; margin-left: auto; padding-right: 1rem;";
-        themeToggleBtn.textContent = "🌙";
-        
-        header.style.display = "flex";
-        header.style.alignItems = "center";
-        header.appendChild(themeToggleBtn);
+    const key = keyFor(room.building, room.roomId);
+    const review: Review = { rating: Number(picked.value), comment, author: "Student",
+      date: new Date().toISOString().slice(0, 10) };
+    if (!store.set(key, JSON.stringify([review].concat(read(key))))) {
+      status.textContent = "Could not save: this browser is blocking site storage.";
+      return;
     }
+    form.reset();
+    status.textContent = "Thanks! Your review is saved in this browser.";
+    showRoom();
+    highlight();
+  });
 
-    const currentTheme = localStorage.getItem("beaverspot_theme");
-    if (currentTheme === "dark") {
-        document.body.setAttribute("data-theme", "dark");
-        if (themeToggleBtn) themeToggleBtn.textContent = "☀️";
-    }
+  deleteBtn.addEventListener("click", () => {
+    if (!remote || !API || !own || !room || !window.confirm("Delete your review of " + room.name + "?")) return;
+    deleteBtn.disabled = true;
+    API.deleteReview(own.id)
+      .then(() => { status.textContent = "Your review was deleted."; showRoom(); highlight(); })
+      .catch((err: Error) => { status.textContent = err.message; })
+      .finally(() => { deleteBtn.disabled = false; });
+  });
 
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener("click", () => {
-            const isDark = document.body.getAttribute("data-theme") === "dark";
-            
-            if (isDark) {
-                document.body.removeAttribute("data-theme");
-                localStorage.setItem("beaverspot_theme", "light");
-                if (themeToggleBtn) themeToggleBtn.textContent = "🌙"; 
-            } else {
-                document.body.setAttribute("data-theme", "dark");
-                localStorage.setItem("beaverspot_theme", "dark");
-                if (themeToggleBtn) themeToggleBtn.textContent = "☀️"; 
-            }
-        });
-    }
-});
+  /* ---------------- follow floor.js and sign-in ---------------- */
+  function onFloor(f: FloorReady): void { floor = f; if (!remote) migrateOldKeys(f); highlight(); }
+  function onRoom(r: RoomChange): void { room = r; status.textContent = ""; showRoom(); }
+
+  showForm();
+  if (remote && API) {
+    API.onAuth((st) => {
+      const was = auth && auth.user ? auth.user.id : null;
+      auth = st;
+      showForm();
+      if (room && room.roomId && was !== (st.user ? st.user.id : null) && st.status !== "loading") showRoom();
+    });
+  }
+  document.addEventListener("beaverspot:floorready", (e) => onFloor((e as CustomEvent<FloorReady>).detail));
+  document.addEventListener("beaverspot:roomchange", (e) => onRoom((e as CustomEvent<RoomChange>).detail));
+  const already = window.BeaverFloor;
+  if (already && already.ready) onFloor(already.ready);
+  if (already && already.room) onRoom(already.room);
+})();
+
+export {};

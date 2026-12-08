@@ -1,6 +1,6 @@
 /* ==========================================================
    Building page (building.html?building=<id>)
-   Banner, floor cards and a "browse by type" placeholder. All from data/buildings.json.
+   Banner, floor cards and "browse by type" links to the search page (search.html).
    ========================================================== */
 (function () {
   "use strict";
@@ -9,8 +9,13 @@
   const main = document.getElementById("main");
   const id = (S.params().get("building") || "").toLowerCase();
 
-  // layout placeholder only: these are not wired up yet
-  const TYPES = ["Study spaces", "Library", "Food", "Printers", "Restrooms"];
+  // "Browse by type": each chip opens the search page filtered to this building
+  // ([label, search params]; places come from data/places.json, see js/places.js)
+  const TYPES = [
+    ["Study spaces", "type=study"], ["Library", "type=library"], ["Food", "type=dining"],
+    ["Printers", "q=printing"], ["Restrooms", "type=restroom"], ["Student services", "type=service"],
+    ["Computer labs", "type=lab"], ["Offices & departments", "type=office"],
+  ];
 
   S.loadSite().then((site) => {
     const b = S.findBuilding(site, id);
@@ -68,14 +73,29 @@
       h("p", { class: "more-soon", text: "More floors coming soon." }),
     ]);
 
+    const typeLinks = TYPES.map(([label, qs]) => {
+      const count = h("span", { class: "type-chip__n" });
+      const a = h("a", { class: "type-chip", href: "search.html?building=" + encodeURIComponent(b.id) + "&" + qs }, [h("span", { text: label }), count]);
+      return { a, qs, count };
+    });
+    // show how many places each chip finds (and hide chips that find none)
+    if (S.searchIndex) {
+      S.searchIndex().then((ix) => {
+        typeLinks.forEach((t) => {
+          const p = new URLSearchParams(t.qs);
+          const n = S.search(ix, p.get("q") || "", { type: p.get("type") || "", building: b.id }).length;
+          t.count.textContent = String(n);
+          t.a.setAttribute("aria-label", t.a.firstChild.textContent + ", " + n + (n === 1 ? " place" : " places"));
+          if (!n) t.a.parentElement.hidden = true;
+        });
+      }).catch(() => {});
+    }
     const typesSection = h("section", { class: "block wrap", "aria-labelledby": "types-title" }, [
       h("div", { class: "block__head" }, [
         h("h2", { id: "types-title", text: "Browse by type" }),
-        h("span", { class: "chip chip--soon", text: "Coming soon" }),
       ]),
-      h("ul", { class: "types", "aria-describedby": "types-note" }, TYPES.map((t) =>
-        h("li", {}, [h("button", { type: "button", class: "type-chip", disabled: "", text: t })]))),
-      h("p", { id: "types-note", class: "muted", text: "Coming soon. Filtering by type is not available yet." }),
+      h("ul", { class: "types" }, typeLinks.map((t) => h("li", {}, [t.a]))),
+      h("p", { class: "muted types-note" }, ["Or ", h("a", { href: "search.html?building=" + encodeURIComponent(b.id), text: "see every place in " + b.short }), "."]),
     ]);
 
     done([banner, floorsSection, typesSection]);
