@@ -2644,6 +2644,24 @@
    "notes": "EEG lab also on floor 7 (no room)."
   },
   {
+   "id": "nac-7107-computer-lab",
+   "name": "Computer Lab",
+   "category": "lab",
+   "building": "nac",
+   "floor": "7",
+   "room": "7107",
+   "keywords": [
+    "computers",
+    "computer lab",
+    "pc"
+   ],
+   "description": "Computer lab on the 7th floor of NAC.",
+   "sources": [
+    "Added by the BeaverSpot team (seen in person), 2026-12-08"
+   ],
+   "confidence": "medium"
+  },
+  {
    "id": "psych-advising-8",
    "name": "Psychology advising room",
    "category": "office",

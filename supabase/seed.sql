@@ -558,7 +558,7 @@ insert into public.rooms (id, building, floor, number, name) values
 ('nac-7101', 'nac', '7', '7101', null),
 ('nac-7105', 'nac', '7', '7105', null),
 ('nac-7106', 'nac', '7', '7106', null),
-('nac-7107', 'nac', '7', '7107', null),
+('nac-7107', 'nac', '7', '7107', 'Computer Lab'),
 ('nac-7108', 'nac', '7', '7108', null),
 ('nac-7109', 'nac', '7', '7109', null),
 ('nac-7110', 'nac', '7', '7110', null),
