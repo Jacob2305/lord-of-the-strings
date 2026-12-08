@@ -5,6 +5,7 @@
    - photo(): an <img> that turns into a designed placeholder if the file is missing
    - the light/dark switch, on pages that opt in with <body data-theme-toggle>
    - an empty account slot in the header (#site-account) that js/backend.js fills
+   - hash routes (see "routes" below): building.html#/nac, floor.html#/nac/6/6313 ...
    Everything is exposed on window.BeaverSite.
    ========================================================== */
 (function () {
@@ -24,7 +25,77 @@
     (children || []).forEach((c) => c && el.append(c));
     return el;
   }
-  const params = () => new URLSearchParams(location.search);
+
+  /* ---------------- routes ---------------- */
+  // The building, floor and room live in the URL hash, like a path:
+  //   #/nac              building page        building.html#/nac
+  //   #/nac/6            floor map            floor.html#/nac/6
+  //   #/nac/6/6313       floor map, room open floor.html#/nac/6/6313
+  //   #/nac/room/6313    room profile         room.html#/nac/room/6313
+  // Any page given a route goes to the page that shows it, so a short link
+  // like index.html#/nac/6/6313 works. Old ?building=...&floor=...&room=...
+  // links still work: they are rewritten to the hash form when the page opens.
+  // Hashes that don't start with "#/" (#main, #buildings, sign-in tokens) are
+  // left alone.
+  const PAGES = { building: "building.html", floor: "floor.html", room: "room.html" };
+  // "#/nac/6/6313" -> { page: "floor", building: "nac", floor: "6", room: "6313" }, or null
+  function parseRoute(hash) {
+    if (typeof hash !== "string" || hash.slice(0, 2) !== "#/") return null;
+    let seg;
+    try { seg = hash.slice(2).split("/").filter(Boolean).map(decodeURIComponent); } catch (_) { return null; }
+    if (!seg.length) return null;
+    const building = seg[0].toLowerCase();
+    if (seg.length === 1) return { page: "building", building, floor: null, room: null };
+    if (seg[1] === "room") return seg[2] ? { page: "room", building, floor: null, room: seg[2] } : null;
+    return { page: "floor", building, floor: seg[1], room: seg[2] || null };
+  }
+  // { page, building, floor, room } -> "#/nac/6/6313"
+  function routeHash(r) {
+    const e = encodeURIComponent;
+    if (r.page === "building") return "#/" + e(r.building);
+    if (r.page === "room") return "#/" + e(r.building) + "/room/" + e(r.room);
+    return "#/" + e(r.building) + "/" + e(r.floor) + (r.room ? "/" + e(r.room) : "");
+  }
+  // link to a page: href("floor", { building: "nac", floor: "6", room: "6313" })
+  function href(page, r) {
+    return PAGES[page] + routeHash(Object.assign({ page }, r));
+  }
+  // an old-style link ("floor.html?building=nac&floor=6&room=6313") -> its route
+  // form ("floor.html#/nac/6/6313"); other params stay in the query. Links that
+  // aren't to a routed page, or lack what the route needs, come back unchanged.
+  function link(url) {
+    const m = /^([a-z]+\.html)\?([^#]*)$/.exec(url || "");
+    if (!m) return url;
+    const page = Object.keys(PAGES).find((k) => PAGES[k] === m[1]);
+    const q = new URLSearchParams(m[2]);
+    const r = { building: q.get("building"), floor: q.get("floor"), room: q.get("room") };
+    if (!page || !r.building || (page === "floor" && !r.floor) || (page === "room" && !r.room)) return url;
+    ["building", "floor", "room"].forEach((k) => q.delete(k));
+    const rest = q.toString();
+    return m[1] + (rest ? "?" + rest : "") + routeHash(Object.assign({ page }, r));
+  }
+  // query params, with the route's building/floor/room on top
+  function params() {
+    const p = new URLSearchParams(location.search);
+    const r = parseRoute(location.hash);
+    if (r) ["building", "floor", "room"].forEach((k) => { if (r[k]) p.set(k, r[k]); else p.delete(k); });
+    return p;
+  }
+  // runs once, before the page's own script reads the URL
+  (function settleRoute() {
+    const here = location.pathname.split("/").pop() || "index.html";
+    const r = parseRoute(location.hash);
+    if (r) {
+      // a route for another page (e.g. index.html#/nac/6): go there
+      if (PAGES[r.page] !== here) location.replace(PAGES[r.page] + location.search + location.hash);
+      return;
+    }
+    // an old ?building=... link: show it in the route form (same page, no reload)
+    if (Object.values(PAGES).includes(here) && location.search) {
+      const u = link(here + location.search);
+      if (u !== here + location.search) history.replaceState(history.state, "", u);
+    }
+  })();
 
   // fetch() only rejects on network errors; this also rejects on 404 etc.
   function fetchJson(url) {
@@ -84,7 +155,7 @@
                 category: r.category || "",
                 building: b,
                 floor: f,
-                href: f.page + "&room=" + encodeURIComponent(r.id),
+                href: href("floor", { building: b.id, floor: f.floor, room: r.id }),
               }))).catch((err) => { console.warn(err.message); return []; }));
           });
         });
@@ -101,7 +172,16 @@
     if (main && !main.id) main.id = "main";
 
     if (!document.querySelector(".site-skip")) {
-      document.body.prepend(h("a", { class: "site-skip", href: "#" + (main ? main.id : "main"), text: "Skip to main content" }));
+      const skip = h("a", { class: "site-skip", href: "#" + (main ? main.id : "main"), text: "Skip to main content" });
+      // move focus without changing the URL, so a route (#/nac/6/6313) stays in the address bar
+      skip.addEventListener("click", (e) => {
+        if (!main) return;
+        e.preventDefault();
+        if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+        main.focus();
+        main.scrollIntoView();
+      });
+      document.body.prepend(skip);
     }
 
     const header = document.getElementById("site-header");
@@ -133,7 +213,7 @@
         if (!b) return;
         setCrumbs([
           { label: "Home", href: "index.html" },
-          { label: b.short, href: "building.html?building=" + encodeURIComponent(b.id) },
+          { label: b.short, href: href("building", { building: b.id }) },
           { label: "Floor " + fl },
         ]);
       }).catch(() => {});
@@ -207,7 +287,8 @@
     return box;
   }
 
-  window.BeaverSite = { loadSite, loadRooms, findBuilding, fetchJson, store, setCrumbs, photo, h, params, roomPhotos };
+  window.BeaverSite = { loadSite, loadRooms, findBuilding, fetchJson, store, setCrumbs, photo, h, params, roomPhotos,
+    parseRoute, routeHash, href, link };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderChrome);
   else renderChrome();

@@ -117,9 +117,9 @@
       let note = "", href = null;
       if (p.room) where.push((isRoomNumber(p.room) ? "Room " : "") + prettyRoom(p));
       if (floor) {
-        if (mapRoom) href = floor.page + "&room=" + encodeURIComponent(p.room);
+        if (mapRoom) href = S.link(floor.page + "&room=" + encodeURIComponent(p.room));
         else {
-          href = floor.page + "&place=" + encodeURIComponent(p.id);
+          href = S.link(floor.page + "&place=" + encodeURIComponent(p.id));
           if (p.room) note = "Not on our map yet";
           else if (p.alsoRooms && p.alsoRooms.length) note = "Shaded on the floor map";
           else note = "Exact spot not mapped";
@@ -165,7 +165,7 @@
           entries.push({
             kind: "restroom", id: "restrooms-" + b.id + "-" + f.floor, bid: b.id, title: "Restrooms, floor " + f.floor,
             cat: "restroom", where: b.short + " · Floor " + f.floor + " · " + n + " on the map (teal)",
-            href: f.page, conf: 2, keys: [], floorNum: parseFloat(f.floor),
+            href: S.link(f.page), conf: 2, keys: [], floorNum: parseFloat(f.floor),
             f: { name: words("restrooms"), kw: words("bathroom bathrooms toilet toilets washroom mens womens"), phrases: [], cat: [], where: words(b.short + " floor " + f.floor), desc: [] },
           });
         }).catch(() => {}));

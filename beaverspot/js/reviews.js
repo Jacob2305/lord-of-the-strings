@@ -135,7 +135,7 @@
   function showRoom() {
     const id = room && room.roomId;
     roomLink.hidden = !id;
-    if (id) roomLink.href = "room.html?building=" + encodeURIComponent(room.building) + "&room=" + encodeURIComponent(id);
+    if (id) roomLink.href = window.BeaverSite.href("room", { building: room.building, room: id });
     if (!id) { showList([]); return; }
     if (!remote) { showList(read(keyFor(room.building, id))); return; }
 

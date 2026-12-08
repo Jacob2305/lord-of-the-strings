@@ -408,7 +408,9 @@
   }
   // account.html link that comes back to this page (or `next`) after signing in
   function signInHref(next) {
-    const back = next || (location.pathname.split("/").pop() || "index.html") + location.search;
+    // keep a route (#/nac/6/6313) but not other hashes such as #main
+    const hash = location.hash.slice(0, 2) === "#/" ? location.hash : "";
+    const back = next || (location.pathname.split("/").pop() || "index.html") + location.search + hash;
     return "account.html?next=" + encodeURIComponent(back);
   }
   // only follow same-site relative links after sign-in (no open redirects)

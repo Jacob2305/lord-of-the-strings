@@ -206,7 +206,7 @@
         const building = r.room_id.slice(0, dash), room = r.room_id.slice(dash + 1);
         const known = rooms.find((x) => x.building.id === building && x.id === room);
         const li = S.h("li", { class: "acct-review" }, [
-          S.h("a", { href: "room.html?building=" + encodeURIComponent(building) + "&room=" + encodeURIComponent(room) }, [
+          S.h("a", { href: S.href("room", { building, room }) }, [
             S.h("strong", { text: building.toUpperCase() + " " + room }),
             known ? S.h("span", { class: "acct-small", text: " · Floor " + known.floor.floor }) : null,
           ]),

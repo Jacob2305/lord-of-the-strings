@@ -1,5 +1,5 @@
 /* ==========================================================
-   Room profile (room.html?building=nac&room=6313)
+   Room profile (room.html#/nac/room/6313; old ?building=&room= links work too)
    - room info and amenities from data/buildings.json, the floor file and
      the floor's amenities file (same files the floor page uses)
    - rating, reviews and photos from Supabase through js/backend.js
@@ -54,7 +54,7 @@
     box.replaceChildren(
       h("h1", { text: "Room not found" }),
       h("p", { text: why || (want.room ? "We couldn’t find room “" + want.room + "” on a mapped floor of " + want.building.toUpperCase() + "." : "No room was given.") }),
-      h("p", {}, [h("a", { class: "btn", href: "building.html?building=" + encodeURIComponent(want.building), text: "Browse the floors" })]));
+      h("p", {}, [h("a", { class: "btn", href: S.href("building", { building: want.building }), text: "Browse the floors" })]));
     S.setCrumbs([{ label: "Home", href: "index.html" }, { label: "Room" }]);
   }
 
@@ -65,8 +65,8 @@
     document.title = roomLabel(room) + " · " + b.short + " | BeaverSpot";
     S.setCrumbs([
       { label: "Home", href: "index.html" },
-      { label: b.short, href: "building.html?building=" + encodeURIComponent(b.id) },
-      { label: "Floor " + f.floor, href: f.page },
+      { label: b.short, href: S.href("building", { building: b.id }) },
+      { label: "Floor " + f.floor, href: S.link(f.page) },
       { label: roomLabel(room) },
     ]);
     // named rooms (data/places.json via the floor file): the name is the title

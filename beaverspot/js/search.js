@@ -45,7 +45,7 @@
   function buildingCrumbs() {
     const b = site && state.building ? S.findBuilding(site, state.building) : null;
     S.setCrumbs(b
-      ? [{ label: "Home", href: "index.html" }, { label: b.short, href: "building.html?building=" + encodeURIComponent(b.id) }, { label: "Search" }]
+      ? [{ label: "Home", href: "index.html" }, { label: b.short, href: S.href("building", { building: b.id }) }, { label: "Search" }]
       : [{ label: "Home", href: "index.html" }, { label: "Search" }]);
   }
   S.loadSite().then((s) => {
@@ -145,8 +145,11 @@
     if (p && p.hours) body.push(h("p", { class: "sr-card__hours" }, [h("strong", { text: "Hours: " }), p.hours]));
     const actions = [];
     if (e.href) actions.push(h("a", { class: "btn btn--small", href: e.href, text: e.kind === "restroom" ? "Open floor map" : "Show on map" }));
-    if (e.mapRoom) actions.push(h("a", { class: "btn btn--small btn--ghost", href: "room.html?building=" + encodeURIComponent(e.mapRoom.building.id) + "&room=" + encodeURIComponent(e.mapRoom.id), text: "Room page" }));
-    else if (e.kind === "room") actions.push(h("a", { class: "btn btn--small btn--ghost", href: e.href.replace(/^floor\.html\?building=([^&]+)&floor=[^&]+&room=/, "room.html?building=$1&room="), text: "Room page" }));
+    if (e.mapRoom) actions.push(h("a", { class: "btn btn--small btn--ghost", href: S.href("room", { building: e.mapRoom.building.id, room: e.mapRoom.id }), text: "Room page" }));
+    else if (e.kind === "room") {
+      const rt = S.parseRoute(e.href.slice(e.href.indexOf("#")));
+      if (rt && rt.room) actions.push(h("a", { class: "btn btn--small btn--ghost", href: S.href("room", { building: rt.building, room: rt.room }), text: "Room page" }));
+    }
     if (p && p.url && /^https?:\/\//.test(p.url)) {
       actions.push(h("a", { class: "sr-official", href: p.url, target: "_blank", rel: "noopener noreferrer" },
         ["Official page", h("span", { "aria-hidden": "true", text: " ↗" }), h("span", { class: "visually-hidden", text: " (opens in a new tab)" })]));

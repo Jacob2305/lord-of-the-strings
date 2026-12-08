@@ -1,5 +1,5 @@
 /* ==========================================================
-   Building page (building.html?building=<id>)
+   Building page (building.html#/<id>; old ?building= links work too)
    Banner, floor cards and "browse by type" links to the search page (search.html).
    ========================================================== */
 (function () {
@@ -56,7 +56,7 @@
         const n = rooms.filter((r) => r.building.id === b.id && r.floor.floor === f.floor).length;
         if (n) meta.textContent = n + " rooms mapped";
       });
-      return h("li", {}, [h("a", { class: "floor", href: f.page }, [
+      return h("li", {}, [h("a", { class: "floor", href: S.link(f.page) }, [
         h("span", { class: "floor__num", "aria-hidden": "true", text: f.floor }),
         h("span", { class: "floor__body" }, [
           h("span", { class: "floor__label", text: f.label }),

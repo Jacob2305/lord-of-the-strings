@@ -25,6 +25,6 @@
   function tile(b) {
     const pic = S.photo({ src: b.image, alt: "", focus: b.focus, label: b.short, className: "tile__photo" });
     const caption = h("div", { class: "tile__caption" }, [h("h3", { class: "tile__name", text: b.name })]);
-    return h("li", {}, [h("a", { class: "tile", href: "building.html?building=" + encodeURIComponent(b.id) }, [pic, caption])]);
+    return h("li", {}, [h("a", { class: "tile", href: S.href("building", { building: b.id }) }, [pic, caption])]);
   }
 })();

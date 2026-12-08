@@ -15,11 +15,21 @@ Home → building → floor:
 | Page | What it is |
 |---|---|
 | `index.html` | Home: campus photo and building tiles |
-| `building.html?building=nac` | One building: its floors and "browse by type" links (study spaces, food, printers, restrooms…) |
-| `floor.html?building=nac&floor=6` | Zoomable floor plan. Add `&room=6313` to open with that room selected, or `&place=<id>` to show a note for a place from `data/places.json` that has no exact spot on the map |
+| `building.html#/nac` | One building: its floors and "browse by type" links (study spaces, food, printers, restrooms…) |
+| `floor.html#/nac/6` | Zoomable floor plan. `floor.html#/nac/6/6313` opens with that room selected; `floor.html?place=<id>#/nac/6` to show a note for a place from `data/places.json` that has no exact spot on the map |
 | `search.html?q=library` | Search results: every place and room that matches. `&type=dining` (or study, service, lab, office, theater, lounge, restroom, other) and `&building=nac` narrow it. With no query it lists every place by category |
-| `room.html?building=nac&room=6313` | One room's profile: rating, photos, reviews and amenities. Linked from the floor page's room details |
+| `room.html#/nac/room/6313` | One room's profile: rating, photos, reviews and amenities. Linked from the floor page's room details |
 | `account.html` | Sign in, create an account, reset a password, edit your profile (name and photo) |
+
+**Routes.** Building, floor and room are in the URL hash, like a path (`#/nac`,
+`#/nac/6`, `#/nac/6/6313`, `#/nac/room/6313`); `js/site.js` reads them (see
+"routes" there) and every page gets them from `BeaverSite.params()`. Any page
+sends a route to the page that shows it, so `index.html#/nac/6/6313` is a valid
+short link. On the floor page, opening or closing a room updates the hash
+without reloading, so Back/Forward step through the rooms you opened. Old
+`?building=…&floor=…&room=…` links still work and are rewritten to the hash form.
+Build links with `BeaverSite.href(page, { building, floor, room })`, or
+`BeaverSite.link(oldStyleUrl)` for the `page` values in `data/buildings.json`.
 
 NAC floors 1–8 are mapped (see `data/buildings.json`). The other buildings show as "Coming soon".
 

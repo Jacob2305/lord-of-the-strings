@@ -1,5 +1,5 @@
 /* ==========================================================
-   BeaverSpot floor plan (floor.html?building=nac&floor=6[&room=6313])
+   BeaverSpot floor plan (floor.html#/nac/6[/6313]; old ?building=&floor=&room= links work too)
    Draws one floor as a flat SVG from its data/floor-<n>.json, found through
    data/buildings.json. Nothing about the rooms is hard-coded here: shapes,
    labels and positions all come from the JSON, which tools/extract_rooms.py
@@ -179,7 +179,7 @@
   }
 
   /* ---------------- load ---------------- */
-  // URL: floor.html?building=nac&floor=6[&room=6313]. Without params it shows
+  // URL: floor.html#/nac/6[/6313] (S.params() reads the route). Without one it shows
   // NAC floor 6. The floor's data file is looked up in data/buildings.json.
   const urlParams = S.params();
   const want = {
@@ -218,7 +218,7 @@
     if (err instanceof NotMapped) {
       const b = err.building;
       const a = document.createElement("a");
-      a.href = b ? "building.html?building=" + encodeURIComponent(b.id) : "index.html";
+      a.href = b ? S.href("building", { building: b.id }) : "index.html";
       a.textContent = b ? "See " + b.short + "'s mapped floors" : "Back to home";
       statusEl.replaceChildren("This floor is not mapped yet. ", a);
       return;
@@ -265,7 +265,33 @@
   function announceRoom(r) {
     announce("roomchange", { building: want.building, floor: String(data.floor),
       roomId: r ? r.id : null, name: r ? roomName(r) : "" });
+    syncRoute(r);
   }
+
+  /* ---------------- route: floor.html#/nac/6/6313 (see "routes" in js/site.js) ---------------- */
+  // Opening or closing a room changes the hash (a new history entry), so the
+  // address bar always links to what's on screen, and Back/Forward step
+  // through the rooms you opened. A hash change from outside (Back, a link,
+  // typing in the address bar) opens that room; another floor or page reloads.
+  let routeFromUs = null;   // the hash this page set itself, so its hashchange is ignored
+  function syncRoute(r) {
+    const hash = S.routeHash({ page: "floor", building: want.building, floor: want.floor, room: r ? r.id : null });
+    if (location.hash === hash) return;
+    routeFromUs = hash;
+    location.hash = hash;
+  }
+  window.addEventListener("hashchange", () => {
+    if (location.hash === routeFromUs) { routeFromUs = null; return; }
+    const r = S.parseRoute(location.hash);
+    if (!r) return;   // #main (skip link) and other plain anchors
+    if (r.page !== "floor" || r.building !== want.building || r.floor !== want.floor) { location.reload(); return; }
+    if (!data) return;
+    const q = (r.room || "").toLowerCase();
+    const room = q && rooms.find((x) => x.clickable &&
+      (x.id.toLowerCase() === q || (x.aliases || []).some((a) => a.toLowerCase() === q)));
+    if (room) { if (room !== selected) select(room, { zoom: true }); }
+    else clearSelection();
+  });
 
   // ?room=6313 (or a lettered office like 6295B): open with it selected and zoomed
   function openRoomFromUrl() {
@@ -303,7 +329,7 @@
     otherFloors.forEach((f) => {
       const li = document.createElement("li");
       const a = document.createElement("a");
-      a.href = f.page;
+      a.href = S.link(f.page);
       a.textContent = "Floor " + f.floor;
       if (f.floor === String(data.floor)) a.setAttribute("aria-current", "page");
       li.appendChild(a);
